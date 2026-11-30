@@ -40,3 +40,17 @@
 .hex-index a[aria-current] { background:var(--green); color:#fff7df; }
 .library-entry { margin-top:20px; }
 .library-entry .sectionhead { margin-bottom:8px; }
+
+.yao-focus { background:#edf1e7; border:1px solid #becbb8; border-left:4px solid var(--green); border-radius:5px; margin:0 0 15px; padding:13px 15px; }
+.yao-focus-head { display:flex; align-items:baseline; justify-content:space-between; gap:4px 12px; flex-wrap:wrap; }
+.yao-focus-head h3 { font-size:20px; }
+.yao-focus-head a { font-size:12px; }
+.yao-focus > .hint { margin:4px 0 10px; }
+.yao-reference { padding:8px 10px; margin:6px 0 0; border:1px solid #d7dfce; background:#fbfdf6; border-radius:4px; }
+.yao-reference p { margin:2px 0; }
+.yao-reference .meta { color:var(--green); font-weight:650; }
+.reading-body h4,.reading-body p { margin:3px 0; }
+.reading-body ul { margin:2px 0 10px; padding-inline-start:20px; font-size:13px; }
+.hex-line.yao-selected { border-color:#71836d; }
+.hex-library-lines { list-style:none; padding-inline-start:0; }
+.hex-library-lines li + li { border-top:1px solid var(--line); padding-top:6px; }

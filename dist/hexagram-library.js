@@ -1,4 +1,5 @@
 import { artControls, artFigure, setupArtStyle } from "./hexagram-art.js";
+import { lineNote } from "./iching-reading.js";
 import { hexagrams } from "./hexagrams.js";
 import { readingNotes } from "./hexagram-reading.js";
 import { esc } from "./text.js";
@@ -23,7 +24,8 @@ function showEntry() {
   showIndex();
   const entry = $("#library-entry");
   entry.innerHTML = `<div class="sectionhead art-heading"><span class="redline"></span><h2 tabindex="-1">${hexagram.number} · ${esc(hexagram.name)}</h2><span class="meta">${esc(symbols(hexagram))} · 上${hexagram.upper}下${hexagram.lower}</span>${artControls()}</div>
-    <p>${esc(hexagram.judgment)}</p><div class="hex-library-layout">${artFigure(hexagram)}${readingNotes(hexagram, {open:true})}</div>`;
+    <p>${esc(hexagram.judgment)}</p><div class="hex-library-layout">${artFigure(hexagram)}${readingNotes(hexagram, {open:true})}</div>
+    <details class="more"><summary>逐爻閱讀</summary><ol class="hex-library-lines">${hexagram.lines.map((line, i) => `<li><p class="hex-text">${esc(line)}</p><p>${esc(lineNote(hexagram, i + 1))}</p></li>`).join("")}</ol></details>`;
   if (linkedHexagram()) {
     entry.scrollIntoView({ block:"start" });
     entry.querySelector("h2").focus({ preventScroll:true });

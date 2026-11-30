@@ -1,3 +1,4 @@
+import { artFigure } from "./hexagram-art.js";
 import { hexagramResearch } from "./hexagram-research.js";
 import { esc } from "./text.js";
 
@@ -8,11 +9,12 @@ const sources = [
 ];
 const link = (href, label) => `<a href="${esc(href)}" rel="noopener noreferrer" target="_blank">${esc(label)} ↗</a>`;
 
-export function readingNotes(hexagram, { open = false, role } = {}) {
+export function readingNotes(hexagram, { open = false, role, art = false } = {}) {
   const notes = hexagramResearch[hexagram.number - 1];
   return `<section class="hex-reading">
     ${role ? `<p class="meta">${esc(role)} · ${hexagram.number} ${esc(hexagram.name)}</p>` : ""}
     <h3>${esc(notes.theme)}</h3>
+    ${art ? artFigure(hexagram, true) : ""}
     <details class="more"${open ? " open" : ""}>
       <summary>三家怎麼讀</summary>
       <dl class="source-readings">${sources.map(([id, label]) => `<dt>${esc(label)}</dt><dd>${esc(notes[id])}</dd>`).join("")}</dl>

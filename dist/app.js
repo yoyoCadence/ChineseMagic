@@ -1,6 +1,7 @@
 import {instantDescription, instantObservations, simulateYarrowTurns} from "./instant-cast.js";
 import {castYarrow, describeYarrowTurn, turnsPerCast, yarrowForm, yarrowProgress, yarrowTrace, yarrowTurn} from "./yarrow.js";
 import {castMeihua, isMeihua, meihuaForm, meihuaTrace} from "./meihua.js";
+import {setupArtStyle} from "./hexagram-art.js";
 import {castHexagram, exampleValues, ichingChart, ichingForm, linePositions, lineTypes, tossCoins} from "./iching.js";
 import {systems,$,buildForm,bindForm,collect,zones,nowParts} from "./forms.js";
 import {examples} from "./examples.js";
@@ -238,6 +239,7 @@ async function submitIching(instant = false) {
   updateIchingForm();
  }
 }
+setupArtStyle();
 setKind("qimen");
 
 export {active,modal,toast,setKind,setPage,draw,runEngine};

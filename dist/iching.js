@@ -1,3 +1,4 @@
+import { artControls, artFigure } from "./hexagram-art.js";
 import { readingNotes } from "./hexagram-reading.js";
 import { hexagrams } from "./hexagrams.js";
 import { esc } from "./text.js";
@@ -53,6 +54,7 @@ export function ichingChart(result, demo, extras = {}) {
     return `<div class="hex-figure"><span class="tag">${title}</span>
       <h3>${hexagram.number} · ${esc(hexagram.name)}</h3>
       <p class="meta">上${hexagram.upper} · 下${hexagram.lower}</p>
+      ${artFigure(hexagram)}
       <div class="hex-lines" aria-label="${title}六爻，由上往下顯示">${[...lines].reverse().map((line, index) => {
         const label = linePositions[line.position - 1];
         const yin = hexagram.pattern[5 - index] === "0";
@@ -65,7 +67,7 @@ export function ichingChart(result, demo, extras = {}) {
   const moving = lines.filter(line => line.moving);
   const texts = moving.map(line => `<p>${esc(primary.lines[line.position - 1])}</p>`).join("");
   const special = moving.length === 6 && primary.special ? `<p>${esc(primary.special)}</p>` : "";
-  return `<div class="sectionhead"><span class="redline"></span><h2>${demo ? "示範卦象" : "本次卦象"}</h2></div>
+  return `<div class="sectionhead art-heading"><span class="redline"></span><h2>${demo ? "示範卦象" : "本次卦象"}</h2>${artControls()}</div>
   <p class="chartintro">${extras.methodLabel ? esc(extras.methodLabel) + " · " : ""}初爻在圖底部。點選每一爻，可看該爻的原文。</p>
   <div class="hex-pair">${figure("本卦", primary, true)}${changed ? figure("變卦", changed, false) : '<div class="hex-empty">六爻皆靜，讀本卦卦辭。</div>'}</div>
   ${moving.length ? `<div class="reading"><h3>本卦動爻爻辭</h3>${texts}${special}</div>` : ""}
@@ -73,7 +75,7 @@ export function ichingChart(result, demo, extras = {}) {
   <div class="sectionhead"><h2>各家解讀</h2><a class="meta tag" href="hexagram-library.html#${primary.number}">六十四卦研究報告 →</a></div>
   ${readingNotes(primary, {role:"本卦", open:!demo})}
   ${changed ? readingNotes(changed, {role:"變卦"}) : ""}
-  ${result.mutual ? readingNotes(result.mutual, {role:"互卦"}) : ""}
+  ${result.mutual ? readingNotes(result.mutual, {role:"互卦", art:true}) : ""}
   <p class="hint">這裡並列動爻與兩卦的原文，方便對照。各家對多爻同變的取辭規則有異。</p>
   <div id="chartactions" class="actions"><button class="secondarybtn" id="ai">複製 AI 解讀稿</button><button class="linebtn" id="raw">完整卦象 JSON</button></div>`;
 }

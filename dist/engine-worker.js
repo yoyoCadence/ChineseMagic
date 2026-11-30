@@ -12,8 +12,8 @@ async function boot() {
 import sys, json, zoneinfo
 sys.path.insert(0, "/engine")
 zoneinfo.reset_tzpath(["/engine/zones"])
-import qimen_cli, bazi_cli, ziwei_cli
-engines = {"qimen":qimen_cli, "bazi":bazi_cli, "ziwei":ziwei_cli}
+import qimen_cli, bazi_cli, ziwei_cli, meihua_calendar
+engines = {"qimen":qimen_cli, "bazi":bazi_cli, "ziwei":ziwei_cli, "meihua-calendar":meihua_calendar}
 def chart(kind, payload):
     return json.dumps(engines[kind].build_output(json.loads(payload)), ensure_ascii=False)
 `);

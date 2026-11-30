@@ -37,7 +37,7 @@ with archive("lunar.tgz", "https://files.pythonhosted.org/packages/59/45/5154c95
         if path.startswith("lunar_python/") and path.endswith(".py"):
             bundle.writestr(path, tar.extractfile(member).read())
     (runtime / "LICENSE-lunar.txt").write_bytes(tar.extractfile("lunar_python-1.4.8/LICENSE").read())
-    for module in ("calendar_core.py", "qimen_cli.py", "bazi_cli.py", "ziwei_cli.py"):
+    for module in ("calendar_core.py", "qimen_cli.py", "bazi_cli.py", "ziwei_cli.py", "meihua_calendar.py"):
         src = OUT / "engine" / module
         bundle.write(src, src.name)
     for zone in zones:

@@ -4,7 +4,7 @@ const systems={
  qimen:{title:"奇門遁甲",form:"問事起局",tag:"一事一問，從此刻起一張局。",topic:"專案推進",desc:"適合有明確時間、目標與進度的單一事件。九宮呈現八門、九星、八神及天地盤。",rule:"時家轉盤 · 拆補法 · 中五寄坤",folder:"qimen-dunjia"},
  ziwei:{title:"紫微斗數",form:"生辰排盤",tag:"從十二宮位，看見本命與流年的交會。",topic:"職涯選擇",desc:"用出生年月日時排十二宮、主輔星與四化，再觀察大限與流年落在哪個宮位。",rule:"三合派 · 生年四化 · 農曆流年",folder:"ziwei-doushu"},
  bazi:{title:"四柱八字",form:"生辰排盤",tag:"以四柱為序，對照十神、大運與流年。",topic:"年度回顧",desc:"用節氣定年月，列出四柱、日主、藏干與十神，將個人事件放回大運流年對照。",rule:"子平法 · 立春換年 · 節氣換月",folder:"bazi"},
- iching:{title:"易經卜卦",form:"三錢起卦",tag:"一問六擲，讀本卦與變卦。",topic:"自訂題目",desc:"用三錢法擲出六爻，對照本卦、動爻、變卦與《周易》原文。",rule:"三錢法 · 文王卦序",source:"https://zh.wikisource.org/wiki/周易"}
+ iching:{title:"易經卜卦",form:"選法起卦",tag:"記下所問與取數，讀本卦與變卦。",topic:"自訂題目",desc:"用三錢或梅花易數起卦，對照本卦、動爻、變卦與《周易》原文。",rule:"三錢與梅花易數 · 文王卦序",source:"https://zh.wikisource.org/wiki/周易"}
 };
 const zones={"Asia/Taipei":"臺北","Asia/Hong_Kong":"香港","Asia/Shanghai":"上海","Asia/Tokyo":"東京","Asia/Singapore":"新加坡","America/Los_Angeles":"洛杉磯","America/New_York":"紐約","Europe/London":"倫敦","UTC":"世界協調時間"};
 const themes={"專案推進":"下次提案前，我最需要先確認哪個條件？","職涯選擇":"接受新任務以前，我該如何釐清自己的角色？","投資紀律":"這次我有什麼理由想偏離原本的配置規則？","人際溝通":"這場對話中，我最需要釐清哪個期待？","年度回顧":"今年哪件事最能檢驗我原先的判斷？","自訂題目":""};

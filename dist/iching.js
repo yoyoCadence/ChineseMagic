@@ -46,7 +46,7 @@ export function ichingDetails(result) {
   };
 }
 
-export function ichingChart(result, demo) {
+export function ichingChart(result, demo, extras = {}) {
   const { primary, changed, lines } = result;
   function figure(title, hexagram, original) {
     return `<div class="hex-figure"><span class="tag">${title}</span>
@@ -55,7 +55,7 @@ export function ichingChart(result, demo) {
       <div class="hex-lines" aria-label="${title}六爻，由上往下顯示">${[...lines].reverse().map((line, index) => {
         const label = linePositions[line.position - 1];
         const yin = hexagram.pattern[5 - index] === "0";
-        return `<button class="hex-line ${line.moving ? "moving" : ""}" type="button" data-hex-line="${line.position - 1}" data-hex-side="${original ? "primary" : "changed"}" aria-label="${label}，${yin ? "陰爻" : "陽爻"}${line.moving ? "，動爻" : ""}"><span>${label}</span><i class="${yin ? "broken" : ""}" aria-hidden="true"></i><small>${original ? line.value : ""}${line.moving ? " 動" : ""}</small></button>`;
+        return `<button class="hex-line ${line.moving ? "moving" : ""}" type="button" data-hex-line="${line.position - 1}" data-hex-side="${original ? "primary" : "changed"}" aria-label="${label}，${yin ? "陰爻" : "陽爻"}${line.moving ? "，動爻" : ""}"><span>${label}</span><i class="${yin ? "broken" : ""}" aria-hidden="true"></i><small>${original && !result.calculation ? line.value : ""}${line.moving ? " 動" : ""}</small></button>`;
       }).join("")}</div>
       <p class="hex-text">${esc(hexagram.judgment)}</p>
       <a class="meta" href="${esc(hexagram.source)}" rel="noopener" target="_blank">《周易》原文 ↗</a>
@@ -65,18 +65,20 @@ export function ichingChart(result, demo) {
   const texts = moving.map(line => `<p>${esc(primary.lines[line.position - 1])}</p>`).join("");
   const special = moving.length === 6 && primary.special ? `<p>${esc(primary.special)}</p>` : "";
   return `<div class="sectionhead"><span class="redline"></span><h2>${demo ? "示範卦象" : "本次卦象"}</h2></div>
-  <p class="chartintro">初爻在圖底部。點選每一爻，可看該爻的原文。</p>
+  <p class="chartintro">${extras.methodLabel ? esc(extras.methodLabel) + " · " : ""}初爻在圖底部。點選每一爻，可看該爻的原文。</p>
   <div class="hex-pair">${figure("本卦", primary, true)}${changed ? figure("變卦", changed, false) : '<div class="hex-empty">六爻皆靜，讀本卦卦辭。</div>'}</div>
   ${moving.length ? `<div class="reading"><h3>本卦動爻爻辭</h3>${texts}${special}</div>` : ""}
+  ${extras.trace ?? ""}
   <p class="hint">這裡並列動爻與兩卦的原文，方便對照。各家對多爻同變的取辭規則有異。</p>
   <div id="chartactions" class="actions"><button class="secondarybtn" id="ai">複製 AI 解讀稿</button><button class="linebtn" id="raw">完整卦象 JSON</button></div>`;
 }
 
-export function ichingForm() {
+export function ichingForm(extraFields = "") {
   return `<div class="field"><label for="question">你想問什麼？</label><textarea id="question" required maxlength="500" placeholder="例：這次提案，我需要重新檢查哪個前提？"></textarea></div>
-  <div class="field"><label for="castmethod">起卦方式</label><select id="castmethod"><option value="coins">在瀏覽器擲三枚銅錢</option><option value="manual">輸入實體擲幣的六爻</option></select></div>
-  <div id="coin-progress"><p class="hint">正面計 3，反面計 2。從初爻開始，每次擲三枚銅錢並記下總和。</p><p id="tosslog" aria-live="polite" class="note">等待擲出初爻</p></div>
+  <div class="field"><label for="castmethod">起卦方式</label><select id="castmethod"><option value="coins">模擬擲三枚銅錢</option><option value="manual">手動錄入實擲六爻</option><option value="meihua-time">梅花 · 年月日時</option><option value="meihua-observation">梅花 · 兩次觀察取數</option></select></div>
+  <div id="coin-progress"><p class="hint">背面計 3，字面計 2。從初爻開始，每次擲三枚銅錢並記下總和。</p><p id="tosslog" aria-live="polite" class="note">等待擲出初爻</p></div>
   <div id="manual-lines" class="manual-lines" hidden>${linePositions.map((label, i) => `<div class="field"><label for="hexvalue-${i}">${label}</label><select id="hexvalue-${i}" disabled required><option value="">選擇</option>${Object.entries(lineTypes).map(([value, label]) => `<option value="${value}">${value} · ${label}</option>`).join("")}</select></div>`).join("")}</div>
+  ${extraFields}
   <p id="error" role="alert" class="err"></p><button class="primary full" id="submit" type="submit">擲銅錢 · 初爻</button><button class="linebtn" type="button" id="resetcast" hidden>重新起卦</button>
   <details class="more"><summary>三錢法與原文來源</summary><p class="hint">6 老陰與 9 老陽是動爻，變卦中翻轉陰陽。7 少陽與 8 少陰維持原狀。前三爻組下卦，後三爻組上卦。</p><p class="hint"><a href="https://hexadecimal.uoregon.edu/ching/explain.html" target="_blank" rel="noopener">奧勒岡大學站點的起卦規則</a> · <a href="https://zh.wikisource.org/wiki/周易" target="_blank" rel="noopener">維基文庫《周易》</a></p></details>`;
 }

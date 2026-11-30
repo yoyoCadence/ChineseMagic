@@ -15,7 +15,7 @@ async function main() {
 import json, sys, zoneinfo
 sys.path.insert(0, '/engine')
 zoneinfo.reset_tzpath(['/engine/zones'])
-import qimen_cli, bazi_cli, ziwei_cli
+import qimen_cli, bazi_cli, ziwei_cli, meihua_calendar
 engines = {'qimen': qimen_cli, 'bazi': bazi_cli, 'ziwei': ziwei_cli}
 outputs = []
 for case in json.loads(fixture_inputs):
@@ -24,6 +24,21 @@ for case in json.loads(fixture_inputs):
     except ValueError as error:
         result = {'error': str(error)}
     outputs.append(result)
+# HKO 2025/2026 civil-to-lunar conversion tables.
+def meihua_date(civil, zone='Asia/Taipei'):
+    return meihua_calendar.build_output({'civil': civil, 'timezone': zone})
+def lunar_fields(result):
+    return tuple(result[key] for key in ('lunarYear', 'yearBranch', 'month', 'day', 'isLeap'))
+assert lunar_fields(meihua_date('2026-02-16T23:59')) == (2025, '巳', 12, 29, False)
+assert lunar_fields(meihua_date('2026-02-17T00:00')) == (2026, '午', 1, 1, False)
+assert lunar_fields(meihua_date('2025-07-25T10:00')) == (2025, '巳', 6, 1, True)
+assert meihua_date('2025-11-02T01:30', 'America/New_York')['ambiguous']
+try:
+    meihua_date('2025-03-09T02:30', 'America/New_York')
+except ValueError as exc:
+    assert '不存在' in str(exc)
+else:
+    raise AssertionError('DST gap must be rejected')
 json.dumps(outputs, ensure_ascii=False)
 `));
   for (const [i, fixture] of fixtures.entries()) {
@@ -31,6 +46,6 @@ json.dumps(outputs, ensure_ascii=False)
       assert.deepEqual(key.split('.').reduce((data, part) => data?.[part], actual[i]), expected, fixture.name + ' / ' + key);
     }
   }
-  console.log(`${fixtures.length} original CPython reference cases match WebAssembly.`);
+  console.log(`${fixtures.length} original CPython reference cases match WebAssembly. Meihua lunar and DST fixtures passed.`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

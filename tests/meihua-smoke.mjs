@@ -1,0 +1,24 @@
+import assert from "node:assert/strict";
+import { castMeihua, meihuaTrace } from "../dist/meihua.js";
+
+const time = (yearBranch, month, day, hour) => castMeihua("meihua-time", { yearBranch, month, day, hour });
+const tuple = cast => [cast.primary.number, cast.calculation.movingIndex, cast.changed.number];
+const plum = time("辰", 12, 17, 16);
+assert.deepEqual(tuple(plum), [49, 1, 31]);
+assert.equal(plum.mutual.number, 44);
+assert.equal(plum.calculation.upperTotal, 34);
+assert.equal(plum.calculation.lowerTotal, 43);
+assert.deepEqual(tuple(time("巳", 3, 16, 6)), [44, 5, 50]);
+assert.deepEqual(tuple(time("丑", 1, 5, 6)), [24, 6, 27]);
+const knocked = castMeihua("meihua-observation", {yearBranch:"子", month:1, day:1, hour:18}, [1,5]);
+assert.deepEqual(tuple(knocked), [44, 4, 57]);
+assert.equal(knocked.calculation.movingTotal, 16);
+assert.match(meihuaTrace(knocked), /1 \+ 5 \+ 10 = 16/);
+assert.deepEqual(tuple(time("辰",12,17,15)), tuple(time("辰",12,17,16)));
+assert.equal(time("辰",12,17,22).calculation.hourBranch, "亥");
+assert.equal(time("辰",12,17,23).calculation.hourBranch, "子");
+assert.equal(time("辰",12,18,0).calculation.hourBranch, "子");
+assert.equal(time("辰",12,18,1).calculation.hourBranch, "丑");
+assert.throws(() => time("辰", 13, 1, 1), /有效範圍/);
+assert.throws(() => castMeihua("meihua-observation", {yearBranch:"子", month:1, day:1, hour:18}, [0,5]), /整數/);
+console.log("Meihua: three original cases, exact division, time boundaries and invalid input passed.");

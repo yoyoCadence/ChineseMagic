@@ -67,3 +67,9 @@
 
 - 一次占問可先固定問題及欲觀察的結果條件，揭示卦象後保留記錄。研究預測效力時，事前固定判分與期限，對照實擲、程式擲、時間起卦及無卦的基準判斷，完整留存命中與未中案例。現有少量實驗的結果不一致，也沒有在玄觀驗證實物與數位版的預測效力。[Storm 與 Thalbourne 的重複研究](https://digital.library.adelaide.edu.au/items/eb32ee53-fa79-47e7-9025-b1a8e43ef381) · [Storm 的研究彙整](https://digital.library.adelaide.edu.au/items/29a4ce8b-5c25-439c-8486-f11b5a6de3d1)
 - 後繼者如要更改口徑，應留存版本、篇名或頁碼、可公開的影印或校勘來源。加入會因兩個版本而分歧的測試，保留舊手記的輸入、結果和歷史規則，讓使用者能以原版本重現。實際實作與驗收結果追加在本文末尾。
+
+## 梅花易數實作
+
+- `dist/meihua.js` 以專案原生 JavaScript 實作原典算式，直接使用原有卦形資料，再用既有變爻功能核對本卦與變卦。畫面保留兩數來源、上卦、下卦、取爻算式、互卦及原典鏈結。手記保存原始當地時間與時區、原始數值、曆法口徑、計算結果和起卦方法版本。
+- `dist/engine/meihua_calendar.py` 是玄觀新增的程式，重用現有的 `lunar_python` 與同源 Worker。民用時間選擇與農曆轉換可重現。夏令時跳過的鐘錶時間會被拒絕，重複的鐘錶時刻會提示，但兩次都使用同一組當地日期與時辰。
+- `tests/meihua-smoke.mjs` 驗證觀梅、牡丹與叩門三個古例、整除餘零、子時邊界與輸入錯誤。WebAssembly 驗證跨農曆年、閏六月及夏令時重疊和空檔。公農曆對照採[香港天文台 2025 年曆表](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2025e.pdf)及[2026 年曆表](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2026e.pdf)。

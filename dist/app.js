@@ -163,11 +163,6 @@ function updateIchingForm() {
 async function submitIching(instant = false) {
  if (results.iching || working) return;
  const question = $("#question").value.trim();
- if (!question) {
-  $("#error").textContent = "請先寫下想問的事。";
-  $("#question").focus();
-  return;
- }
  $("#error").textContent = "";
  const method = $("#castmethod").value;
  try {
@@ -228,7 +223,7 @@ async function submitIching(instant = false) {
    input = { values, method, ...(method === "coins" ? { tosses: coinThrows.map(coins => [...coins]) } : {}) };
   }
   if (Object.keys(automation).length) result.automation = automation;
-  results.iching = { kind: "iching", result, input, question, theme: "自訂題目", demo: false };
+  results.iching = { kind: "iching", result, input, question, theme: question ? "自訂題目" : "未填占問", demo: false };
   draw();
   toast("起卦完成");
   if (page === "desk" && matchMedia("(max-width:690px)").matches) $("#result").scrollIntoView({block:"start"});

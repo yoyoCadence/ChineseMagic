@@ -120,7 +120,7 @@ export function selectIChingReading(result) {
 const sideNames = { primary: "本卦", changed: "變卦" };
 const link = (href, label) => `<a href="${esc(href)}" rel="noopener noreferrer" target="_blank">${esc(label)} ↗</a>`;
 
-function referenceLabel(ref) {
+export function referenceLabel(ref) {
   const name = sideNames[ref.side] + " · " + ref.hexagram.name;
   const term = ref.kind === "judgment" ? "卦辭" : ref.text.split("：")[0].split("，")[0];
   return name + " · " + term;

@@ -54,3 +54,9 @@
 .hex-line.yao-selected { border-color:#71836d; }
 .hex-library-lines { list-style:none; padding-inline-start:0; }
 .hex-library-lines li + li { border-top:1px solid var(--line); padding-top:6px; }
+
+.reading-topic { margin:0 0 16px; }
+.reading-topic .field { max-width:320px; margin-bottom:8px; }
+.topic-analysis { border-left:3px solid var(--gold); background:#f7f1df; padding:8px 12px; border-radius:0 5px 5px 0; }
+.topic-analysis p { margin:3px 0; }
+.topic-analysis .hint { margin-top:8px; }

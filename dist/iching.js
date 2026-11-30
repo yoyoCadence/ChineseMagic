@@ -1,3 +1,4 @@
+import { topicFocusHTML, topicOptions } from "./iching-topics.js";
 import { artControls, artFigure } from "./hexagram-art.js";
 import { lineNote, readingFocusHTML, selectIChingReading } from "./iching-reading.js";
 import { readingNotes } from "./hexagram-reading.js";
@@ -72,6 +73,10 @@ export function ichingChart(result, demo, extras = {}) {
   return `<div class="sectionhead art-heading"><span class="redline"></span><h2>${demo ? "示範卦象" : "本次卦象"}</h2>${artControls()}</div>
   <p class="chartintro">${extras.methodLabel ? esc(extras.methodLabel) + " · " : ""}初爻在圖底部。點選任一爻，可看原文與讀法提示。</p>
   ${readingFocusHTML(reading)}
+  <section class="reading-topic">
+    <div class="field"><label for="result-topic">依問點解讀</label><select id="result-topic">${topicOptions(extras.topic)}</select></div>
+    <div id="topic-analysis" aria-live="polite">${topicFocusHTML(reading, extras.topic)}</div>
+  </section>
   <div class="hex-pair">${figure("本卦", primary, true)}${changed ? figure("變卦", changed, false) : '<div class="hex-empty">六爻皆靜，讀本卦卦辭。</div>'}</div>
   ${extras.trace ?? ""}
   <div class="sectionhead"><h2>各家解讀</h2><a class="meta tag" href="hexagram-library.html#${primary.number}">六十四卦研究報告 →</a></div>
@@ -83,6 +88,7 @@ export function ichingChart(result, demo, extras = {}) {
 
 export function ichingForm(extraFields = "") {
   return `<div class="field"><label for="question">你想問什麼？（選填）</label><textarea id="question" maxlength="500" placeholder="可留空直接起卦"></textarea></div>
+  <div class="field"><label for="cast-topic">問點（選填）</label><select id="cast-topic">${topicOptions()}</select></div>
   <div class="field"><label for="castmethod">起卦方式</label><select id="castmethod"><option value="coins">模擬擲三枚銅錢</option><option value="manual">手動錄入實擲六爻</option><option value="meihua-time">梅花 · 年月日時</option><option value="meihua-observation">梅花 · 兩次觀察取數</option><option value="yarrow">大衍揲蓍 · 實物記錄</option></select></div>
   <div id="coin-progress"><p class="hint">背面計 3，字面計 2。從初爻開始，每次擲三枚銅錢並記下總和。</p><p id="tosslog" aria-live="polite" class="note">等待擲出初爻</p></div>
   <div id="manual-lines" class="manual-lines" hidden>${linePositions.map((label, i) => `<div class="field"><label for="hexvalue-${i}">${label}</label><select id="hexvalue-${i}" disabled required><option value="">選擇</option>${Object.entries(lineTypes).map(([value, label]) => `<option value="${value}">${value} · ${label}</option>`).join("")}</select></div>`).join("")}</div>

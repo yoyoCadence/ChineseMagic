@@ -26,6 +26,9 @@ for (const page of ["index.html", "hexagram-library.html"]) {
   const touchIcon = html.match(/rel="apple-touch-icon" sizes="180x180" href="([^"]+)"/)?.[1];
   assert.ok(touchIcon);
   checkIcon(touchIcon, 180);
+  const favicon = html.match(/rel="icon" type="image\/png" sizes="192x192" href="([^"]+)"/)?.[1];
+  assert.ok(favicon);
+  checkIcon(favicon, 192);
   assert.match(html, /rel="manifest" href="manifest.webmanifest"/);
   assert.match(html, /name="apple-mobile-web-app-title" content="玄觀"/);
   assert.match(html, /viewport-fit=cover/);

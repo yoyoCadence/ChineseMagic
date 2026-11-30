@@ -1,11 +1,9 @@
 # 玄觀主畫面圖示
 
-![深淺桌布與兩個圖示設計比較](preview.png)
+![深青玉與金色卦爻的主畫面圖示，在深淺背景上的縮圖](preview.png)
 
-玄觀沿用工作台品牌的「玄」字，原先的朱砂印轉為宣紙底及朱砂字。字形以 SVG 筆畫繪成。比較稿是青綠底的刻字銅錢，取自三錢起卦。採用朱砂印是因為 29 pt 縮圖仍能辨認「玄」字，與網站原有字印也一致。鄰圖使用深淺桌布上的模擬圖示，構圖參考另查 App Store 的 Yi Jing Divination、觀物、易羅、易爻。
+圖示以生成插畫重畫。深青玉為底，金色卦爻截面以三道粗筆畫呈現，在 29 pt 縮圖下仍可分辨哪一道有斷口。全出血方形底圖交由 iPhone 裁切，主體置於中央。
 
-從 [Iphone_Icon_AI-skill](https://github.com/yoyoCadence/Iphone_Icon_AI-skill/tree/6c8a13916ff4f12c258e3cb252e597c9b2675acf) 使用品牌擷取、PNG 匯出、尺寸驗證與 HTML 整合。這一版使用 Inkscape 轉出 PNG。圖示在驗證器有 6.2:1 主體對比，版心置中、無透明像素。預覽和 1024 px 母圖留在此目錄。
+`icon-1024.webp` 是留存的 1024 px 版本。部署使用 180 px 的 iPhone 主畫面 PNG，以及 192、512 px 的網頁圖示 PNG。後續換圖時，將方形不透明母圖等比輸出為這三個尺寸，覆蓋 `dist/icons/` 下的 PNG。
 
-## 重建
-
-在本專案根目錄，以該 repo 的 `scripts/render.js` 讀取 `dist/icons/icon.svg` 的工作副本，用 `--out dist/icons --preview-dir design/app-icon --label 玄觀` 匯出。用 `scripts/validate.py` 驗證母圖。再以 `scripts/inject.py` 更新 `dist/index.html` 與 `dist/hexagram-library.html`，使用 `--name 玄觀 --theme '#163b36' --bg '#FAEFDA'`。兩頁同層，圖示與 manifest 均使用相對路徑。重新執行 `node tests/mobile-install-smoke.mjs` 確認尺寸與快取版本。
+使用 [Iphone_Icon_AI-skill](https://github.com/yoyoCadence/Iphone_Icon_AI-skill/tree/6c8a13916ff4f12c258e3cb252e597c9b2675acf) 的 `scripts/inject.py` 更新 `dist/index.html` 與 `dist/hexagram-library.html`，參數為 `--name 玄觀 --theme '#163b36' --bg '#052724'`。兩頁同層，沿用相對路徑。執行 `node tests/mobile-install-smoke.mjs` 確認尺寸和快取版本。

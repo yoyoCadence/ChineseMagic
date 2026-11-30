@@ -22,3 +22,6 @@
 .hex-text { font:600 16px/1.65 var(--serif); margin:9px 0 4px; }
 .hex-empty { display:grid; place-items:center; color:var(--muted); font-size:13px; text-align:center; }
 @media(max-width:690px){.hex-pair{gap:8px}.hex-figure,.hex-empty{padding:8px}.hex-line{grid-template-columns:2.1em 1fr 2em;font-size:11px;gap:3px}}
+
+.yarrow-guide { padding-inline-start: 23px; font-size: 14px; }
+.yarrow-guide li + li { margin-top: 5px; }

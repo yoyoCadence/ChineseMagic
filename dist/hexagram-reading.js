@@ -1,0 +1,24 @@
+import { hexagramResearch } from "./hexagram-research.js";
+import { esc } from "./text.js";
+
+const sources = [
+  ["zhu", "朱熹《周易本義》"],
+  ["eee", "易學網《周易全解》"],
+  ["gao", "觀易齋《高島易斷讀本》"]
+];
+const link = (href, label) => `<a href="${esc(href)}" rel="noopener noreferrer" target="_blank">${esc(label)} ↗</a>`;
+
+export function readingNotes(hexagram, { open = false, role } = {}) {
+  const notes = hexagramResearch[hexagram.number - 1];
+  return `<section class="hex-reading">
+    ${role ? `<p class="meta">${esc(role)} · ${hexagram.number} ${esc(hexagram.name)}</p>` : ""}
+    <h3>${esc(notes.theme)}</h3>
+    <details class="more"${open ? " open" : ""}>
+      <summary>三家怎麼讀</summary>
+      <dl class="source-readings">${sources.map(([id, label]) => `<dt>${esc(label)}</dt><dd>${esc(notes[id])}</dd>`).join("")}</dl>
+    </details>
+    <p class="reading-question">${esc(notes.prompt)}</p>
+    <p class="meta reading-links">${sources.map(([id, label]) => link(notes.links[id], label)).join("")} ${link(hexagram.source, "《周易》原文")}</p>
+    ${role ? `<a class="meta" href="hexagram-library.html#${hexagram.number}">看此卦的研究條目 →</a>` : ""}
+  </section>`;
+}

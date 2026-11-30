@@ -25,3 +25,18 @@
 
 .yarrow-guide { padding-inline-start: 23px; font-size: 14px; }
 .yarrow-guide li + li { margin-top: 5px; }
+
+.hex-reading { background:#f7f4e8; border:1px solid var(--line); border-radius:5px; padding:13px 16px; margin:12px 0; }
+.hex-reading h3 { font-size:19px; }
+.hex-reading .meta { margin:0 0 3px; }
+.hex-reading .more { margin-top:7px; }
+.source-readings { margin:6px 0; }
+.source-readings dt { font-weight:700; font-size:13px; color:var(--green); }
+.source-readings dd { margin:0 0 8px; font-size:14px; }
+.reading-question { color:var(--muted); font-size:14px; margin:9px 0; }
+.reading-links { display:flex; flex-wrap:wrap; gap:4px 13px; }
+.hex-index { display:grid; grid-template-columns:repeat(auto-fill,minmax(85px,1fr)); gap:5px; }
+.hex-index a { text-decoration:none; border:1px solid var(--line); border-radius:4px; padding:5px 6px; text-align:center; font-size:13px; }
+.hex-index a[aria-current] { background:var(--green); color:#fff7df; }
+.library-entry { margin-top:20px; }
+.library-entry .sectionhead { margin-bottom:8px; }

@@ -1,3 +1,4 @@
+import { readingNotes } from "./hexagram-reading.js";
 import { hexagrams } from "./hexagrams.js";
 import { esc } from "./text.js";
 
@@ -69,6 +70,10 @@ export function ichingChart(result, demo, extras = {}) {
   <div class="hex-pair">${figure("本卦", primary, true)}${changed ? figure("變卦", changed, false) : '<div class="hex-empty">六爻皆靜，讀本卦卦辭。</div>'}</div>
   ${moving.length ? `<div class="reading"><h3>本卦動爻爻辭</h3>${texts}${special}</div>` : ""}
   ${extras.trace ?? ""}
+  <div class="sectionhead"><h2>各家解讀</h2><a class="meta tag" href="hexagram-library.html#${primary.number}">六十四卦研究報告 →</a></div>
+  ${readingNotes(primary, {role:"本卦", open:!demo})}
+  ${changed ? readingNotes(changed, {role:"變卦"}) : ""}
+  ${result.mutual ? readingNotes(result.mutual, {role:"互卦"}) : ""}
   <p class="hint">這裡並列動爻與兩卦的原文，方便對照。各家對多爻同變的取辭規則有異。</p>
   <div id="chartactions" class="actions"><button class="secondarybtn" id="ai">複製 AI 解讀稿</button><button class="linebtn" id="raw">完整卦象 JSON</button></div>`;
 }

@@ -1,3 +1,4 @@
+import {topicLabel} from "./iching-topics.js";
 import {active,modal,toast,setPage} from "./app.js";
 import {systems,$} from "./forms.js";
 import {dataFor} from "./charts.js";
@@ -6,7 +7,7 @@ import {installGuide} from "./tour.js";
 
 const prefix="xuanguan.note.v1.";
 function list(){return Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>JSON.parse(localStorage.getItem(k))).sort((a,b)=>b.created.localeCompare(a.created))}
-function noteText(note){return [note.demo?"示範紀錄":"排盤手記",systems[note.kind].title,note.created,note.question,"", "我的判斷",note.hypothesis,"","驗證條件",note.evidence,"","事後結果",note.outcome||"尚未回顧"].join("\n")}
+function noteText(note){return [note.demo?"示範紀錄":"排盤手記",systems[note.kind].title,note.created,note.question,note.topic&&note.topic!=="general"?"問點 "+topicLabel(note.topic):"","", "我的判斷",note.hypothesis,"","驗證條件",note.evidence,"","事後結果",note.outcome||"尚未回顧"].join("\n")}
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function storeNote(note){try{localStorage.setItem(prefix+note.id,JSON.stringify(note));return true}catch{toast("裝置儲存空間不足或儲存受限，請先匯出手記。");return false}}
 function buildNote(chart,hypothesis,evidence){return {...chart,id:crypto.randomUUID(),created:new Date().toISOString(),hypothesis,evidence,outcome:""}}
@@ -17,7 +18,8 @@ function editNew(){
 }
 function showNote(n){
  const v=dataFor(n.kind,n.result);
- modal(`<h2>${esc(n.question||systems[n.kind].title)}</h2><p class="meta">${systems[n.kind].title} · ${localDate(n.created)}${n.demo?" · 示範紀錄":""}</p><div class="metrics">${v.metrics.map(x=>`<span class="metric">${esc(trad(x))}</span>`).join("")}</div><h3>當時判斷</h3><p class="noteview">${esc(n.hypothesis)}</p><h3>驗證條件</h3><p class="noteview">${esc(n.evidence||"建檔時未填寫")}</p><label for="outcome">事後結果</label><textarea id="outcome" maxlength="5000" placeholder="實際發生了什麼？原判斷哪一部分需要修正？">${esc(n.outcome)}</textarea><div class="actions"><button class="primary" id="savenote">儲存回顧</button><button class="secondarybtn" id="exportnote">匯出紀錄</button></div><details class="more"><summary>當時完整盤面</summary><pre>${esc(JSON.stringify(n.result,null,2))}</pre></details>`);
+ const topic=n.topic&&n.topic!=="general"?` · 問點 ${esc(topicLabel(n.topic))}`:"";
+ modal(`<h2>${esc(n.question||systems[n.kind].title)}</h2><p class="meta">${systems[n.kind].title} · ${localDate(n.created)}${topic}${n.demo?" · 示範紀錄":""}</p><div class="metrics">${v.metrics.map(x=>`<span class="metric">${esc(trad(x))}</span>`).join("")}</div><h3>當時判斷</h3><p class="noteview">${esc(n.hypothesis)}</p><h3>驗證條件</h3><p class="noteview">${esc(n.evidence||"建檔時未填寫")}</p><label for="outcome">事後結果</label><textarea id="outcome" maxlength="5000" placeholder="實際發生了什麼？原判斷哪一部分需要修正？">${esc(n.outcome)}</textarea><div class="actions"><button class="primary" id="savenote">儲存回顧</button><button class="secondarybtn" id="exportnote">匯出紀錄</button></div><details class="more"><summary>當時完整盤面</summary><pre>${esc(JSON.stringify(n.result,null,2))}</pre></details>`);
  $("#savenote").onclick=()=>{if(storeNote({...n,outcome:$("#outcome").value.trim()})){$("#dialog").close();showJournal();toast("回顧已儲存")}};
  $("#exportnote").onclick=()=>download("玄觀-排盤手記.md",noteText({...n,outcome:$("#outcome").value})+"\n\n```json\n"+JSON.stringify(n.result,null,2)+"\n```","text/markdown;charset=utf-8");
 }

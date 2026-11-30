@@ -27,6 +27,7 @@ function draw(){
  const r=active();
  const reading=kind==="iching"?selectIChingReading(r.result):null;
  $("#result").innerHTML=reading?ichingChart(r.result,r.demo,{...ichingExtras(r),reading,topic:r.topic}):chartHTML(kind,r.result,r.demo);
+ $("#result").insertAdjacentHTML("afterbegin", '<a class="mobile-return" href="#cast-input">↑ 回到輸入</a>');
  if(kind==="iching"){
   const syncTopic = value => {
    const topic = readingTopic(value);
@@ -70,7 +71,12 @@ $("#form").onsubmit=async e=>{e.preventDefault();if(working)return;const k=kind;
  try{const f=collect(k);working=true;$("#submit").disabled=true;$("#submit").textContent="正在本機排盤…";$("#error").textContent="";const result=await runEngine(k,f.input);results[k]={kind:k,...f,result,demo:false};draw();toast("排盤完成");document.dispatchEvent(new Event("chartready"));if(matchMedia("(max-width:690px)").matches&&page==="desk")$("#result").scrollIntoView({block:"start"})}
  catch(e){$("#error").textContent=e.message}finally{working=false;$("#submit").disabled=false;$("#submit").textContent=k==="qimen"?"起局排盤　→":"建立命盤　→"}};
 $("#systems").onclick=e=>{const b=e.target.closest("[data-kind]");if(b)setKind(b.dataset.kind)};
-$("nav").onclick=e=>{const b=e.target.closest("[data-page]");if(b)setPage(b.dataset.page)};
+$("nav").onclick = event => {
+ const button = event.target.closest("[data-page]");
+ if (!button) return;
+ setPage(button.dataset.page);
+ if (matchMedia("(max-width:690px)").matches) window.scrollTo(0, 0);
+};
 $("#index").innerHTML=`<h2>哪一套適合這個問題？</h2><div class="indexgrid">${Object.entries(systems).map(([k,s])=>`<article><h3>${s.title}</h3><p>${s.desc}</p><p class="hint">${s.rule}</p><div class="actions"><button class="secondarybtn" data-use="${k}">開始排盤</button><a href="${s.source ?? "https://github.com/FANzR-arch/Numerologist_skills/tree/main/"+s.folder+"/references"}" rel="noopener" target="_blank">查閱原作規則 ↗</a></div></article>`).join("")}</div><p><a href="hexagram-library.html">查閱六十四卦研究報告 →</a></p><p class="note">奇門、紫微與八字採原作計算；易經可用三錢、梅花易數或實物揲蓍起卦，並附原文。站內閱讀提示依固定規則產生；需要開放式解讀時，可將解讀稿貼到自己的 AI 對話。盤面適合做文化探索與反思，涉及金錢或職涯的決策，請另外核對現實證據。</p>`;
 $("#index").onclick=e=>{const b=e.target.closest("[data-use]");if(b)setKind(b.dataset.use)};
 function populateMeihuaZones() {

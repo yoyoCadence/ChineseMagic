@@ -44,3 +44,7 @@ node tests/instant-cast-smoke.mjs
 固定計算、口徑與授權見 [THIRD_PARTY.md](THIRD_PARTY.md)。固定盤面與傳統詮釋分開呈現，使用者可檢視完整計算結果。
 
 易經各起卦方式的古籍、App 對照、設計取捨與後續驗證方式見 [易經起卦研究與實作沿革](docs/iching-casting-research.md)。
+
+## 手機使用
+
+手機寬度下，排盤、手記與索引位於底部導覽。起卦後可從結果回到輸入，主要欄位與卦爻按鈕適合觸控。iPhone 在 Safari 開啟網站，從「分享」選「加入主畫面」，可用玄觀的朱砂「玄」印開啟網站。圖示來源、格式和重建方式見[主畫面圖示設計](design/app-icon/README.md)。

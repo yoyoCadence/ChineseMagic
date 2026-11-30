@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>玄觀 · 朱砂印</title>
+  <rect width="1024" height="1024" fill="#FAEFDA"/>
+  <g fill="#973B2D" transform="translate(10 -28)">
+    <path d="M462 197L528 184l57 101-71 14z"/>
+    <path d="M208 323l610-19-10 76-592 11z"/>
+    <path d="M485 418l90 1-163 153 106-10-45 76-185 17-20-54z"/>
+    <path d="M598 491l81 34-252 205 231-22 38 65-372 42-36-68z"/>
+    <path d="M612 650l67-33 124 159-65 52z"/>
+  </g>
+</svg>

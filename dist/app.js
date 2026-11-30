@@ -25,7 +25,7 @@ function draw(){
  document.dispatchEvent(new Event("chartdraw"));
 }
 function runEngine(type,input){
- if(!worker)worker=new Worker("engine-worker.js");
+ if(!worker)worker=new Worker("engine-worker.js", { type: "module" });
  const w=worker,id=++sequence;
  return new Promise((resolve,reject)=>{const cleanup=()=>{clearTimeout(timeout);w.removeEventListener("message",msg);w.removeEventListener("error",fail)};
  const msg=e=>{if(e.data.id!==id)return;cleanup();if(e.data.error)reject(Error(trad(e.data.error)));else resolve(e.data.result)};

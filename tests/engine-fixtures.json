@@ -1,0 +1,549 @@
+[
+  {
+    "name": "奇門九宮與干支",
+    "kind": "qimen",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei"
+      },
+      "time_input": "2026-11-30 10:00"
+    },
+    "expected": {
+      "ganzhi": {
+        "year": "丙午",
+        "month": "己亥",
+        "day": "戊申",
+        "time": "丁巳",
+        "day_xun_exact": "甲辰",
+        "day_xunkong_exact": "寅卯",
+        "time_xun": "甲寅",
+        "time_xunkong": "子丑"
+      },
+      "chart.zhifu": {
+        "star": "天心",
+        "palace": 2
+      },
+      "chart.zhishi": {
+        "door": "开门",
+        "palace": 3,
+        "raw_palace": 3,
+        "hours_from_xunshou": 3
+      },
+      "chart.grid_order": [
+        4,
+        9,
+        2,
+        3,
+        5,
+        7,
+        8,
+        1,
+        6
+      ],
+      "chart.detected_patterns": [
+        {
+          "name": "门迫",
+          "palace": 1,
+          "detail": "死门(土)克坎宫(水)",
+          "nature": "凶"
+        },
+        {
+          "name": "门迫",
+          "palace": 2,
+          "detail": "伤门(木)克坤宫(土)",
+          "nature": "凶"
+        },
+        {
+          "name": "门迫",
+          "palace": 3,
+          "detail": "开门(金)克震宫(木)",
+          "nature": "凶"
+        },
+        {
+          "name": "三奇配吉门",
+          "palace": 4,
+          "detail": "丁+休门",
+          "nature": "吉"
+        },
+        {
+          "name": "门迫",
+          "palace": 6,
+          "detail": "景门(火)克乾宫(金)",
+          "nature": "凶"
+        },
+        {
+          "name": "门受制",
+          "palace": 7,
+          "detail": "杜门(木)受兑宫(金)克",
+          "nature": "中"
+        }
+      ]
+    }
+  },
+  {
+    "name": "奇門冬至換遁",
+    "kind": "qimen",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei"
+      },
+      "time_input": "2026-12-23 08:30"
+    },
+    "expected": {
+      "calendar.jieqi": {
+        "active_jie": "冬至",
+        "active_jie_started_at": "2026-12-22 04:50:14",
+        "next_jie": "小寒",
+        "next_jie_at": "2027-01-05 22:09:58"
+      },
+      "chart.dun_type": "阳遁",
+      "chart.ju_number": 7
+    }
+  },
+  {
+    "name": "八字四柱大運流年",
+    "kind": "bazi",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei"
+      },
+      "gender": "女",
+      "birth_time": "1990-05-15 10:00",
+      "query_year": 2026
+    },
+    "expected": {
+      "pillars": {
+        "year": {
+          "ganzhi": "庚午",
+          "gan": "庚",
+          "zhi": "午",
+          "gan_wuxing": "金",
+          "zhi_wuxing": "火",
+          "gan_yinyang": "阳",
+          "shishen_gan": "比肩",
+          "hide_gan": [
+            {
+              "gan": "丁",
+              "shishen": "正官"
+            },
+            {
+              "gan": "己",
+              "shishen": "正印"
+            }
+          ],
+          "nayin": "路旁土",
+          "dishi": "沐浴",
+          "xun": "甲子",
+          "xunkong": "戌亥"
+        },
+        "month": {
+          "ganzhi": "辛巳",
+          "gan": "辛",
+          "zhi": "巳",
+          "gan_wuxing": "金",
+          "zhi_wuxing": "火",
+          "gan_yinyang": "阴",
+          "shishen_gan": "劫财",
+          "hide_gan": [
+            {
+              "gan": "丙",
+              "shishen": "七杀"
+            },
+            {
+              "gan": "庚",
+              "shishen": "比肩"
+            },
+            {
+              "gan": "戊",
+              "shishen": "偏印"
+            }
+          ],
+          "nayin": "白蜡金",
+          "dishi": "长生",
+          "xun": "甲戌",
+          "xunkong": "申酉"
+        },
+        "day": {
+          "ganzhi": "庚辰",
+          "gan": "庚",
+          "zhi": "辰",
+          "gan_wuxing": "金",
+          "zhi_wuxing": "土",
+          "gan_yinyang": "阳",
+          "shishen_gan": "日主",
+          "hide_gan": [
+            {
+              "gan": "戊",
+              "shishen": "偏印"
+            },
+            {
+              "gan": "乙",
+              "shishen": "正财"
+            },
+            {
+              "gan": "癸",
+              "shishen": "伤官"
+            }
+          ],
+          "nayin": "白蜡金",
+          "dishi": "养",
+          "xun": "甲戌",
+          "xunkong": "申酉"
+        },
+        "time": {
+          "ganzhi": "辛巳",
+          "gan": "辛",
+          "zhi": "巳",
+          "gan_wuxing": "金",
+          "zhi_wuxing": "火",
+          "gan_yinyang": "阴",
+          "shishen_gan": "劫财",
+          "hide_gan": [
+            {
+              "gan": "丙",
+              "shishen": "七杀"
+            },
+            {
+              "gan": "庚",
+              "shishen": "比肩"
+            },
+            {
+              "gan": "戊",
+              "shishen": "偏印"
+            }
+          ],
+          "nayin": "白蜡金",
+          "dishi": "长生",
+          "xun": "甲戌",
+          "xunkong": "申酉"
+        }
+      },
+      "dayun.start": {
+        "years": 3,
+        "months": 1,
+        "days": 10,
+        "hours": 0,
+        "solar_date": "1993-06-25"
+      },
+      "liunian": {
+        "year": 2026,
+        "ganzhi": "丙午",
+        "age": 37,
+        "dayun_ganzhi": "丁丑"
+      }
+    }
+  },
+  {
+    "name": "夜子時 same_day",
+    "kind": "bazi",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei"
+      },
+      "gender": "女",
+      "birth_time": "1990-05-15 23:30",
+      "query_year": 2026,
+      "late_zi_rule": "same_day"
+    },
+    "expected": {
+      "pillars.day.ganzhi": "庚辰",
+      "pillars.time.ganzhi": "戊子"
+    }
+  },
+  {
+    "name": "夜子時 next_day",
+    "kind": "bazi",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei"
+      },
+      "gender": "女",
+      "birth_time": "1990-05-15 23:30",
+      "query_year": 2026,
+      "late_zi_rule": "next_day"
+    },
+    "expected": {
+      "pillars.day.ganzhi": "辛巳",
+      "pillars.time.ganzhi": "戊子"
+    }
+  },
+  {
+    "name": "臺北真太陽時",
+    "kind": "bazi",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei",
+        "longitude": 121.5
+      },
+      "gender": "女",
+      "birth_time": "1990-05-15 10:00",
+      "query_year": 2026,
+      "true_solar_time": true
+    },
+    "expected": {
+      "normalized_input.true_solar_time": {
+        "civil_datetime": "1990-05-15 10:00:00",
+        "timezone": "Asia/Taipei",
+        "utc_offset_hours": 8.0,
+        "longitude": 121.5,
+        "longitude_correction_minutes": 6.0,
+        "equation_of_time_minutes": 3.9,
+        "true_solar_datetime": "1990-05-15 10:09:55"
+      },
+      "pillars.time.ganzhi": "辛巳"
+    }
+  },
+  {
+    "name": "紐約夏令時重疊",
+    "kind": "bazi",
+    "input": {
+      "location": {
+        "timezone": "America/New_York"
+      },
+      "gender": "女",
+      "birth_time": "2025-11-02 01:30",
+      "query_year": 2026
+    },
+    "expected": {
+      "warnings": [
+        "2025-11-02 01:30 在 America/New_York 当天出现两次（夏令时结束拨回），按第一次（夏令时）计算；请向用户确认出生时刻。",
+        "2025-11-02 01:30 在 America/New_York 处于夏令时（快 1 小时），标准时间为 00:30；若用户报的是当时钟表时间，时辰可能需按标准时间或真太阳时（true_solar_time）重排。"
+      ],
+      "pillars.time.ganzhi": "丁丑"
+    }
+  },
+  {
+    "name": "紫微本命與四化",
+    "kind": "ziwei",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei"
+      },
+      "gender": "女",
+      "birth_time": "1990-05-15 10:00",
+      "query_year": 2026
+    },
+    "expected": {
+      "chart.ming_gong": {
+        "branch": "子",
+        "ganzhi": "戊子"
+      },
+      "chart.shen_gong": {
+        "branch": "戌",
+        "palace": "夫妻"
+      },
+      "chart.year_sihua": [
+        {
+          "type": "化禄",
+          "star": "太阳",
+          "branch": "亥",
+          "palace": "兄弟"
+        },
+        {
+          "type": "化权",
+          "star": "武曲",
+          "branch": "戌",
+          "palace": "夫妻"
+        },
+        {
+          "type": "化科",
+          "star": "太阴",
+          "branch": "卯",
+          "palace": "田宅"
+        },
+        {
+          "type": "化忌",
+          "star": "天同",
+          "branch": "酉",
+          "palace": "子女"
+        }
+      ],
+      "chart.self_check": {
+        "major_star_count": 14,
+        "ziwei_branch": "寅",
+        "ziwei_partner": "天府",
+        "passed": true
+      },
+      "horoscope": {
+        "query_lunar_year": 2026,
+        "nominal_age": 37,
+        "yearly": {
+          "ganzhi": "丙午",
+          "ming_branch": "午",
+          "ming_on_natal_palace": "迁移",
+          "palaces": [
+            {
+              "name": "命宫",
+              "branch": "午",
+              "natal_palace": "迁移"
+            },
+            {
+              "name": "兄弟",
+              "branch": "巳",
+              "natal_palace": "交友"
+            },
+            {
+              "name": "夫妻",
+              "branch": "辰",
+              "natal_palace": "官禄"
+            },
+            {
+              "name": "子女",
+              "branch": "卯",
+              "natal_palace": "田宅"
+            },
+            {
+              "name": "财帛",
+              "branch": "寅",
+              "natal_palace": "福德"
+            },
+            {
+              "name": "疾厄",
+              "branch": "丑",
+              "natal_palace": "父母"
+            },
+            {
+              "name": "迁移",
+              "branch": "子",
+              "natal_palace": "命宫"
+            },
+            {
+              "name": "交友",
+              "branch": "亥",
+              "natal_palace": "兄弟"
+            },
+            {
+              "name": "官禄",
+              "branch": "戌",
+              "natal_palace": "夫妻"
+            },
+            {
+              "name": "田宅",
+              "branch": "酉",
+              "natal_palace": "子女"
+            },
+            {
+              "name": "福德",
+              "branch": "申",
+              "natal_palace": "财帛"
+            },
+            {
+              "name": "父母",
+              "branch": "未",
+              "natal_palace": "疾厄"
+            }
+          ],
+          "sihua": [
+            {
+              "type": "化禄",
+              "star": "天同",
+              "branch": "酉",
+              "palace": "子女"
+            },
+            {
+              "type": "化权",
+              "star": "天机",
+              "branch": "丑",
+              "palace": "父母"
+            },
+            {
+              "type": "化科",
+              "star": "文昌",
+              "branch": "巳",
+              "palace": "交友"
+            },
+            {
+              "type": "化忌",
+              "star": "廉贞",
+              "branch": "午",
+              "palace": "迁移"
+            }
+          ]
+        },
+        "decadal": {
+          "branch": "酉",
+          "ganzhi": "乙酉",
+          "natal_palace": "子女",
+          "start_age": 36,
+          "end_age": 45,
+          "sihua": [
+            {
+              "type": "化禄",
+              "star": "天机",
+              "branch": "丑",
+              "palace": "父母"
+            },
+            {
+              "type": "化权",
+              "star": "天梁",
+              "branch": "未",
+              "palace": "疾厄"
+            },
+            {
+              "type": "化科",
+              "star": "紫微",
+              "branch": "寅",
+              "palace": "福德"
+            },
+            {
+              "type": "化忌",
+              "star": "太阴",
+              "branch": "卯",
+              "palace": "田宅"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "紫微農曆閏月",
+    "kind": "ziwei",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei"
+      },
+      "gender": "女",
+      "birth_time": "2020-04-16 10:00",
+      "query_year": 2026,
+      "calendar_type": "lunar",
+      "is_leap_month": true
+    },
+    "expected": {
+      "calendar": {
+        "chart_solar_date": "2020-06-07",
+        "day_rollover_applied": false,
+        "lunar_year": 2020,
+        "lunar_month": 4,
+        "lunar_day": 16,
+        "is_leap_month": true,
+        "chart_month": 5,
+        "lunar_text": "庚子年闰四月十六",
+        "year_ganzhi": "庚子",
+        "year_yinyang": "阳",
+        "hour_branch": "巳时"
+      },
+      "chart.ming_gong": {
+        "branch": "丑",
+        "ganzhi": "己丑"
+      }
+    }
+  },
+  {
+    "name": "錯誤閏月",
+    "kind": "ziwei",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei"
+      },
+      "gender": "女",
+      "birth_time": "2020-05-16 10:00",
+      "query_year": 2026,
+      "calendar_type": "lunar",
+      "is_leap_month": true
+    },
+    "expected": {
+      "error": "农历 2020 年没有闰5月"
+    }
+  }
+]

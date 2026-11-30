@@ -1,3 +1,4 @@
+import {ichingDetails} from "./iching.js";
 import {trad,esc} from "./text.js";
 import {systems} from "./forms.js";
 
@@ -5,6 +6,7 @@ const tx=v=>esc(trad(v));
 const row=(label,value)=>`<div class="detailrow"><b>${esc(label)}</b><span>${tx(value||"—")}</span></div>`;
 const labels={year:"年柱",month:"月柱",day:"日柱",time:"時柱"};
 function dataFor(kind,d){
+ if(kind==="iching")return ichingDetails(d);
  if(kind==="qimen"){
   const c=d.chart;
   return {tiles:c.grid_order.map(n=>{const p=c.palaces.find(p=>p.palace===n);return {top:p.name+" · "+p.direction,el:p.element,main:p.is_center?"中五寄坤":p.door,sub:p.is_center?"地盤 "+p.earth_stem:p.star+" · "+p.god,center:p.is_center,detail:[

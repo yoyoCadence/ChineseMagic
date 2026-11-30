@@ -19,3 +19,10 @@ The browser runs Pyodide 314.0.8 (MPL-2.0, https://github.com/pyodide/pyodide/tr
 - 在原作提交執行 `pytest -q`，共 437 項通過。涵蓋原作的獨立算式、紫微比對資料、曆法與奇門規則案例。
 - `tests/engine-fixtures.json` 的期望值由上述原版核心在原生 CPython 產出。以 `node tests/engine-smoke.cjs` 比對瀏覽器同款 WebAssembly 核心，涵蓋三套盤、冬至、夜子時、真太陽時、夏令時重疊及有效／無效閏月。
 - 網頁使用同源資源政策，使用者輸入交給頁面建立的 Worker。這份審查涵蓋可見來源、打包與計算路徑，未對第三方 WebAssembly 二進位做完整逆向稽核。通過的測試範圍是曆法與傳統規則的實作。
+
+## 易經卜卦
+
+- [奧勒岡大學站點的三錢法說明](https://hexadecimal.uoregon.edu/ching/explain.html)用於確認六爻從下往上、6 為老陰、9 為老陽以及兩者的翻轉方式。起卦與查表使用專案原生 JavaScript。線上起卦每次使用瀏覽器 Web Crypto 取得三枚等機率的二值結果。
+- 文王卦序先依[維基文庫《周易》六十四卦表](https://zh.wikisource.org/wiki/Special:PermanentLink/7907208)及 [Unicode U+4DC0–U+4DFF](https://www.unicode.org/charts/nameslist/n_4DC0.html)核對，再把六十四組卦形逐一與 [The Hexagrams v1.0.0](https://thehexagrams.com/iching-data/) 的 CC0 二進位卦形比對。
+- `dist/hexagrams.js` 保存公版《周易》的 64 則卦辭、384 則爻辭及乾坤用九、用六。字形及標點依維基文庫各頁版本，逐筆保留頁面版本連結。取用經文區，排除現代釋文、註解及異文提示。各爻標籤與卦形的陰陽逐一核對。
+- 多爻同變時並列本卦動爻、兩卦卦辭及可點開的爻辭，讓使用者自行選擇取辭口徑。

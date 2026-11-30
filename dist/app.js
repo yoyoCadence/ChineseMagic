@@ -1,3 +1,4 @@
+import {instantDescription, instantObservations, simulateYarrowTurns} from "./instant-cast.js";
 import {castYarrow, describeYarrowTurn, turnsPerCast, yarrowForm, yarrowProgress, yarrowTrace, yarrowTurn} from "./yarrow.js";
 import {castMeihua, isMeihua, meihuaForm, meihuaTrace} from "./meihua.js";
 import {castHexagram, exampleValues, ichingChart, ichingForm, linePositions, lineTypes, tossCoins} from "./iching.js";
@@ -70,10 +71,15 @@ function ichingExtras(record) {
  }[method];
  const trace = record.result.yarrow ? yarrowTrace(record.result)
   : record.result.calculation ? meihuaTrace(record.result) : "";
- return {methodLabel, trace};
+ const automation = instantDescription(record.result.automation);
+ return {
+  methodLabel: record.result.automation?.simulatedTurns ? "大衍揲蓍 · 模擬分策" : methodLabel,
+  trace: (automation ? '<p class="note">' + esc(automation) + '</p>' : "") + trace
+ };
 }
 function bindIching() {
  const method = $("#castmethod");
+ $("#instant-cast").onclick = () => submitIching(true);
  method.onchange = () => {
   $("#error").textContent = "";
   updateIchingForm();
@@ -134,6 +140,16 @@ function updateIchingForm() {
  $("#undo-yarrow").hidden = !yarrowTurns.length || locked;
  $("#resetcast").hidden = !coinThrows.length && !yarrowTurns.length && !completed;
  $("#submit").disabled = locked;
+ $("#instant-cast").disabled = locked;
+ $("#instant-cast").hidden = completed;
+ $("#instant-hint").hidden = completed;
+ $("#instant-hint").textContent = {
+  coins: "一次模擬擲完剩下的爻。",
+  manual: "使用你已填好的六爻。需要代擲時，可改選模擬三錢。",
+  yarrow: "依大衍規則模擬剩餘各變，保留已記錄的分堆。",
+  "meihua-time": "沿用已填的時刻。留白時取此刻。",
+  "meihua-observation": "沿用已填的時間與數字，空白時間取此刻，空白數字由程式抽取。"
+ }[method];
  $("#submit").textContent = working ? "正在換算農曆…" : completed ? "起卦完成"
   : method === "coins" ? "擲銅錢 · " + linePositions[coinThrows.length]
   : yarrow ? (yarrowTurns.length === turnsPerCast - 1 ? "記錄最後一變並排卦" : "記下這一變")
@@ -143,8 +159,8 @@ function updateIchingForm() {
   return `${linePositions[index]}　${coins.join(" + ")} = ${total} ${lineTypes[total]}`;
  }).join("\n") : "等待擲出初爻";
 }
-async function submitIching() {
- if (results.iching) return;
+async function submitIching(instant = false) {
+ if (results.iching || working) return;
  const question = $("#question").value.trim();
  if (!question) {
   $("#error").textContent = "請先寫下想問的事。";
@@ -155,10 +171,25 @@ async function submitIching() {
  const method = $("#castmethod").value;
  try {
   let input, result;
+  const automation = {};
+  if (instant && method === "manual" && !$("#form").reportValidity()) return;
   if (isMeihua(method)) {
+   if (instant && !$("#meihua-time").value) {
+    $("#meihua-now").click();
+    automation.defaultedTime = true;
+   }
+   if (!$("#meihua-time").reportValidity()) return;
    input = { method, civil: $("#meihua-time").value, timezone: $("#meihua-zone").value };
    if (method === "meihua-observation") {
-    input.observations = [Number($("#first-observation").value), Number($("#second-observation").value)];
+    const fields = [$("#first-observation"), $("#second-observation")];
+    for (const field of fields) {
+     if (instant && field.validity.valueMissing && !field.validity.badInput) continue;
+     if (!field.reportValidity()) return;
+    }
+    const numbers = fields.map(field => field.value === "" ? null : field.valueAsNumber);
+    const { values, generated } = instantObservations(numbers);
+    input.observations = values;
+    if (generated.length) automation.generated = generated;
     input.observationNote = $("#observation-note").value.trim();
    }
    working = true;
@@ -168,18 +199,25 @@ async function submitIching() {
    if (input.observationNote) result.calculation.observationNote = input.observationNote;
   } else if (method === "yarrow") {
    const leftInput = $("#yarrow-left");
-   const { total } = yarrowProgress(yarrowTurns);
-   yarrowTurns.push(yarrowTurn(total, leftInput.valueAsNumber));
+   if (instant) {
+    automation.simulatedTurns = turnsPerCast - yarrowTurns.length;
+    yarrowTurns.splice(0, yarrowTurns.length, ...simulateYarrowTurns(yarrowTurns));
+   } else {
+    const { total } = yarrowProgress(yarrowTurns);
+    yarrowTurns.push(yarrowTurn(total, leftInput.valueAsNumber));
+   }
    leftInput.value = "";
    if (yarrowTurns.length < turnsPerCast) {
     leftInput.focus();
     return;
    }
    result = castYarrow(yarrowTurns);
+   if (automation.simulatedTurns) result.method = "yarrow-shiyi-simulated-remainders-v1";
    input = { method, leftPiles: yarrowTurns.map(turn => turn.left) };
   } else {
    if (method === "coins") {
-    coinThrows.push(tossCoins());
+    if (instant) automation.simulatedThrows = 6 - coinThrows.length;
+    do { coinThrows.push(tossCoins()); } while (instant && coinThrows.length < 6);
     if (coinThrows.length < 6) return;
    }
    const values = method === "manual"
@@ -188,6 +226,7 @@ async function submitIching() {
    result = castHexagram(values);
    input = { values, method, ...(method === "coins" ? { tosses: coinThrows.map(coins => [...coins]) } : {}) };
   }
+  if (Object.keys(automation).length) result.automation = automation;
   results.iching = { kind: "iching", result, input, question, theme: "自訂題目", demo: false };
   draw();
   toast("起卦完成");

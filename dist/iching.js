@@ -1,4 +1,5 @@
 import { artControls, artFigure } from "./hexagram-art.js";
+import { lineNote, readingFocusHTML, selectIChingReading } from "./iching-reading.js";
 import { readingNotes } from "./hexagram-reading.js";
 import { hexagrams } from "./hexagrams.js";
 import { esc } from "./text.js";
@@ -43,14 +44,17 @@ export function ichingDetails(result) {
       top: linePositions[index],
       main: lineTypes[line.value],
       center: line.moving,
-      detail: [["爻辭", primary.lines[index]], ["變化", line.moving ? (line.yang ? "陽轉陰" : "陰轉陽") : "此爻未變"]]
+      detail: [["爻辭", primary.lines[index]], ["玄觀讀法提示", lineNote(primary, line.position)], ["變化", line.moving ? (line.yang ? "陽轉陰" : "陰轉陽") : "此爻未變"]]
     }))
   };
 }
 
 export function ichingChart(result, demo, extras = {}) {
   const { primary, changed, lines } = result;
+  const reading = extras.reading ?? selectIChingReading(result);
   function figure(title, hexagram, original) {
+    const side = original ? "primary" : "changed";
+    const selected = new Set(reading.references.filter(ref => ref.side === side).map(ref => ref.position));
     return `<div class="hex-figure"><span class="tag">${title}</span>
       <h3>${hexagram.number} · ${esc(hexagram.name)}</h3>
       <p class="meta">上${hexagram.upper} · 下${hexagram.lower}</p>
@@ -58,25 +62,22 @@ export function ichingChart(result, demo, extras = {}) {
       <div class="hex-lines" aria-label="${title}六爻，由上往下顯示">${[...lines].reverse().map((line, index) => {
         const label = linePositions[line.position - 1];
         const yin = hexagram.pattern[5 - index] === "0";
-        return `<button class="hex-line ${line.moving ? "moving" : ""}" type="button" data-hex-line="${line.position - 1}" data-hex-side="${original ? "primary" : "changed"}" aria-label="${label}，${yin ? "陰爻" : "陽爻"}${line.moving ? "，動爻" : ""}"><span>${label}</span><i class="${yin ? "broken" : ""}" aria-hidden="true"></i><small>${original && !result.calculation ? line.value : ""}${line.moving ? " 動" : ""}</small></button>`;
+        const focus = selected.has(line.position);
+        return `<button class="hex-line ${line.moving ? "moving" : ""}${focus ? " yao-selected" : ""}" type="button" data-hex-line="${line.position - 1}" data-hex-side="${side}" aria-label="${label}，${yin ? "陰爻" : "陽爻"}${line.moving ? "，動爻" : ""}${focus ? "，本次選讀" : ""}"><span>${label}</span><i class="${yin ? "broken" : ""}" aria-hidden="true"></i><small>${original && !result.calculation ? line.value : ""}${line.moving ? " 動" : ""}</small></button>`;
       }).join("")}</div>
       <p class="hex-text">${esc(hexagram.judgment)}</p>
       <a class="meta" href="${esc(hexagram.source)}" rel="noopener" target="_blank">《周易》原文 ↗</a>
     </div>`;
   }
-  const moving = lines.filter(line => line.moving);
-  const texts = moving.map(line => `<p>${esc(primary.lines[line.position - 1])}</p>`).join("");
-  const special = moving.length === 6 && primary.special ? `<p>${esc(primary.special)}</p>` : "";
   return `<div class="sectionhead art-heading"><span class="redline"></span><h2>${demo ? "示範卦象" : "本次卦象"}</h2>${artControls()}</div>
-  <p class="chartintro">${extras.methodLabel ? esc(extras.methodLabel) + " · " : ""}初爻在圖底部。點選每一爻，可看該爻的原文。</p>
+  <p class="chartintro">${extras.methodLabel ? esc(extras.methodLabel) + " · " : ""}初爻在圖底部。點選任一爻，可看原文與讀法提示。</p>
+  ${readingFocusHTML(reading)}
   <div class="hex-pair">${figure("本卦", primary, true)}${changed ? figure("變卦", changed, false) : '<div class="hex-empty">六爻皆靜，讀本卦卦辭。</div>'}</div>
-  ${moving.length ? `<div class="reading"><h3>本卦動爻爻辭</h3>${texts}${special}</div>` : ""}
   ${extras.trace ?? ""}
   <div class="sectionhead"><h2>各家解讀</h2><a class="meta tag" href="hexagram-library.html#${primary.number}">六十四卦研究報告 →</a></div>
   ${readingNotes(primary, {role:"本卦", open:!demo})}
   ${changed ? readingNotes(changed, {role:"變卦"}) : ""}
   ${result.mutual ? readingNotes(result.mutual, {role:"互卦", art:true}) : ""}
-  <p class="hint">這裡並列動爻與兩卦的原文，方便對照。各家對多爻同變的取辭規則有異。</p>
   <div id="chartactions" class="actions"><button class="secondarybtn" id="ai">複製 AI 解讀稿</button><button class="linebtn" id="raw">完整卦象 JSON</button></div>`;
 }
 

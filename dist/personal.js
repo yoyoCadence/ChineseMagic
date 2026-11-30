@@ -33,6 +33,7 @@ function showJournal(){
 }
 function focusText(c){
  const r=c.result,t=c.theme;
+ if(c.kind==="iching")return "";
  if(c.kind==="qimen"){
  const door={"專案推進":"开门","職涯選擇":"开门","投資紀律":"生门"}[t];if(!door)return `日干${r.chart.day_stem.stem}落第${r.chart.day_stem.palace}宮。傳統上以日干觀察提問者，以時干${r.chart.time_stem_visible}觀察所問之事。`;
  const p=r.chart.palaces.find(x=>x.door===door);return `這次以「${t}」提問，依原作用神表先看${p.door}。它在${p.name}，同宮有${p.star}、${p.god}。日干${r.chart.day_stem.stem}在第${r.chart.day_stem.palace}宮，可對照自己與事情所在的位置。`;
@@ -43,7 +44,7 @@ function focusText(c){
  }
  const p=r.pillars.month;return `月柱為${p.ganzhi}，${p.zhi}中藏${p.hide_gan.map(x=>x.gan+"（"+x.shishen+"）").join("、")}。判斷日主強弱還須合看通根與全盤生剋，單靠五行數量不足以定喜忌。`;
 }
-function attach(){const c=active();$("#chartactions").insertAdjacentHTML("afterbegin",'<button class="primary" id="writenote">寫入手記</button>');$("#writenote").onclick=editNew;$("#result .reading").insertAdjacentHTML("beforeend",`<p>${esc(trad(focusText(c)))}</p>`)}
+function attach(){const c=active();$("#chartactions").insertAdjacentHTML("afterbegin",'<button class="primary" id="writenote">寫入手記</button>');$("#writenote").onclick=editNew;if(c.kind!=="iching")$("#result .reading")?.insertAdjacentHTML("beforeend",`<p>${esc(trad(focusText(c)))}</p>`)}
 document.addEventListener("chartdraw",attach);attach();
 document.addEventListener("pagechange",e=>{if(e.detail==="journal")showJournal()});
 window.addEventListener("storage",()=>{if(!$("#journal").hidden)showJournal()});

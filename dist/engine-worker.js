@@ -1,8 +1,9 @@
 /* Same-origin files only. Input and chart data stay inside this worker. */
+import { loadPyodide } from "./runtime/pyodide.mjs";
+
 let ready;
 async function boot() {
   const base = new URL("./runtime/", self.location.href).href;
-  importScripts(base + "pyodide.js");
   const py = await loadPyodide({ indexURL: base });
   const res = await fetch(base + "engine.zip");
   if (!res.ok) throw new Error("排盤資料載入失敗");

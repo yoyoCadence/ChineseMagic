@@ -23,8 +23,10 @@ def archive(name, url, digest):
 
 runtime = OUT / "runtime"
 runtime.mkdir(exist_ok=True)
-with archive("pyodide.tgz", "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz", "89d5d952675eb08e11286e52c7238f1248ce71726e896db9703e73bef23dc343") as tar:
-    for name in ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]:
+for legacy in ("pyodide.js", "pyodide.asm.js"):
+    (runtime / legacy).unlink(missing_ok=True)
+with archive("pyodide-314.0.8.tgz", "https://registry.npmjs.org/pyodide/-/pyodide-314.0.8.tgz", "9a52704e0ae5b07aaacb8e4fed9f1658e8024694a078695ea45ac79dee4cefcb") as tar:
+    for name in ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]:
         (runtime / name).write_bytes(tar.extractfile("package/" + name).read())
 
 zones = ["Asia/Taipei", "Asia/Shanghai", "Asia/Hong_Kong", "Asia/Tokyo", "Asia/Singapore",
@@ -35,7 +37,8 @@ with archive("lunar.tgz", "https://files.pythonhosted.org/packages/59/45/5154c95
         if path.startswith("lunar_python/") and path.endswith(".py"):
             bundle.writestr(path, tar.extractfile(member).read())
     (runtime / "LICENSE-lunar.txt").write_bytes(tar.extractfile("lunar_python-1.4.8/LICENSE").read())
-    for src in sorted((OUT / "engine").glob("*.py")):
+    for module in ("calendar_core.py", "qimen_cli.py", "bazi_cli.py", "ziwei_cli.py"):
+        src = OUT / "engine" / module
         bundle.write(src, src.name)
     for zone in zones:
         bundle.write(Path("/usr/share/zoneinfo") / zone, "zones/" + zone)

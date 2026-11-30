@@ -1,0 +1,35 @@
+.art-heading { flex-wrap:wrap; }
+.art-picker { display:flex; gap:8px; align-items:center; margin:0 0 0 auto; white-space:nowrap; color:var(--muted); }
+.art-picker select { width:auto; background:#f8f4e7; padding:5px 25px 5px 8px; font-size:13px; }
+.hex-art { max-width:280px; width:100%; margin:0 0 13px; padding:4px; border:1px solid #c9bc9e; border-radius:6px; background:#fcf7e9; }
+.hex-art-image {
+  width:100%; aspect-ratio:1; border-radius:3px; background-color:#e3d9c2;
+  background-size:400% 400%; background-repeat:no-repeat;
+  background-position:var(--art-x,0%) var(--art-y,0%);
+}
+.hex-art figcaption { padding:5px 3px 1px; color:var(--muted); font-size:12px; text-align:center; line-height:1.35; }
+.hex-art-image[data-col="1"] { --art-x:33.333333%; }
+.hex-art-image[data-col="2"] { --art-x:66.666667%; }
+.hex-art-image[data-col="3"] { --art-x:100%; }
+.hex-art-image[data-row="1"] { --art-y:33.333333%; }
+.hex-art-image[data-row="2"] { --art-y:66.666667%; }
+.hex-art-image[data-row="3"] { --art-y:100%; }
+.hex-art-image[data-sheet="1"] { background-image:url("hexagram-art/handpainted-1.webp"); }
+.hex-art-image[data-sheet="2"] { background-image:url("hexagram-art/handpainted-2.webp"); }
+.hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/handpainted-3.webp"); }
+.hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/handpainted-4.webp"); }
+[data-art-style="tarot"] .hex-art { background:#1c2733; border-color:#b99558; }
+[data-art-style="tarot"] .hex-art figcaption { color:#f5dfad; }
+[data-art-style="tarot"] .hex-art-image { background-color:#1c2733; }
+[data-art-style="tarot"] .hex-art-image[data-sheet="1"] { background-image:url("hexagram-art/tarot-1.webp"); }
+[data-art-style="tarot"] .hex-art-image[data-sheet="2"] { background-image:url("hexagram-art/tarot-2.webp"); }
+[data-art-style="tarot"] .hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/tarot-3.webp"); }
+[data-art-style="tarot"] .hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/tarot-4.webp"); }
+.hex-art-small { max-width:168px; margin:8px 0 12px; }
+.hex-library-panel .sectionhead { justify-content:flex-start; }
+.hex-library-layout { display:grid; grid-template-columns:minmax(170px,280px) minmax(0,1fr); gap:22px; margin-top:15px; align-items:start; }
+.hex-library-layout .hex-reading { margin:0; }
+@media(max-width:690px) {
+  .hex-library-layout { grid-template-columns:1fr; gap:6px; }
+  .hex-library-layout .hex-art { max-width:240px; }
+}

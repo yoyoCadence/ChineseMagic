@@ -41,4 +41,4 @@ $("#index").innerHTML=`<h2>哪一套適合這個問題？</h2><div class="indexg
 $("#index").onclick=e=>{const b=e.target.closest("[data-use]");if(b)setKind(b.dataset.use)};
 setKind("qimen");
 
-export {active,modal,toast,setKind,setPage,draw};
+export {active,modal,toast,setKind,setPage,draw,runEngine};

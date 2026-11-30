@@ -75,7 +75,7 @@ export function ichingChart(result, demo, extras = {}) {
 
 export function ichingForm(extraFields = "") {
   return `<div class="field"><label for="question">你想問什麼？</label><textarea id="question" required maxlength="500" placeholder="例：這次提案，我需要重新檢查哪個前提？"></textarea></div>
-  <div class="field"><label for="castmethod">起卦方式</label><select id="castmethod"><option value="coins">模擬擲三枚銅錢</option><option value="manual">手動錄入實擲六爻</option><option value="meihua-time">梅花 · 年月日時</option><option value="meihua-observation">梅花 · 兩次觀察取數</option></select></div>
+  <div class="field"><label for="castmethod">起卦方式</label><select id="castmethod"><option value="coins">模擬擲三枚銅錢</option><option value="manual">手動錄入實擲六爻</option><option value="meihua-time">梅花 · 年月日時</option><option value="meihua-observation">梅花 · 兩次觀察取數</option><option value="yarrow">大衍揲蓍 · 實物記錄</option></select></div>
   <div id="coin-progress"><p class="hint">背面計 3，字面計 2。從初爻開始，每次擲三枚銅錢並記下總和。</p><p id="tosslog" aria-live="polite" class="note">等待擲出初爻</p></div>
   <div id="manual-lines" class="manual-lines" hidden>${linePositions.map((label, i) => `<div class="field"><label for="hexvalue-${i}">${label}</label><select id="hexvalue-${i}" disabled required><option value="">選擇</option>${Object.entries(lineTypes).map(([value, label]) => `<option value="${value}">${value} · ${label}</option>`).join("")}</select></div>`).join("")}</div>
   ${extraFields}

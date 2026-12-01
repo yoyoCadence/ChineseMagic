@@ -1,11 +1,11 @@
 import {exampleValues} from "./iching.js";
-import {modal,toast,setPage,runEngine} from "./app.js";
+import {active,modal,toast,setPage,runEngine} from "./app.js";
 import {systems,$} from "./forms.js";
 import {dataFor,row} from "./charts.js";
 import {esc,trad} from "./text.js";
 
 function installGuide({buildNote,storeNote}){
- let step=0,k="qimen",session=0,busy=false,chart,chosen=null,judgment="",criterion="";
+ let step=0,k="iching",session=0,busy=false,chart,chosen=null,judgment="",criterion="";
  const topics={qimen:["專案推進","提案前，我要確認哪個條件？"],ziwei:["職涯選擇","怎麼用官祿宮回顧職涯選擇？"],bazi:["年度回顧","如何用大運與流年對照我的年度筆記？"],iching:["專案推進","這次提案，我需要重新檢查哪個前提？"]};
  const button=(id,label,primary=true)=>`<button type="button" id="${id}" class="${primary?"primary":"secondarybtn"}">${label}</button>`;
  const sample=()=>{const [theme,question]=topics[k],input={calendar_type:"solar",location:{timezone:"Asia/Taipei"}};
@@ -28,7 +28,7 @@ function installGuide({buildNote,storeNote}){
  if(step===3){$("#gfinish").onclick=()=>{$("#dialog").close();toast("導覽完成，可以開始自己的排盤")};$("#gsave").onclick=()=>{const h=$("#gthought").value.trim();if(!h){$("#gstatus").textContent="請先寫下一句判斷。";$("#gthought").focus();return}if(storeNote(buildNote(chart,h,$("#gcriterion").value.trim()))){$("#dialog").close();setPage("journal");toast("已儲存示範手記")}}}
  }
  $("#dialog").addEventListener("close",()=>{session++;busy=false});
- $("#startguide").onclick=()=>{session++;step=0;k="qimen";chosen=null;judgment="";criterion="";chart=null;busy=false;render()};
+ $("#startguide").onclick=()=>{session++;step=0;k=active().kind;chosen=null;judgment="";criterion="";chart=null;busy=false;render()};
 }
 
 export {installGuide};

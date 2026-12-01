@@ -10,7 +10,7 @@ import {examples} from "./examples.js";
 import {chartHTML,dataFor,row} from "./charts.js";
 import {esc,trad} from "./text.js";
 
-let kind="qimen",page="desk",sequence=0,worker,working=false;
+let kind="iching",page="desk",sequence=0,worker,working=false;
 const results={},drafts={};
 const coinThrows = [];
 const yarrowTurns = [];
@@ -169,7 +169,7 @@ function updateIchingForm() {
  $("#instant-hint").textContent = {
   coins: "一次模擬擲完剩下的爻。",
   manual: "使用你已填好的六爻。需要代擲時，可改選模擬三錢。",
-  yarrow: "依大衍規則模擬剩餘各變，保留已記錄的分堆。",
+  yarrow: "手邊沒有蓍策，可以一鍵模擬。程式會模擬剩餘各變，保留已記錄的分堆。",
   "meihua-time": "沿用已填的時刻。留白時取此刻。",
   "meihua-observation": "沿用已填的時間與數字，空白時間取此刻，空白數字由程式抽取。"
  }[method];
@@ -258,6 +258,6 @@ async function submitIching(instant = false) {
  }
 }
 setupArtStyle();
-setKind("qimen");
+setKind(kind);
 
 export {active,modal,toast,setKind,setPage,draw,runEngine};

@@ -7,6 +7,7 @@ import { lineDetailHTML, lineNote, readingFocusText, selectIChingReading } from 
 const sourceFor = (values) => selectIChingReading(castHexagram(values));
 const selections = reading => reading.references.map(ref => [ref.side, ref.kind, ref.position]);
 assert.match(ichingForm(), /<textarea id="question" maxlength="500"/);
+assert.deepEqual([...ichingForm().match(/<select id="castmethod"[^>]*>(.*?)<\/select>/s)[1].matchAll(/<option value="([^"]+)"/g)].map(match => match[1]), ["yarrow", "manual", "meihua-time", "meihua-observation", "coins"]);
 assert.equal(new Set(hexagrams.flatMap(hexagram =>
   hexagram.lines.map((_, line) => lineNote(hexagram, line + 1)))).size, 384);
 

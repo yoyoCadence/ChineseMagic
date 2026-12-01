@@ -3,6 +3,7 @@ import {instantDescription, instantObservations, simulateYarrowTurns} from "./in
 import {castYarrow, describeYarrowTurn, turnsPerCast, yarrowForm, yarrowProgress, yarrowTrace, yarrowTurn} from "./yarrow.js";
 import {castMeihua, isMeihua, meihuaForm, meihuaTrace} from "./meihua.js";
 import {lineDetailHTML,readingFocusText,selectIChingReading} from "./iching-reading.js";
+import {revealIChingCard} from "./iching-reveal.js";
 import {setupArtStyle} from "./hexagram-art.js";
 import {castHexagram, exampleValues, ichingChart, ichingForm, linePositions, lineTypes, tossCoins} from "./iching.js";
 import {systems,$,buildForm,bindForm,collect,zones,nowParts} from "./forms.js";
@@ -280,6 +281,9 @@ async function submitIching(instant = false) {
   if (Object.keys(automation).length) result.automation = automation;
   result.readingProfile = selectIChingReading(result).profile.version;
   results.iching = { kind: "iching", result, input, question, theme: question ? "自訂題目" : "未填占問", topic: readingTopic($("#cast-topic").value), demo: false };
+  working = true;
+  updateIchingForm();
+  if (page === "desk" && !$("#dialog").open) await revealIChingCard(result.primary);
   draw();
   showCastResult();
  } catch (error) {

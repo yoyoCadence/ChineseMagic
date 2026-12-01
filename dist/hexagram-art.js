@@ -1,6 +1,6 @@
 import { esc } from "./text.js";
 
-// Each four-by-four sheet follows King Wen order. Both styles share this sequence.
+// Each four-by-four sheet follows King Wen order. All styles share this sequence.
 const motifs = [
   "金龍躍入曉天", "農人耕耘廣闊梯田", "嫩芽破開冰層", "孩童與長者坐在山泉旁",
   "行人坐等河上雲過", "兩人分立石橋兩端", "隊伍沿河列隊而行", "水邊村落燈火相連",
@@ -20,8 +20,8 @@ const motifs = [
   "兩隻鳥隔水相對", "雷雲下低飛的小鳥", "河已渡過而餘火未熄", "小狐狸試探河水"
 ];
 
-const styles = [["handpainted", "動畫手繪"], ["tarot", "古典塔羅"]];
-const preference = "xuanguan-hexagram-art-style";
+const styles = [["gta", "GTA 都市漫畫"], ["playful", "活潑剪紙"], ["handpainted", "動畫手繪"], ["tarot", "古典塔羅"]];
+const preference = "xuanguan-hexagram-art-style-v2";
 const styleExists = value => styles.some(([id]) => id === value);
 let style = styles[0][0];
 

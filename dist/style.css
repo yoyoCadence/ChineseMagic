@@ -35,9 +35,7 @@
 .source-readings dd { margin:0 0 8px; font-size:14px; }
 .reading-question { color:var(--muted); font-size:14px; margin:9px 0; }
 .reading-links { display:flex; flex-wrap:wrap; gap:4px 13px; }
-.hex-index { display:grid; grid-template-columns:repeat(auto-fill,minmax(85px,1fr)); gap:5px; }
-.hex-index a { text-decoration:none; border:1px solid var(--line); border-radius:4px; padding:5px 6px; text-align:center; font-size:13px; }
-.hex-index a[aria-current] { background:var(--green); color:#fff7df; }
+.nav-link { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
 .library-entry { margin-top:20px; }
 .library-entry .sectionhead { margin-bottom:8px; }
 
@@ -78,7 +76,7 @@
     z-index:6;
     inset:auto 0 0;
     display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-columns:repeat(4,minmax(0,1fr));
     gap:4px;
     padding:4px max(12px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
     border-top:1px solid var(--line);
@@ -124,7 +122,6 @@
   .hex-art figcaption { overflow-wrap:anywhere; }
   .hex-empty { align-self:start; min-height:52px; }
   .reading-topic .field { max-width:none; }
-  .hex-index a { min-height:44px; display:grid; place-items:center; }
   .library-page .bar nav a { align-self:center; font-size:13px; }
   dialog { padding:16px; max-height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 }

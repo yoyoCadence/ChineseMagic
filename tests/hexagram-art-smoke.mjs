@@ -7,7 +7,8 @@ import { castHexagram, exampleValues, ichingChart } from "../dist/iching.js";
 
 const css = readFileSync(new URL("../dist/hexagram-art.css", import.meta.url), "utf8");
 const sheets = new Set();
-for (const style of ["handpainted", "tarot"]) {
+assert.match(artControls(), /<option value="gta" selected>/);
+for (const style of ["gta", "playful", "handpainted", "tarot"]) {
   assert.ok(artControls().includes(`value="${style}"`));
   for (let sheet = 1; sheet <= 4; sheet++) {
     const path = `hexagram-art/${style}-${sheet}.webp`;
@@ -18,7 +19,7 @@ for (const style of ["handpainted", "tarot"]) {
     sheets.add(createHash("sha256").update(file).digest("hex"));
   }
 }
-assert.equal(sheets.size, 8);
+assert.equal(sheets.size, 16);
 
 const slots = new Set();
 for (const hexagram of hexagrams) {
@@ -34,4 +35,4 @@ assert.equal(slots.size, 64);
 const result = castHexagram(exampleValues);
 const chart = ichingChart({ ...result, mutual: hexagrams[63] }, false);
 for (const name of ["歸妹", "隨", "未濟"]) assert.ok(chart.includes(`${name}卦插畫`));
-console.log("Both styles, all 64 gallery positions, and chart artwork passed.");
+console.log("Four styles, all 64 gallery positions, and chart artwork passed.");

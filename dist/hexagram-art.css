@@ -14,10 +14,18 @@
 .hex-art-image[data-row="1"] { --art-y:33.333333%; }
 .hex-art-image[data-row="2"] { --art-y:66.666667%; }
 .hex-art-image[data-row="3"] { --art-y:100%; }
-.hex-art-image[data-sheet="1"] { background-image:url("hexagram-art/handpainted-1.webp"); }
-.hex-art-image[data-sheet="2"] { background-image:url("hexagram-art/handpainted-2.webp"); }
-.hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/handpainted-3.webp"); }
-.hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/handpainted-4.webp"); }
+.hex-art-image[data-sheet="1"] { background-image:url("hexagram-art/gta-1.webp"); }
+.hex-art-image[data-sheet="2"] { background-image:url("hexagram-art/gta-2.webp"); }
+.hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/gta-3.webp"); }
+.hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/gta-4.webp"); }
+[data-art-style="playful"] .hex-art-image[data-sheet="1"] { background-image:url("hexagram-art/playful-1.webp"); }
+[data-art-style="playful"] .hex-art-image[data-sheet="2"] { background-image:url("hexagram-art/playful-2.webp"); }
+[data-art-style="playful"] .hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/playful-3.webp"); }
+[data-art-style="playful"] .hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/playful-4.webp"); }
+[data-art-style="handpainted"] .hex-art-image[data-sheet="1"] { background-image:url("hexagram-art/handpainted-1.webp"); }
+[data-art-style="handpainted"] .hex-art-image[data-sheet="2"] { background-image:url("hexagram-art/handpainted-2.webp"); }
+[data-art-style="handpainted"] .hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/handpainted-3.webp"); }
+[data-art-style="handpainted"] .hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/handpainted-4.webp"); }
 [data-art-style="tarot"] .hex-art { background:#1c2733; border-color:#b99558; }
 [data-art-style="tarot"] .hex-art figcaption { color:#f5dfad; }
 [data-art-style="tarot"] .hex-art-image { background-color:#1c2733; }
@@ -26,10 +34,31 @@
 [data-art-style="tarot"] .hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/tarot-3.webp"); }
 [data-art-style="tarot"] .hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/tarot-4.webp"); }
 .hex-art-small { max-width:168px; margin:8px 0 12px; }
-.hex-library-panel .sectionhead { justify-content:flex-start; }
+[data-art-style="gta"] .hex-art { background:#231d2b; border-color:#746078; }
+[data-art-style="gta"] .hex-art figcaption { color:#f3e1e0; }
+[data-art-style="playful"] .hex-art { background:#fff2dd; border-color:#e5ad88; }
+.hex-library-toolbar { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.hex-library-toolbar .field { flex:1 1 215px; margin:0; }
+.hex-library-toolbar .art-picker select { min-height:41px; }
+.hex-card-grid { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(126px,1fr)); gap:12px; margin:0; padding:0; }
+.hex-card {
+  display:block; height:100%; border:1px solid var(--line); border-radius:8px;
+  background:var(--panel); color:var(--ink); text-decoration:none; padding:5px;
+}
+.hex-card:hover,.hex-card[aria-current] { border-color:var(--green); box-shadow:0 0 0 1px var(--green); }
+.hex-card .hex-art { max-width:none; margin:0; border:0; padding:2px; }
+.hex-card figcaption { display:none; }
+.hex-card-title { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 6px; padding:5px 3px 2px; }
+.hex-card-title strong { font:700 17px/1.4 var(--serif); }
+.gallery-back { display:inline-flex; align-items:center; min-height:44px; margin-bottom:5px; }
+.library-entry,.hex-library-panel { scroll-margin-top:12px; }
+.hex-library-panel .sectionhead,.library-entry .sectionhead { justify-content:flex-start; }
 .hex-library-layout { display:grid; grid-template-columns:minmax(170px,280px) minmax(0,1fr); gap:22px; margin-top:15px; align-items:start; }
 .hex-library-layout .hex-reading { margin:0; }
 @media(max-width:690px) {
+  .library-page .hero h1,[data-theme="playful"] .library-page .hero h1 { font-size:clamp(21px,6vw,34px); }
+  [data-theme="playful"] .library-page .hero::before { background-size:auto 72%; }
+  .hex-card-grid { grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:9px; }
   .hex-library-layout { grid-template-columns:1fr; gap:6px; }
   .hex-library-layout .hex-art { max-width:240px; }
 }

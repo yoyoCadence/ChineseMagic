@@ -14,7 +14,7 @@
 <!-- iphone-icon:end -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<title>搖個籤 · 六十四卦研究報告</title>
+<title>搖個籤 · 六十四卦卡片庫</title>
 <script src="site-theme.js"></script><link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="hexagram-art.css">
 <script type="module" src="hexagram-library.js"></script>
@@ -22,15 +22,17 @@
 <body class="library-page">
 <header><div class="shell bar"><a class="brand" href="./"><img class="brand-icon" src="icons/brand-icon.png?v=1491786e" width="34" height="34" alt="">搖個籤</a><nav aria-label="主選單"><a href="./" aria-label="返回排盤工作台">回工作台</a></nav><label class="theme-picker">主題 <select id="site-theme"><option value="playful">活潑</option><option value="traditional">傳統</option></select></label></div></header>
 <main class="shell">
-<section class="hero"><div><h1>六十四卦</h1><p>卦辭、三家讀法與卦象畫集</p></div></section>
-<section class="panel secondary hex-library-panel" aria-labelledby="report-title">
-<div class="sectionhead"><span class="redline"></span><h2 id="report-title">六十四卦研究報告</h2></div>
-<p>按文王卦序收錄 64 卦，每卦對照朱熹的卦體義理解、易學網的文字考釋與觀易齋整理的占例讀法。</p>
-<p class="hint">各則為搖個籤整理的讀法摘要。每卦附原頁直連，方便核對。<a href="https://github.com/yoyoCadence/ChineseMagic/blob/main/docs/iching-64-hexagrams.md" target="_blank" rel="noopener">在 GitHub 閱讀完整報告 ↗</a></p>
+<section class="hero"><div><h1>六十四卦卡片庫</h1><p>卦辭、爻辭與三家解讀</p></div></section>
+<article id="library-entry" class="panel secondary library-entry" hidden></article>
+<section id="cards" class="panel secondary hex-library-panel" aria-labelledby="cards-title">
+<div class="sectionhead"><span class="redline"></span><h2 id="cards-title" tabindex="-1">依文王卦序瀏覽</h2></div>
+<div class="hex-library-toolbar">
 <div class="field"><label for="hex-search">用序號、卦名或卦象查找</label><input id="hex-search" type="search" maxlength="20" placeholder="例如 49、革、澤火"></div>
-<div id="hex-list" class="hex-index" aria-label="六十四卦索引"></div>
+<div id="gallery-style"></div>
+</div>
 <p id="hex-count" class="meta" role="status"></p>
-<article id="library-entry" class="library-entry"></article>
+<ul id="hex-list" class="hex-card-grid" aria-label="六十四卦卡片"></ul>
+<p class="hint">解讀對照朱熹、易學網與觀易齋。<a href="https://github.com/yoyoCadence/ChineseMagic/blob/main/docs/iching-64-hexagrams.md" target="_blank" rel="noopener">閱讀完整研究報告 ↗</a></p>
 </section>
 </main>
 </body>

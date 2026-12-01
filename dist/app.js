@@ -79,7 +79,7 @@ $("nav").onclick = event => {
  setPage(button.dataset.page);
  if (matchMedia("(max-width:690px)").matches) window.scrollTo(0, 0);
 };
-$("#index").innerHTML=`<h2>哪一套適合這個問題？</h2><div class="indexgrid">${Object.entries(systems).map(([k,s])=>`<article><h3>${s.title}</h3><p>${s.desc}</p><p class="hint">${s.rule}</p><div class="actions"><button class="secondarybtn" data-use="${k}">開始排盤</button>${s.source?`<a href="${esc(s.source)}" rel="noopener" target="_blank">查閱《周易》 ↗</a>`:""}</div></article>`).join("")}</div><p><a href="hexagram-library.html">查閱六十四卦研究報告 →</a></p><p class="note">奇門、紫微與八字在裝置上排盤。易經可用三錢、梅花易數或實物揲蓍起卦，並附原文。站內閱讀提示依固定規則產生；需要開放式解讀時，可將解讀稿貼到自己的 AI 對話。盤面適合做文化探索與反思，涉及金錢或職涯的決策，請另外核對現實證據。</p>`;
+$("#index").innerHTML=`<h2>哪一套適合這個問題？</h2><div class="indexgrid">${Object.entries(systems).map(([k,s])=>`<article><h3>${s.title}</h3><p>${s.desc}</p><p class="hint">${s.rule}</p><div class="actions"><button class="secondarybtn" data-use="${k}">開始排盤</button>${s.source?`<a href="${esc(s.source)}" rel="noopener" target="_blank">查閱《周易》 ↗</a>`:""}</div></article>`).join("")}</div><p><a href="hexagram-library.html">瀏覽六十四卦卡片庫 →</a></p><p class="note">奇門、紫微與八字在裝置上排盤。易經可用三錢、梅花易數或實物揲蓍起卦，並附原文。站內閱讀提示依固定規則產生；需要開放式解讀時，可將解讀稿貼到自己的 AI 對話。盤面適合做文化探索與反思，涉及金錢或職涯的決策，請另外核對現實證據。</p>`;
 $("#index").onclick=e=>{const b=e.target.closest("[data-use]");if(b)setKind(b.dataset.use)};
 function populateMeihuaZones() {
  const select = $("#meihua-zone");

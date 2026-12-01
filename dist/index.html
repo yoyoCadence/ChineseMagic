@@ -18,4 +18,11 @@
 <div class="workspace"><section class="panel formpanel" id="cast-input"><div class="sectionhead"><span class="redline"></span><h2 id="formtitle">選法起卦</h2></div><form id="form"></form></section>
 <section class="panel chartpanel" id="result" tabindex="-1" aria-live="polite"></section></div></div>
 <section id="index" class="panel secondary" hidden></section><section id="journal" class="panel secondary" hidden></section>
-<footer><span>搖個籤 · 個人術數工作室</span></footer></main><dialog id="dialog"><div id="modalbody"></div><div class="dialogend"><button id="closedialog" class="secondarybtn">關閉</button></div></dialog><div id="toast" role="status"></div><script type="module" src="personal.js"></script></body></html>
+<footer><span>搖個籤 · 個人術數工作室</span></footer></main><dialog id="dialog"><div id="modalbody"></div><div class="dialogend"><button id="closedialog" class="secondarybtn">關閉</button></div></dialog><dialog class="cast-reveal" id="cast-reveal" aria-labelledby="cast-reveal-title">
+<h2 id="cast-reveal-title">翻開本卦</h2>
+<div class="cast-reveal-slot"><div class="cast-reveal-card">
+<div class="cast-reveal-face cast-reveal-back" aria-hidden="true"><span>☯</span></div>
+<div class="cast-reveal-face cast-reveal-front"><div class="cast-reveal-art"></div><p class="cast-reveal-number"></p><p class="cast-reveal-name"></p></div>
+</div></div>
+<button type="button" class="secondarybtn" id="skip-reveal">直接看解析</button>
+</dialog><div id="toast" role="status"></div><script type="module" src="personal.js"></script></body></html>

@@ -6,6 +6,7 @@ import {esc,trad} from "./text.js";
 import {installGuide} from "./tour.js";
 
 const prefix="xuanguan.note.v1.";
+const savedCasts = new WeakMap();
 function list(){return Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>JSON.parse(localStorage.getItem(k))).sort((a,b)=>b.created.localeCompare(a.created))}
 function noteText(note){return [note.demo?"示範紀錄":"排盤手記",systems[note.kind].title,note.created,note.question,note.topic&&note.topic!=="general"?"問點 "+topicLabel(note.topic):"","", "我的判斷",note.hypothesis,"","驗證條件",note.evidence,"","事後結果",note.outcome||"尚未回顧"].join("\n")}
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
@@ -19,9 +20,13 @@ function editNew(){
 function showNote(n){
  const v=dataFor(n.kind,n.result);
  const topic=n.topic&&n.topic!=="general"?` · 問點 ${esc(topicLabel(n.topic))}`:"";
- modal(`<h2>${esc(n.question||systems[n.kind].title)}</h2><p class="meta">${systems[n.kind].title} · ${localDate(n.created)}${topic}${n.demo?" · 示範紀錄":""}</p><div class="metrics">${v.metrics.map(x=>`<span class="metric">${esc(trad(x))}</span>`).join("")}</div><h3>當時判斷</h3><p class="noteview">${esc(n.hypothesis)}</p><h3>驗證條件</h3><p class="noteview">${esc(n.evidence||"建檔時未填寫")}</p><label for="outcome">事後結果</label><textarea id="outcome" maxlength="5000" placeholder="實際發生了什麼？原判斷哪一部分需要修正？">${esc(n.outcome)}</textarea><div class="actions"><button class="primary" id="savenote">儲存回顧</button><button class="secondarybtn" id="exportnote">匯出紀錄</button></div><details class="more"><summary>當時完整盤面</summary><pre>${esc(JSON.stringify(n.result,null,2))}</pre></details>`);
- $("#savenote").onclick=()=>{if(storeNote({...n,outcome:$("#outcome").value.trim()})){$("#dialog").close();showJournal();toast("回顧已儲存")}};
- $("#exportnote").onclick=()=>download("搖個籤-排盤手記.md",noteText({...n,outcome:$("#outcome").value})+"\n\n```json\n"+JSON.stringify(n.result,null,2)+"\n```","text/markdown;charset=utf-8");
+ const reflection=n.kind==="iching"
+  ? `<label for="note-hypothesis">當時判斷</label><textarea id="note-hypothesis" maxlength="3000">${esc(n.hypothesis)}</textarea><label for="note-evidence">驗證條件</label><textarea id="note-evidence" maxlength="3000">${esc(n.evidence)}</textarea>`
+  : `<h3>當時判斷</h3><p class="noteview">${esc(n.hypothesis)}</p><h3>驗證條件</h3><p class="noteview">${esc(n.evidence||"建檔時未填寫")}</p>`;
+ modal(`<h2>${esc(n.question||systems[n.kind].title)}</h2><p class="meta">${systems[n.kind].title} · ${localDate(n.created)}${topic}${n.demo?" · 示範紀錄":""}</p><div class="metrics">${v.metrics.map(x=>`<span class="metric">${esc(trad(x))}</span>`).join("")}</div><div class="journalfields">${reflection}<label for="outcome">事後結果</label><textarea id="outcome" maxlength="5000" placeholder="實際發生了什麼？原判斷哪一部分需要修正？">${esc(n.outcome)}</textarea></div><div class="actions"><button class="primary" id="savenote">儲存回顧</button><button class="secondarybtn" id="exportnote">匯出紀錄</button></div><details class="more"><summary>當時完整盤面</summary><pre>${esc(JSON.stringify(n.result,null,2))}</pre></details>`);
+ const updatedNote=()=>({...n,hypothesis:$("#note-hypothesis")?.value.trim()??n.hypothesis,evidence:$("#note-evidence")?.value.trim()??n.evidence,outcome:$("#outcome").value.trim()});
+ $("#savenote").onclick=()=>{if(storeNote(updatedNote())){$("#dialog").close();showJournal();toast("回顧已儲存")}};
+ $("#exportnote").onclick=()=>download("搖個籤-排盤手記.md",noteText(updatedNote())+"\n\n```json\n"+JSON.stringify(n.result,null,2)+"\n```","text/markdown;charset=utf-8");
 }
 function showJournal(){
  let notes;try{notes=list()}catch{$("#journal").innerHTML="<h2>無法讀取手記</h2><p>請確認瀏覽器允許本機儲存。</p>";return}
@@ -46,9 +51,40 @@ function focusText(c){
  }
  const p=r.pillars.month;return `月柱為${p.ganzhi}，${p.zhi}中藏${p.hide_gan.map(x=>x.gan+"（"+x.shishen+"）").join("、")}。判斷日主強弱還須合看通根與全盤生剋，單靠五行數量不足以定喜忌。`;
 }
-function attach(){const c=active();$("#chartactions").insertAdjacentHTML("afterbegin",'<button class="primary" id="writenote">寫入手記</button>');$("#writenote").onclick=editNew;if(c.kind!=="iching")$("#result .reading")?.insertAdjacentHTML("beforeend",`<p>${esc(trad(focusText(c)))}</p>`)}
+function attachCastNote(c){
+ const save=$("#result .cast-summary #writenote");
+ if(c.demo||!save)return;
+ const isSaved=()=>{
+  const id=savedCasts.get(c);
+  try{return Boolean(id&&localStorage.getItem(prefix+id))}catch{return false}
+ };
+ const refresh=()=>{
+  const saved=isSaved();
+  save.textContent=saved?"已儲存到手記":"儲存到我的手記";
+  save.setAttribute("aria-disabled",String(saved));
+ };
+ refresh();
+ save.onclick=()=>{
+  if(isSaved())return;
+  const note=buildNote(c,"","");
+  if(!storeNote(note))return;
+  savedCasts.set(c,note.id);
+  refresh();
+  toast("已存入我的手記");
+ };
+}
+function attach(){
+ const c=active();
+ if(c.kind==="iching"){attachCastNote(c);return}
+ $("#chartactions").insertAdjacentHTML("afterbegin",'<button class="primary" id="writenote">寫入手記</button>');
+ $("#writenote").onclick=editNew;
+ $("#result .reading")?.insertAdjacentHTML("beforeend",`<p>${esc(trad(focusText(c)))}</p>`);
+}
 document.addEventListener("chartdraw",attach);attach();
-document.addEventListener("pagechange",e=>{if(e.detail==="journal")showJournal()});
+document.addEventListener("pagechange",e=>{
+ if(e.detail==="journal")showJournal();
+ if(e.detail==="desk"&&active().kind==="iching")attachCastNote(active());
+});
 window.addEventListener("storage",()=>{if(!$("#journal").hidden)showJournal()});
 
 installGuide({buildNote,storeNote});

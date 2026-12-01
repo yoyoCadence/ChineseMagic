@@ -7,22 +7,22 @@ const topics = {
     label: "健康",
     scope: "以日常照護與就醫溝通為範圍。症狀、檢查及治療交由醫療專業判斷。",
     readings: {
-      pause: ["把這段讀成留意負荷與休息的提醒。", "我能說清楚何時開始不舒服、持續多久，以及哪些活動會加重嗎？"],
-      support: ["先整理手上資訊，再請熟悉狀況的人協助。", "就醫時我會帶哪些症狀紀錄、用藥清單和問題？"],
-      change: ["先記錄生活變動與身體感受的先後。", "最近睡眠、作息或負荷有哪些改變？哪些感受值得和醫師核對？"],
-      limits: ["先分清可恢復的疲勞與持續影響生活的狀況。", "有哪些感受影響睡眠或日常活動，需要專業評估？"],
-      steady: ["把重點放在可持續的日常照護。", "近期有什麼健康追蹤是我能持續記錄並在看診時說清楚的？"]
+      pause: ["記下不適開始的時間、持續多久，以及當時在做什麼。", "哪些活動會讓不適加重？"],
+      support: ["整理症狀紀錄與用藥清單，寫下就醫時最想問的一件事。", "我有沒有漏記近期更換的藥品或保健品？"],
+      change: ["把最近的作息變化與身體感受按日期排在一起。", "哪個變化最值得拿去和醫師核對？"],
+      limits: ["記下一件受不適影響的日常活動，方便就醫時說明。", "它影響了睡眠、工作，還是日常活動？"],
+      steady: ["選一項可以持續追蹤的健康紀錄，例如睡眠時間。", "下次看診時，我能用這項紀錄說清楚什麼變化？"]
     }
   },
   wealth: {
     label: "財運",
     scope: "以現金流、成本與風險做反思。回報與交易決策需依可查證資料評估。",
     readings: {
-      pause: ["先看資金是否被時程綁住，以及等待的成本。", "收入若延後一個月，哪些已承諾的支出仍得照付？"],
-      support: ["釐清資金和承諾來自誰，以及能否按時到位。", "哪些款項已確定？哪些仍靠口頭承諾或單一客戶？"],
-      change: ["先算一次性成本與後續每月的差額。", "條件變動後，差多少收入或成本才會改變我的決定？"],
-      limits: ["先估自己承受的損失和現金缺口。", "遇到較差情境時，現金緩衝能支應多久？"],
-      steady: ["從收支紀錄確認目前的財務狀態。", "過去三個月真正留下的現金是多少？有哪些漏算的支出？"]
+      pause: ["列出接下來一個月的必付支出和預計入帳日。", "哪筆收入若延後，會先出現資金缺口？"],
+      support: ["把預計收到的款項分成已確認與尚未確認兩欄。", "哪筆未確認的款項最需要核對日期或金額？"],
+      change: ["寫下這筆決定的一次性成本，再算每月會多付或少付多少。", "差多少錢會改變我的決定？"],
+      limits: ["用現有可動用現金扣除近期必付支出，算出還有多少緩衝。", "若收入比預期少，這筆緩衝能支撐多久？"],
+      steady: ["打開最近三個月的帳務，算出每月實際剩下多少現金。", "哪一筆固定支出先前漏算了？"]
     }
   },
   promotion: {
@@ -98,10 +98,10 @@ export function topicFocus(reading, value) {
 
 export function topicFocusHTML(reading, value) {
   const focus = topicFocus(reading, value);
-  if (!focus) return "";
-  return `<div class="topic-analysis"><p class="meta">問點解析 · ${esc(focus.basis)}</p>
-    <p>${esc(focus.interpretation)}</p><p><strong>可以核對</strong>　${esc(focus.check)}</p>
-    ${focus.scope ? `<p class="hint">${esc(focus.scope)}</p>` : ""}</div>`;
+  if (!focus) return `<div class="topic-analysis"><p class="cast-action">${esc(reading.references[0].note)}</p>
+    <p class="hint">選擇財運、健康等問點，可查看對應的行動提示。</p></div>`;
+  return `<div class="topic-analysis"><p class="cast-action">${esc(focus.interpretation)}</p>
+    <p class="cast-check">${esc(focus.check)}</p>${focus.scope ? `<p class="hint">${esc(focus.scope)}</p>` : ""}</div>`;
 }
 
 export function topicFocusText(reading, value) {

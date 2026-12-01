@@ -22,12 +22,17 @@ let timer;
 function toast(s){$("#toast").textContent=s;clearTimeout(timer);timer=setTimeout(()=>$("#toast").textContent="",3000)}
 function saveDraft(){const fields=[...$("#form").elements].filter(el=>el.id&&["INPUT","SELECT","TEXTAREA"].includes(el.tagName));if(fields.length)drafts[kind]=Object.fromEntries(fields.map(el=>[el.id,el.type==="checkbox"?el.checked:el.value]))}
 function setKind(k){if(working)return;saveDraft();kind=k;$("#systems").innerHTML=Object.entries(systems).map(([id,s])=>`<button class="system ${id===kind?"selected":""}" aria-pressed="${id===kind}" data-kind="${id}">${s.title}</button>`).join("");$("#formtitle").textContent=systems[k].form;$("#form").innerHTML=k==="iching"?ichingForm(meihuaForm()+yarrowForm()):buildForm(k);if(k!=="iching")bindForm(k);if(k==="iching")populateMeihuaZones();if(drafts[k]){for(const [id,v] of Object.entries(drafts[k])){const el=document.getElementById(id);if(el){if(el.type==="checkbox")el.checked=v;else el.value=v}}if(k!=="iching"){$("#solar").onchange();$("#calendar").onchange()}}if(k==="iching")bindIching();setPage("desk");draw()}
-function setPage(next){page=next;for(const id of ["desk","index","journal"])$("#"+id).hidden=next!==id;document.querySelectorAll(".nav").forEach(b=>{b.classList.toggle("active",b.dataset.page===next);if(b.dataset.page===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("h1").textContent=next==="desk"?systems[kind].title:next==="index"?"術數索引":"我的手記";$("#tagline").textContent=next==="desk"?systems[kind].tag:next==="index"?"先選問題，再選排盤方法。":"留住當時的判斷，回來對照事情的發展。";document.dispatchEvent(new CustomEvent("pagechange",{detail:next}))}
+function setPage(next){page=next;document.body.classList.toggle("iching-desk",next==="desk"&&kind==="iching");for(const id of ["desk","index","journal"])$("#"+id).hidden=next!==id;document.querySelectorAll(".nav").forEach(b=>{b.classList.toggle("active",b.dataset.page===next);if(b.dataset.page===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("h1").textContent=next==="desk"?systems[kind].title:next==="index"?"術數索引":"我的手記";$("#tagline").textContent=next==="desk"?systems[kind].tag:next==="index"?"先選問題，再選排盤方法。":"留住當時的判斷，回來對照事情的發展。";document.dispatchEvent(new CustomEvent("pagechange",{detail:next}))}
 function draw(){
  const r=active();
  const reading=kind==="iching"?selectIChingReading(r.result):null;
- $("#result").innerHTML=reading?ichingChart(r.result,r.demo,{...ichingExtras(r),reading,topic:r.topic}):chartHTML(kind,r.result,r.demo);
- $("#result").insertAdjacentHTML("afterbegin", '<a class="mobile-return" href="#cast-input">↑ 回到輸入</a>');
+ $("#result").hidden=Boolean(reading&&r.demo);
+ $("#desk").classList.toggle("has-iching-result",Boolean(reading&&!r.demo));
+ $("#result").innerHTML=reading
+  ? (r.demo?"":ichingChart(r.result,false,{...ichingExtras(r),reading,topic:r.topic,question:r.question}))
+  : chartHTML(kind,r.result,r.demo);
+ if(reading&&r.demo){$("#result").onclick=null;return}
+ if(!reading)$("#result").insertAdjacentHTML("afterbegin", '<a class="mobile-return" href="#cast-input">↑ 回到輸入</a>');
  if(kind==="iching"){
   const syncTopic = value => {
    const topic = readingTopic(value);
@@ -38,6 +43,7 @@ function draw(){
   };
   $("#cast-topic").onchange = event => syncTopic(event.target.value);
   $("#result-topic").onchange = event => syncTopic(event.target.value);
+  $("#new-cast").onclick = () => resetIching(true);
   $("#result").onclick = event => {
    const button=event.target.closest("[data-hex-line]");
    if(!button)return;
@@ -102,7 +108,7 @@ function ichingExtras(record) {
 }
 function bindIching() {
  const method = $("#castmethod");
- $("#instant-cast").onclick = () => submitIching(true);
+ $("#instant-cast").onclick = () => results.iching ? showCastResult() : submitIching(true);
  method.onchange = () => {
   $("#error").textContent = "";
   updateIchingForm();
@@ -118,17 +124,31 @@ function bindIching() {
   updateIchingForm();
   $("#yarrow-left").focus();
  };
- $("#resetcast").onclick = () => {
-  coinThrows.length = 0;
-  yarrowTurns.length = 0;
-  $("#yarrow-left").value = "";
-  delete results.iching;
-  $("#error").textContent = "";
-  for (const select of document.querySelectorAll("#manual-lines select")) select.value = "";
-  updateIchingForm();
-  draw();
- };
+ $("#resetcast").onclick = () => resetIching();
  updateIchingForm();
+}
+function showCastResult() {
+ if (page !== "desk") return;
+ $("#result").scrollIntoView({block:"start"});
+ $("#cast-result-title").focus({preventScroll:true});
+}
+function resetIching(newQuestion = false) {
+ coinThrows.length = 0;
+ yarrowTurns.length = 0;
+ $("#yarrow-left").value = "";
+ delete results.iching;
+ $("#error").textContent = "";
+ $("#cast-topic").onchange = null;
+ for (const field of document.querySelectorAll("#manual-lines select, #meihua-clock input, #meihua-observations input, #meihua-observations textarea")) field.value = "";
+ if (newQuestion) {
+  $("#question").value = "";
+  $("#cast-question").open = false;
+  $("#cast-settings").open = false;
+ }
+ updateIchingForm();
+ draw();
+ $("#cast-input").scrollIntoView({block:"start"});
+ $("#instant-cast").focus({preventScroll:true});
 }
 function updateIchingForm() {
  const method = $("#castmethod").value;
@@ -161,15 +181,16 @@ function updateIchingForm() {
   : "";
  $("#yarrow-last").textContent = lastTurn ? describeYarrowTurn(lastTurn) + finalizedLine : "";
  $("#undo-yarrow").hidden = !yarrowTurns.length || locked;
- $("#resetcast").hidden = !coinThrows.length && !yarrowTurns.length && !completed;
+ $("#resetcast").hidden = completed || working || (!coinThrows.length && !yarrowTurns.length);
  $("#submit").disabled = locked;
- $("#instant-cast").disabled = locked;
- $("#instant-cast").hidden = completed;
- $("#instant-hint").hidden = completed;
- $("#instant-hint").textContent = {
-  coins: "一次模擬擲完剩下的爻。",
-  manual: "使用你已填好的六爻。需要代擲時，可改選模擬三錢。",
-  yarrow: "手邊沒有蓍策，可以一鍵模擬。程式會模擬剩餘各變，保留已記錄的分堆。",
+ $("#submit").hidden = completed;
+ $("#instant-cast").disabled = working;
+ $("#instant-cast").textContent = working ? "正在起卦…" : completed ? "回到本次結果 →" : "一鍵起卦 →";
+ $("#cast-method-name").textContent = {yarrow:"大衍揲蓍",manual:"實擲三錢",coins:"模擬三錢","meihua-time":"梅花時占","meihua-observation":"梅花取數"}[method];
+ $("#instant-hint").textContent = completed ? "查看卦卡、行動提示，或儲存手記。" : {
+  coins: "電腦一次模擬剩餘擲錢步驟。",
+  manual: "依你填寫的實擲六爻起卦。",
+  yarrow: yarrowTurns.length ? "保留已記錄的分策，其餘由程式模擬。" : "大衍揲蓍模擬分策，可直接起卦。",
   "meihua-time": "沿用已填的時刻。留白時取此刻。",
   "meihua-observation": "沿用已填的時間與數字，空白時間取此刻，空白數字由程式抽取。"
  }[method];
@@ -190,19 +211,31 @@ async function submitIching(instant = false) {
  try {
   let input, result;
   const automation = {};
-  if (instant && method === "manual" && !$("#form").reportValidity()) return;
+  if (instant && method === "manual" && !$("#form").checkValidity()) {
+   $("#cast-settings").open = true;
+   $("#form").reportValidity();
+   return;
+  }
   if (isMeihua(method)) {
    if (instant && !$("#meihua-time").value) {
     $("#meihua-now").click();
     automation.defaultedTime = true;
    }
-   if (!$("#meihua-time").reportValidity()) return;
+   if (!$("#meihua-time").checkValidity()) {
+    $("#cast-settings").open = true;
+    $("#meihua-time").reportValidity();
+    return;
+   }
    input = { method, civil: $("#meihua-time").value, timezone: $("#meihua-zone").value };
    if (method === "meihua-observation") {
     const fields = [$("#first-observation"), $("#second-observation")];
     for (const field of fields) {
      if (instant && field.validity.valueMissing && !field.validity.badInput) continue;
-     if (!field.reportValidity()) return;
+     if (!field.checkValidity()) {
+      $("#cast-settings").open = true;
+      field.reportValidity();
+      return;
+     }
     }
     const numbers = fields.map(field => field.value === "" ? null : field.valueAsNumber);
     const { values, generated } = instantObservations(numbers);
@@ -248,8 +281,7 @@ async function submitIching(instant = false) {
   result.readingProfile = selectIChingReading(result).profile.version;
   results.iching = { kind: "iching", result, input, question, theme: question ? "自訂題目" : "未填占問", topic: readingTopic($("#cast-topic").value), demo: false };
   draw();
-  toast("起卦完成");
-  if (page === "desk" && matchMedia("(max-width:690px)").matches) $("#result").scrollIntoView({block:"start"});
+  showCastResult();
  } catch (error) {
   $("#error").textContent = error.message;
  } finally {

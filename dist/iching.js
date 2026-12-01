@@ -45,7 +45,7 @@ export function ichingDetails(result) {
       top: linePositions[index],
       main: lineTypes[line.value],
       center: line.moving,
-      detail: [["爻辭", primary.lines[index]], ["玄觀讀法提示", lineNote(primary, line.position)], ["變化", line.moving ? (line.yang ? "陽轉陰" : "陰轉陽") : "此爻未變"]]
+      detail: [["爻辭", primary.lines[index]], ["搖個籤讀法提示", lineNote(primary, line.position)], ["變化", line.moving ? (line.yang ? "陽轉陰" : "陰轉陽") : "此爻未變"]]
     }))
   };
 }

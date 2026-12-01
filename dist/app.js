@@ -1,4 +1,4 @@
-import {readingTopic,topicFocusHTML,topicFocusText} from "./iching-topics.js";
+import {readingTopic,topicFocusHTML,topicFocusText,topicLabel} from "./iching-topics.js";
 import {instantDescription, instantObservations, simulateYarrowTurns} from "./instant-cast.js";
 import {castYarrow, describeYarrowTurn, turnsPerCast, yarrowForm, yarrowProgress, yarrowTrace, yarrowTurn} from "./yarrow.js";
 import {castMeihua, isMeihua, meihuaForm, meihuaTrace} from "./meihua.js";
@@ -40,6 +40,7 @@ function draw(){
    r.topic = topic;
    $("#cast-topic").value = topic;
    $("#result-topic").value = topic;
+   $("#cast-action-title").textContent = topic === "general" ? "結果" : topicLabel(topic) + "結果";
    $("#topic-analysis").innerHTML = topicFocusHTML(reading, topic);
   };
   $("#cast-topic").onchange = event => syncTopic(event.target.value);

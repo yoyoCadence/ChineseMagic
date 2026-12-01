@@ -1,5 +1,6 @@
 import { artFigure } from "./hexagram-art.js";
 import { hexagramResearch } from "./hexagram-research.js";
+import { readingTextHTML } from "./iching-reading.js";
 import { esc } from "./text.js";
 
 const sources = [
@@ -15,8 +16,9 @@ export function readingNotes(hexagram, { open = false, role, art = false } = {})
     ${role ? `<p class="meta">${esc(role)} · ${hexagram.number} ${esc(hexagram.name)}</p>` : ""}
     <h3>${esc(notes.theme)}</h3>
     ${art ? artFigure(hexagram, true) : ""}
+    ${readingTextHTML({ hexagram, kind:"judgment", text:hexagram.judgment })}
     <details class="more"${open ? " open" : ""}>
-      <summary>三家怎麼讀</summary>
+      <summary>朱熹、易學網與高島的讀法摘要</summary>
       <dl class="source-readings">${sources.map(([id, label]) => `<dt>${esc(label)}</dt><dd>${esc(notes[id])}</dd>`).join("")}</dl>
     </details>
     <p class="reading-question">${esc(notes.prompt)}</p>

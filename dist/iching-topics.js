@@ -1,4 +1,6 @@
 import { referenceLabel } from "./iching-reading.js";
+import { readingKey, readingVerdict, verdictBadge } from "./iching-interpretations.js";
+import { topicOutcome } from "./iching-topic-results.js";
 import { esc } from "./text.js";
 
 const topics = {
@@ -89,23 +91,34 @@ export function topicOptions(value = "general") {
 
 export function topicFocus(reading, value) {
   const ref = reading.references[0];
-  const { label, readings, scope } = topics[readingTopic(value)];
+  const topic = readingTopic(value);
+  const { label, readings, scope } = topics[topic];
   if (!readings) return null;
-  const theme = themes.find(([, pattern]) => pattern.test(ref.note))?.[0] ?? "steady";
+  const verdict = readingVerdict(ref);
+  const theme = themes.find(([, pattern]) => pattern.test(ref.note))?.[0] ?? (verdict.tone === "warn" ? "limits" : "steady");
   const [interpretation, check] = readings[theme];
-  return { label, scope, basis: referenceLabel(ref), interpretation, check };
+  const outcome = reading.tiyong ? null : topicOutcome(topic, verdict.tone, readingKey(ref));
+  return { label, scope, basis: referenceLabel(ref), verdict, outcome, interpretation, check };
 }
 
 export function topicFocusHTML(reading, value) {
+  const ref = reading.references[0];
   const focus = topicFocus(reading, value);
-  if (!focus) return `<div class="topic-analysis"><p class="cast-action">${esc(reading.references[0].note)}</p>
-    <p class="hint">選擇財運、健康等問點，可查看對應的行動提示。</p></div>`;
-  return `<div class="topic-analysis"><p class="cast-action">${esc(focus.interpretation)}</p>
-    <p class="cast-check">${esc(focus.check)}</p>${focus.scope ? `<p class="hint">${esc(focus.scope)}</p>` : ""}</div>`;
+  const verdict = focus?.verdict ?? readingVerdict(ref);
+  const profile = reading.tiyong;
+  const tiyong = profile ? `用卦 ${profile.stages[0].relation}，變後 ${profile.stages.at(-1).relation}。` : "";
+  return `<div class="topic-analysis">
+    <div class="cast-verdict-line"><span>${profile ? "動爻參讀" : "卦爻取象"}</span>${verdictBadge(verdict)}</div>
+    <p class="cast-action">${esc(tiyong || focus?.outcome || verdict.meaning)}</p>
+    ${focus && !profile ? `<p class="cast-basis"><strong>判讀依據</strong>　${esc(verdict.meaning)}</p>` : ""}
+    ${focus ? `<p class="cast-check"><strong>可以先做</strong>　${esc(focus.interpretation)}</p>
+    <p class="hint">${esc(focus.check)}</p>${focus.scope ? `<p class="hint">${esc(focus.scope)}</p>` : ""}`
+    : `<p class="hint">${profile ? "先看體用五行，再將動爻白話作參照。" : "可切換財運、健康等問點，查看對應結果。"}</p>`}
+  </div>`;
 }
 
 export function topicFocusText(reading, value) {
   const focus = topicFocus(reading, value);
   if (!focus) return "";
-  return ["問點 " + focus.label, "參照 " + focus.basis, focus.interpretation, focus.check, focus.scope].filter(Boolean).join("\n");
+  return ["問點 " + focus.label, "參照 " + focus.basis, focus.outcome, focus.interpretation, focus.check, focus.scope].filter(Boolean).join("\n");
 }

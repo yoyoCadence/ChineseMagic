@@ -1,5 +1,5 @@
 import { artControls, artFigure, setupArtStyle } from "./hexagram-art.js";
-import { lineNote } from "./iching-reading.js";
+import { lineNote, readingTextHTML } from "./iching-reading.js";
 import { hexagrams } from "./hexagrams.js";
 import { readingNotes } from "./hexagram-reading.js";
 import { esc } from "./text.js";
@@ -36,8 +36,8 @@ function showEntry() {
   $(`#hex-list a[href="#${hexagram.number}"]`)?.setAttribute("aria-current", "true");
   entry.innerHTML = `<a class="gallery-back" href="#cards">← 返回卡片庫</a>
     <div class="sectionhead art-heading"><span class="redline"></span><h2 tabindex="-1">${hexagram.number} · ${esc(hexagram.name)}</h2><span class="meta">${esc(symbols(hexagram))} · 上${hexagram.upper}下${hexagram.lower}</span>${artControls()}</div>
-    <p>${esc(hexagram.judgment)}</p><div class="hex-library-layout">${artFigure(hexagram)}${readingNotes(hexagram, {open:true})}</div>
-    <details class="more"><summary>逐爻閱讀</summary><ol class="hex-library-lines">${hexagram.lines.map((line, i) => `<li><p class="hex-text">${esc(line)}</p><p>${esc(lineNote(hexagram, i + 1))}</p></li>`).join("")}</ol></details>`;
+    <div class="hex-library-layout">${artFigure(hexagram)}${readingNotes(hexagram)}</div>
+    <details class="more"><summary>逐爻閱讀</summary><ol class="hex-library-lines">${hexagram.lines.map((line, i) => `<li>${readingTextHTML({ hexagram, kind:"line", position:i + 1, text:line, note:lineNote(hexagram, i + 1) })}</li>`).join("")}</ol></details>`;
   entry.scrollIntoView({ block:"start" });
   entry.querySelector("h2").focus({ preventScroll:true });
 }

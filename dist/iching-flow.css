@@ -35,6 +35,7 @@
 .cast-result-heading .hex-art { width:72px; margin:0; flex:none; }
 .cast-result-heading figcaption { display:none; }
 .cast-result-heading h2 { margin:0; font-size:2rem; line-height:1.12; }
+.cast-result-heading h2:focus { outline:none; }
 .cast-result-meta { margin:0; font-size:.875rem; color:var(--muted); }
 .cast-result-meta:last-child { margin-top:4px; }
 .cast-question { margin:0 0 12px; overflow-wrap:anywhere; }
@@ -52,7 +53,9 @@
 .cast-answer .topic-analysis { border:0; margin:0; padding:0; background:none; }
 .cast-answer .cast-action { margin:0; font-size:1.125rem; font-weight:750; line-height:1.5; }
 .cast-answer .cast-check { margin:7px 0 0; font-size:1rem; }
+.cast-answer .cast-basis { margin:7px 0 0; font-size:.9375rem; }
 .cast-answer .hint { margin:7px 0 0; }
+.cast-verdict-line { display:flex; flex-wrap:wrap; gap:7px; align-items:center; color:var(--muted); font-size:.875rem; margin-bottom:8px; }
 
 .cast-read-next { margin:14px 0; }
 .cast-read-next h3 { margin:0; font-size:1rem; }

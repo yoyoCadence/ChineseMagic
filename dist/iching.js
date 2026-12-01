@@ -89,10 +89,15 @@ export function ichingChart(result, demo, extras = {}) {
 export function ichingForm(extraFields = "") {
   return `<div class="field"><label for="question">你想問什麼？（選填）</label><textarea id="question" maxlength="500" placeholder="可留空直接起卦"></textarea></div>
   <div class="field"><label for="cast-topic">問點（選填）</label><select id="cast-topic">${topicOptions()}</select></div>
-  <div class="field"><label for="castmethod">起卦方式</label><select id="castmethod"><option value="coins">模擬擲三枚銅錢</option><option value="manual">手動錄入實擲六爻</option><option value="meihua-time">梅花 · 年月日時</option><option value="meihua-observation">梅花 · 兩次觀察取數</option><option value="yarrow">大衍揲蓍 · 實物記錄</option></select></div>
+  <div class="field"><label for="castmethod">起卦方式</label><select id="castmethod" aria-describedby="cast-method-order"><option value="yarrow">大衍揲蓍 · 實物記錄</option><option value="manual">三錢 · 實擲六爻</option><option value="meihua-time">梅花 · 年月日時</option><option value="meihua-observation">梅花 · 兩次觀察取數</option><option value="coins">三錢 · 電腦模擬</option></select>
+    <details class="more" id="cast-method-order"><summary>為什麼預設大衍揲蓍？</summary>
+      <p class="hint">依古籍依據與實作保留的步驟排序。揲蓍依《繫辭上》及朱熹《筮儀》記錄十八變。實擲三錢保留本人投擲，梅花依《梅花易數》卷一取時或取數。電腦模擬放在最後。</p>
+      <p class="hint">這是傳統依據的排序，尚無可比較的預測準確率。</p>
+      <p class="hint"><a href="https://zh.wikisource.org/zh-hant/原本周易本義_(四庫全書本)/卷末下" target="_blank" rel="noopener">《周易本義》</a> · <a href="https://zh.wikisource.org/zh-hant/梅花易數/卷一" target="_blank" rel="noopener">《梅花易數》卷一</a></p>
+    </details></div>
   <div id="coin-progress"><p class="hint">背面計 3，字面計 2。從初爻開始，每次擲三枚銅錢並記下總和。</p><p id="tosslog" aria-live="polite" class="note">等待擲出初爻</p></div>
   <div id="manual-lines" class="manual-lines" hidden>${linePositions.map((label, i) => `<div class="field"><label for="hexvalue-${i}">${label}</label><select id="hexvalue-${i}" disabled required><option value="">選擇</option>${Object.entries(lineTypes).map(([value, label]) => `<option value="${value}">${value} · ${label}</option>`).join("")}</select></div>`).join("")}</div>
   ${extraFields}
-  <p id="error" role="alert" class="err"></p><div class="cast-buttons"><button class="primary full" id="submit" type="submit">擲銅錢 · 初爻</button><button class="secondarybtn full" type="button" id="instant-cast">一鍵得卦</button></div><p id="instant-hint" class="hint"></p><button class="linebtn" type="button" id="resetcast" hidden>重新起卦</button>
+  <p id="error" role="alert" class="err"></p><div class="cast-buttons"><button class="primary full" id="submit" type="submit">記下這一變</button><button class="secondarybtn full" type="button" id="instant-cast">一鍵得卦</button></div><p id="instant-hint" class="hint"></p><button class="linebtn" type="button" id="resetcast" hidden>重新起卦</button>
   <details class="more"><summary>三錢法與原文來源</summary><p class="hint">6 老陰與 9 老陽是動爻，變卦中翻轉陰陽。7 少陽與 8 少陰維持原狀。前三爻組下卦，後三爻組上卦。</p><p class="hint"><a href="https://hexadecimal.uoregon.edu/ching/explain.html" target="_blank" rel="noopener">奧勒岡大學站點的起卦規則</a> · <a href="https://zh.wikisource.org/wiki/周易" target="_blank" rel="noopener">維基文庫《周易》</a></p></details>`;
 }

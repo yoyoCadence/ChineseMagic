@@ -382,7 +382,7 @@ export const hexagrams = [
     "pattern": "000001",
     "lower": "坤",
     "upper": "艮",
-    "judgment": "不利。有攸往。",
+    "judgment": "不利有攸往。",
     "lines": [
       "初六：剝牀以足，蔑貞凶。",
       "六二：剝牀以辨，蔑貞凶。",

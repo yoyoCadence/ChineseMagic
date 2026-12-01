@@ -59,6 +59,23 @@
 .topic-analysis p { margin:3px 0; }
 .topic-analysis .hint { margin-top:8px; }
 
+.reading-verdict {
+  display:inline-flex;
+  align-items:center;
+  padding:2px 9px;
+  border-radius:999px;
+  background:#edeee8;
+  color:#354334;
+  font-size:.875rem;
+  font-weight:750;
+}
+.reading-verdict[data-tone="good"] { background:#d9f0dd; color:#185232; }
+.reading-verdict[data-tone="warn"] { background:#fae1da; color:#8a3020; }
+.reading-verdict[data-tone="mixed"] { background:#f8e9c7; color:#6c4810; }
+.reading-explanation p { margin:5px 0; }
+.reading-explanation .hex-text { color:var(--muted); }
+.interpretation-sources .reading-links { margin-top:8px; }
+
 .desk-jumps,.mobile-return { display:none; }
 
 @media (max-width:690px) {

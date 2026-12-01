@@ -1,5 +1,7 @@
 import { lineNotes } from "./iching-line-notes.js";
 import { hexagramResearch } from "./hexagram-research.js";
+import { readingKey, readingVerdict, verdictBadge } from "./iching-interpretations.js";
+import { comparisonHTML } from "./iching-source-comparisons.js";
 import { esc } from "./text.js";
 
 const qimeng = {
@@ -126,27 +128,37 @@ export function referenceLabel(ref) {
   return name + " · " + term;
 }
 
+export function readingTextHTML(ref) {
+  const verdict = readingVerdict(ref);
+  return `<div class="reading-explanation">
+    <p>${verdictBadge(verdict)} <strong>白話解讀</strong></p>
+    <p>${esc(verdict.meaning)}</p>
+    <p class="hex-text"><span class="meta">原文</span>　${esc(ref.text)}</p>
+    ${comparisonHTML(readingKey(ref))}
+  </div>`;
+}
+
 export function readingFocusHTML(reading) {
   const context = reading.tiyong ? `<div class="reading-body"><h4>體、用與後續變化</h4>
     <p>體卦 ${esc(reading.tiyong.body)}</p>
     <ul>${reading.tiyong.stages.map(({ name, trigram, relation }) => `<li>${esc(name)} ${esc(trigram)} · ${esc(relation)}</li>`).join("")}</ul></div>` : "";
   return `<section class="yao-focus" aria-labelledby="yao-focus-title">
-    <div class="yao-focus-head"><h3 id="yao-focus-title">這卦先讀哪裡？</h3>${link(reading.profile.source, reading.profile.name)}</div>
+    <div class="yao-focus-head"><h3 id="yao-focus-title">本次主讀與白話解析</h3>${link(reading.profile.source, reading.profile.name)}</div>
     <p class="hint">${esc(reading.guidance)}</p>
     ${context}
     ${reading.references.map((ref, i) => `<article class="yao-reference">
       <p class="meta">${reading.tiyong ? "動爻參讀" : i === 0 ? "主讀" : "兼讀"} · ${esc(referenceLabel(ref))}</p>
-      <p class="hex-text">${esc(ref.text)}</p>
-      <p>${esc(ref.note)}</p>
+      ${readingTextHTML(ref)}
     </article>`).join("")}
   </section>`;
 }
 
 export function lineDetailHTML(hexagram, position, side, isMoving, selected) {
   const zhu = hexagramResearch[hexagram.number - 1].links.zhu;
+  const ref = { hexagram, position, kind:"line", text:hexagram.lines[position - 1], note:lineNote(hexagram, position) };
   return `<h2>${esc(hexagram.name)} · ${esc(hexagram.lines[position - 1].split(/[:：，]/)[0])}</h2>
     <p class="meta">${sideNames[side]} · ${isMoving ? "動爻位置" : "靜爻"}${selected ? " · 本次選讀" : ""}</p>
-    <p class="hex-text">${esc(hexagram.lines[position - 1])}</p><p>${esc(lineNote(hexagram, position))}</p>
+    ${readingTextHTML(ref)}
     <div class="actions">${link(hexagram.source, "《周易》原文")}${link(zhu, "朱熹《周易本義》對照")}</div>`;
 }
 

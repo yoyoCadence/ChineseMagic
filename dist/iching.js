@@ -1,4 +1,4 @@
-import { topicFocusHTML, topicOptions } from "./iching-topics.js";
+import { readingTopic, topicFocusHTML, topicLabel, topicOptions } from "./iching-topics.js";
 import { artControls, artFigure } from "./hexagram-art.js";
 import { lineNote, readingFocusHTML, referenceLabel, selectIChingReading } from "./iching-reading.js";
 import { readingNotes } from "./hexagram-reading.js";
@@ -60,11 +60,11 @@ function castSummary(result, reading, extras) {
     </div></div>
     ${extras.question ? `<p class="cast-question"><strong>占問</strong>　${esc(extras.question)}</p>` : ""}
     <section class="cast-answer" aria-labelledby="cast-action-title">
-      <div class="cast-answer-head"><h3 id="cast-action-title">先做這一步</h3><label for="result-topic">問點</label><select id="result-topic">${topicOptions(extras.topic)}</select></div>
+      <div class="cast-answer-head"><h3 id="cast-action-title">${readingTopic(extras.topic) === "general" ? "結果" : esc(topicLabel(extras.topic)) + "結果"}</h3><label for="result-topic">問點</label><select id="result-topic">${topicOptions(extras.topic)}</select></div>
       <div id="topic-analysis" aria-live="polite">${topicFocusHTML(reading, extras.topic)}</div>
     </section>
     <section class="cast-read-next" aria-labelledby="cast-read-title">
-      <h3 id="cast-read-title">這次看哪裡</h3>
+      <h3 id="cast-read-title">系統選出的卦爻</h3>
       <ul>${reading.references.map((ref, i) => `<li><strong>${reading.tiyong ? "參讀" : i ? "兼讀" : "主讀"}</strong>　${esc(trad(referenceLabel(ref)))}</li>`).join("")}</ul>
       ${reading.tiyong ? '<p class="hint">先到完整解析看體用與五行，再對照動爻。</p>' : ""}
     </section>

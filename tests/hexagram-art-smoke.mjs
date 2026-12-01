@@ -7,7 +7,7 @@ import { castHexagram, exampleValues, ichingChart } from "../dist/iching.js";
 
 const css = readFileSync(new URL("../dist/hexagram-art.css", import.meta.url), "utf8");
 const sheets = new Set();
-assert.match(artControls(), /<option value="gta" selected>GTA 6 霓虹海報<\/option>/);
+assert.match(artControls(), /<option value="gta" selected>霓虹海報<\/option>/);
 for (const style of ["gta", "playful", "handpainted", "tarot"]) {
   assert.ok(artControls().includes(`value="${style}"`));
   for (let sheet = 1; sheet <= 4; sheet++) {

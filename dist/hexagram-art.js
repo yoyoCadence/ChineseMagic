@@ -39,18 +39,23 @@ const neonMotifs = [
   "兩隻水鳥隔著運河相望", "小鳥貼著雨中的河岸低飛", "人已過河，對岸火堆尚有餘燼", "小狐狸在城市河岸伸爪試水"
 ];
 
-const styles = [["gta", "GTA 6 霓虹海報"], ["playful", "活潑剪紙"], ["handpainted", "動畫手繪"], ["tarot", "古典塔羅"]];
+const styles = [["gta", "霓虹海報"], ["playful", "活潑剪紙"], ["handpainted", "動畫手繪"], ["tarot", "古典塔羅"]];
 const preference = "xuanguan-hexagram-art-style-v2";
 const styleExists = value => styles.some(([id]) => id === value);
 let style = styles[0][0];
 
-export function artFigure(hexagram, compact = false) {
+export function artImage(hexagram) {
   const index = hexagram.number - 1;
   const sheet = 1 + Math.floor(index / 16);
   const row = Math.floor(index % 16 / 4);
   const col = index % 4;
+  return `<span class="hex-art-image" data-sheet="${sheet}" data-row="${row}" data-col="${col}" role="img" aria-label="${esc(hexagram.name + "卦插畫")}"></span>`;
+}
+
+export function artFigure(hexagram, compact = false) {
+  const index = hexagram.number - 1;
   return `<figure class="hex-art${compact ? " hex-art-small" : ""}">
-    <div class="hex-art-image" data-sheet="${sheet}" data-row="${row}" data-col="${col}" role="img" aria-label="${esc(hexagram.name + "卦插畫")}"></div>
+    ${artImage(hexagram)}
     <figcaption><span class="hex-caption-classic">${esc(motifs[index])}</span><span class="hex-caption-neon">${esc(neonMotifs[index])}</span></figcaption>
   </figure>`;
 }

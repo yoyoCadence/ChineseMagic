@@ -1,6 +1,6 @@
 # Sources and calculation conventions
 
-The unmodified Python calculation modules in dist/engine are adapted from FANzR-arch/Numerologist_skills at e99443b6e04cef45b19db9091265b44562eb7b55 (MIT, notice in dist/engine/LICENSE-upstream.txt).
+The four Python calculation modules for Qimen, Bazi, Ziwei, and shared calendar calculations are unmodified copies from FANzR-arch/Numerologist_skills at commit e99443b6e04cef45b19db9091265b44562eb7b55. They are checked into `dist/engine` and built into a same-origin archive. The build and the site do not fetch the upstream repository or track its branch. The upstream MIT copyright and permission notice are retained in `dist/engine/LICENSE-upstream.txt` and included in the downloadable `dist/runtime/engine.zip` alongside the modules.
 
 The browser runs Pyodide 314.0.8 (MPL-2.0, https://github.com/pyodide/pyodide/tree/314.0.8) with lunar_python 1.4.8 (MIT). The build verifies both archive hashes, includes the lunar license and packages time zone data from the build host. No external runtime CDN or model API is needed.
 

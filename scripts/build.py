@@ -40,5 +40,6 @@ with archive("lunar.tgz", "https://files.pythonhosted.org/packages/59/45/5154c95
     for module in ("calendar_core.py", "qimen_cli.py", "bazi_cli.py", "ziwei_cli.py", "meihua_calendar.py"):
         src = OUT / "engine" / module
         bundle.write(src, src.name)
+    bundle.write(OUT / "engine" / "LICENSE-upstream.txt", "LICENSE-upstream.txt")
     for zone in zones:
         bundle.write(Path("/usr/share/zoneinfo") / zone, "zones/" + zone)

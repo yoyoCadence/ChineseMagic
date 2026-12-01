@@ -8,6 +8,8 @@ async function main() {
   const dir = path.resolve(__dirname, '../dist/runtime');
   const py = await loadPyodide({ indexURL: dir + '/' });
   py.unpackArchive(new Uint8Array(fs.readFileSync(path.join(dir, 'engine.zip'))), 'zip', { extractDir: '/engine' });
+  assert.equal(py.FS.readFile('/engine/LICENSE-upstream.txt', { encoding: 'utf8' }),
+    fs.readFileSync(path.resolve(__dirname, '../dist/engine/LICENSE-upstream.txt'), 'utf8'));
 
   const fixtures = JSON.parse(fs.readFileSync(path.join(__dirname, 'engine-fixtures.json'), 'utf8'));
   py.globals.set('fixture_inputs', JSON.stringify(fixtures.map(({kind, input}) => ({kind, input}))));

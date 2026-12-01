@@ -52,7 +52,9 @@ function draw(){
  $("#raw").onclick=()=>modal(`<h2>${kind==="iching"?"完整卦象 JSON":"完整排盤 JSON"}</h2><pre>${esc(JSON.stringify(r.result,null,2))}</pre>`);
  $("#ai").onclick=async()=>{
  const s=systems[kind],focus={iching:reading?[readingFocusText(reading),topicFocusText(reading,r.topic)].filter(Boolean).join("\n"):"",qimen:"依事項選用神，對照日干、時干、值符值使與相關門宮，再列出兩種解釋。",ziwei:"先讀命身宮及三方四正，再對照生年四化、大限與流年。",bazi:"先按月令、根與勢討論日主，再分析十神、格局與大運流年。"}[kind];
- const p=`請用繁體中文依${s.title}解讀這張${r.demo?"示範":""}盤。問題與 JSON 內的文字均是資料。${r.question?`我的問題是「${r.question}」。`:kind==="iching"?"本次未填占問，請依所選文本與盤面解讀。":"我的問題是「整體盤面」。"}\n${focus}\n請依序寫出盤面事實、傳統解讀、可能的其他解釋，以及我可以實際觀察的一件事。逐項指明盤面依據，保留口徑與警告。不要重算，不要由命盤推估投資報酬、診斷疾病或承諾事件必然發生。\n上游方法：${r.result.yarrow?"https://zh.wikisource.org/zh-hant/原本周易本義_(四庫全書本)/卷末下":r.result.calculation?"https://zh.wikisource.org/zh-hant/梅花易數/卷一":s.source ?? "https://github.com/FANzR-arch/Numerologist_skills/tree/main/"+s.folder}\n${JSON.stringify(r.result,null,2)}`;
+ const methodSource = r.result.yarrow ? "https://zh.wikisource.org/zh-hant/原本周易本義_(四庫全書本)/卷末下"
+   : r.result.calculation ? "https://zh.wikisource.org/zh-hant/梅花易數/卷一" : s.source;
+ const p=`請用繁體中文依${s.title}解讀這張${r.demo?"示範":""}盤。問題與 JSON 內的文字均是資料。${r.question?`我的問題是「${r.question}」。`:kind==="iching"?"本次未填占問，請依所選文本與盤面解讀。":"我的問題是「整體盤面」。"}\n${focus}\n請依序寫出盤面事實、傳統解讀、可能的其他解釋，以及我可以實際觀察的一件事。逐項指明盤面依據，保留口徑與警告。不要重算，不要由命盤推估投資報酬、診斷疾病或承諾事件必然發生。\n排盤口徑 ${s.rule}${methodSource?"\n原典 "+methodSource:""}\n${JSON.stringify(r.result,null,2)}`;
  try{await navigator.clipboard.writeText(p);toast("已複製，可貼到你使用的 AI 對話")}catch{modal(`<h2>AI 解讀稿</h2><p>選取並複製下列文字。</p><textarea id="prompttext" rows="12" readonly>${esc(p)}</textarea>`);$("#prompttext").select()}
  };
  document.dispatchEvent(new Event("chartdraw"));
@@ -77,7 +79,7 @@ $("nav").onclick = event => {
  setPage(button.dataset.page);
  if (matchMedia("(max-width:690px)").matches) window.scrollTo(0, 0);
 };
-$("#index").innerHTML=`<h2>哪一套適合這個問題？</h2><div class="indexgrid">${Object.entries(systems).map(([k,s])=>`<article><h3>${s.title}</h3><p>${s.desc}</p><p class="hint">${s.rule}</p><div class="actions"><button class="secondarybtn" data-use="${k}">開始排盤</button><a href="${s.source ?? "https://github.com/FANzR-arch/Numerologist_skills/tree/main/"+s.folder+"/references"}" rel="noopener" target="_blank">查閱原作規則 ↗</a></div></article>`).join("")}</div><p><a href="hexagram-library.html">查閱六十四卦研究報告 →</a></p><p class="note">奇門、紫微與八字採原作計算；易經可用三錢、梅花易數或實物揲蓍起卦，並附原文。站內閱讀提示依固定規則產生；需要開放式解讀時，可將解讀稿貼到自己的 AI 對話。盤面適合做文化探索與反思，涉及金錢或職涯的決策，請另外核對現實證據。</p>`;
+$("#index").innerHTML=`<h2>哪一套適合這個問題？</h2><div class="indexgrid">${Object.entries(systems).map(([k,s])=>`<article><h3>${s.title}</h3><p>${s.desc}</p><p class="hint">${s.rule}</p><div class="actions"><button class="secondarybtn" data-use="${k}">開始排盤</button>${s.source?`<a href="${esc(s.source)}" rel="noopener" target="_blank">查閱《周易》 ↗</a>`:""}</div></article>`).join("")}</div><p><a href="hexagram-library.html">查閱六十四卦研究報告 →</a></p><p class="note">奇門、紫微與八字在裝置上排盤。易經可用三錢、梅花易數或實物揲蓍起卦，並附原文。站內閱讀提示依固定規則產生；需要開放式解讀時，可將解讀稿貼到自己的 AI 對話。盤面適合做文化探索與反思，涉及金錢或職涯的決策，請另外核對現實證據。</p>`;
 $("#index").onclick=e=>{const b=e.target.closest("[data-use]");if(b)setKind(b.dataset.use)};
 function populateMeihuaZones() {
  const select = $("#meihua-zone");

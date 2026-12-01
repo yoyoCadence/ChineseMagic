@@ -240,3 +240,26 @@
   [data-theme="playful"] .desk-page .bar nav { background:#eaf9f1; }
   [data-theme="playful"] .desk-page .nav.active { background:#d4f0e1; color:#0c6350; }
 }
+
+.site-settings-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:var(--green);
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.site-settings-link:hover { text-decoration:underline; text-underline-offset:3px; }
+.usage-notice { max-width:31rem; }
+.usage-notice p { margin:12px 0; }
+.usage-notice h2,.settings-panel h1 { font-family:var(--serif); }
+.settings-panel { max-width:42rem; margin:20px auto 0; }
+.settings-panel h3 { margin:18px 0 6px; }
+.settings-panel p { margin:0 0 10px; }
+.settings-panel .field { margin-bottom:0; }
+#usage-statement { scroll-margin-top:12px; }
+@media (max-width:360px) {
+  .library-page .bar { column-gap:6px; }
+  .library-page .site-settings-link { font-size:.8125rem; }
+}

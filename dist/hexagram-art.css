@@ -14,10 +14,10 @@
 .hex-art-image[data-row="1"] { --art-y:33.333333%; }
 .hex-art-image[data-row="2"] { --art-y:66.666667%; }
 .hex-art-image[data-row="3"] { --art-y:100%; }
-.hex-art-image[data-sheet="1"] { background-image:url("hexagram-art/gta-1.webp"); }
-.hex-art-image[data-sheet="2"] { background-image:url("hexagram-art/gta-2.webp"); }
-.hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/gta-3.webp"); }
-.hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/gta-4.webp"); }
+.hex-art-image[data-sheet="1"] { background-image:url("hexagram-art/gta-1.webp?v=neon"); }
+.hex-art-image[data-sheet="2"] { background-image:url("hexagram-art/gta-2.webp?v=neon"); }
+.hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/gta-3.webp?v=neon"); }
+.hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/gta-4.webp?v=neon"); }
 [data-art-style="playful"] .hex-art-image[data-sheet="1"] { background-image:url("hexagram-art/playful-1.webp"); }
 [data-art-style="playful"] .hex-art-image[data-sheet="2"] { background-image:url("hexagram-art/playful-2.webp"); }
 [data-art-style="playful"] .hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/playful-3.webp"); }
@@ -34,8 +34,11 @@
 [data-art-style="tarot"] .hex-art-image[data-sheet="3"] { background-image:url("hexagram-art/tarot-3.webp"); }
 [data-art-style="tarot"] .hex-art-image[data-sheet="4"] { background-image:url("hexagram-art/tarot-4.webp"); }
 .hex-art-small { max-width:168px; margin:8px 0 12px; }
-[data-art-style="gta"] .hex-art { background:#231d2b; border-color:#746078; }
-[data-art-style="gta"] .hex-art figcaption { color:#f3e1e0; }
+.hex-caption-neon { display:none; }
+[data-art-style="gta"] .hex-caption-neon { display:inline; }
+[data-art-style="gta"] .hex-caption-classic { display:none; }
+[data-art-style="gta"] .hex-art { background:#171025; border-color:#954174; }
+[data-art-style="gta"] .hex-art figcaption { color:#fff1f6; }
 [data-art-style="playful"] .hex-art { background:#fff2dd; border-color:#e5ad88; }
 .hex-library-toolbar { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .hex-library-toolbar .field { flex:1 1 215px; margin:0; }
@@ -50,6 +53,11 @@
 .hex-card figcaption { display:none; }
 .hex-card-title { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 6px; padding:5px 3px 2px; }
 .hex-card-title strong { font:700 17px/1.4 var(--serif); }
+[data-art-style="gta"] .hex-card { background:#160f25; color:#fffbff; border-color:#73315f; }
+[data-art-style="gta"] .hex-card:hover,[data-art-style="gta"] .hex-card[aria-current] { border-color:#55eee5; box-shadow:0 0 0 1px #55eee5; }
+[data-art-style="gta"] .hex-card-title { border-top:2px solid #fa46a4; background:linear-gradient(115deg,#451a42,#1e142d 70%); }
+[data-art-style="gta"] .hex-card-title strong { font-family:var(--sans); font-weight:900; }
+[data-art-style="gta"] .hex-card-title .meta { color:#ffe76b; }
 .gallery-back { display:inline-flex; align-items:center; min-height:44px; margin-bottom:5px; }
 .library-entry,.hex-library-panel { scroll-margin-top:12px; }
 .hex-library-panel .sectionhead,.library-entry .sectionhead { justify-content:flex-start; }

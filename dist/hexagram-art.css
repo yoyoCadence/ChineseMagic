@@ -3,7 +3,7 @@
 .art-picker select { width:auto; background:#f8f4e7; padding:5px 25px 5px 8px; font-size:13px; }
 .hex-art { max-width:280px; width:100%; margin:0 0 13px; padding:4px; border:1px solid #c9bc9e; border-radius:6px; background:#fcf7e9; }
 .hex-art-image {
-  width:100%; aspect-ratio:1; border-radius:3px; background-color:#e3d9c2;
+  display:block; width:100%; aspect-ratio:1; border-radius:3px; background-color:#e3d9c2;
   background-size:400% 400%; background-repeat:no-repeat;
   background-position:var(--art-x,0%) var(--art-y,0%);
 }

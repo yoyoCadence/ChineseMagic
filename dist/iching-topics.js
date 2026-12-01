@@ -107,7 +107,8 @@ export function topicFocusHTML(reading, value) {
   const verdict = focus?.verdict ?? readingVerdict(ref);
   const profile = reading.tiyong;
   const tiyong = profile ? `用卦 ${profile.stages[0].relation}，變後 ${profile.stages.at(-1).relation}。` : "";
-  return `<div class="topic-analysis">
+  return `<div class="topic-analysis" data-topic="${readingTopic(value)}">
+    <span class="topic-illustration" aria-hidden="true"></span>
     <div class="cast-verdict-line"><span>${profile ? "動爻參讀" : "卦爻取象"}</span>${verdictBadge(verdict)}</div>
     <p class="cast-action">${esc(tiyong || focus?.outcome || verdict.meaning)}</p>
     ${focus && !profile ? `<p class="cast-basis"><strong>判讀依據</strong>　${esc(verdict.meaning)}</p>` : ""}

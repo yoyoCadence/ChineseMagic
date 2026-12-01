@@ -7,12 +7,13 @@ import { castHexagram, exampleValues, ichingChart } from "../dist/iching.js";
 
 const css = readFileSync(new URL("../dist/hexagram-art.css", import.meta.url), "utf8");
 const sheets = new Set();
-assert.match(artControls(), /<option value="gta" selected>/);
+assert.match(artControls(), /<option value="gta" selected>GTA 6 霓虹海報<\/option>/);
 for (const style of ["gta", "playful", "handpainted", "tarot"]) {
   assert.ok(artControls().includes(`value="${style}"`));
   for (let sheet = 1; sheet <= 4; sheet++) {
     const path = `hexagram-art/${style}-${sheet}.webp`;
-    assert.ok(css.includes(`url("${path}")`));
+    const cacheKey = style === "gta" ? "?v=neon" : "";
+    assert.ok(css.includes(`url("${path}${cacheKey}")`));
     const file = readFileSync(new URL(`../dist/${path}`, import.meta.url));
     assert.equal(file.toString("ascii", 0, 4), "RIFF");
     assert.equal(file.toString("ascii", 8, 12), "WEBP");
@@ -27,10 +28,13 @@ for (const hexagram of hexagrams) {
   const [, sheet, row, col] = figure.match(/data-sheet="([1-4])" data-row="([0-3])" data-col="([0-3])"/);
   assert.equal((Number(sheet) - 1) * 16 + Number(row) * 4 + Number(col) + 1, hexagram.number);
   assert.ok(figure.includes(`aria-label="${hexagram.name}卦插畫"`));
-  assert.match(figure, /<figcaption>[^<>]+<\/figcaption>/);
+  assert.match(figure, /<span class="hex-caption-classic">[^<>]+<\/span>/);
+  assert.match(figure, /<span class="hex-caption-neon">[^<>]+<\/span>/);
   slots.add(`${sheet}:${row}:${col}`);
 }
 assert.equal(slots.size, 64);
+assert.match(artFigure(hexagrams[0]), /金龍躍過棕櫚海灣的高樓上空/);
+assert.match(artFigure(hexagrams[63]), /小狐狸在城市河岸伸爪試水/);
 
 const result = castHexagram(exampleValues);
 const chart = ichingChart({ ...result, mutual: hexagrams[63] }, false);

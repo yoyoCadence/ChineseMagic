@@ -263,3 +263,47 @@
   .library-page .bar { column-gap:6px; }
   .library-page .site-settings-link { font-size:.8125rem; }
 }
+
+/* 新版本提示與更新公告 */
+.update-banner {
+  position:fixed;
+  z-index:7;
+  right:20px;
+  bottom:20px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:min(30rem, calc(100vw - 40px));
+  padding:12px 14px;
+  background:var(--panel);
+  border:1px solid var(--green);
+  border-radius:8px;
+  box-shadow:0 6px 22px #252c2630;
+}
+.update-banner p { flex:1; margin:0; font-size:13px; line-height:1.5; color:var(--muted); }
+.update-banner strong { display:block; color:var(--ink); font-size:15px; }
+.update-banner .primary { flex:none; }
+.update-banner .linebtn { flex:none; color:var(--muted); }
+.release-notes { max-width:34rem; }
+.release-notes h2 { font-family:var(--serif); margin-bottom:6px; }
+.release-entry + .release-entry { border-top:1px solid var(--line); margin-top:14px; padding-top:12px; }
+.release-entry h3 { font-size:17px; }
+.release-entry .meta { margin:2px 0 6px; }
+.release-entry ul { margin:0; padding-left:1.3em; }
+.release-entry li { margin:5px 0; font-size:14px; }
+.release-status { min-height:1.5em; margin:8px 0 0; color:var(--muted); font-size:13px; }
+#release-history .actions { margin-top:8px; }
+#release-history .release-list { margin-top:16px; }
+@media (max-width:690px) {
+  .update-banner {
+    left:max(12px, env(safe-area-inset-left));
+    right:max(12px, env(safe-area-inset-right));
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    width:auto;
+    flex-wrap:wrap;
+  }
+  .update-banner p { flex-basis:100%; }
+  .update-banner .primary { flex:1; }
+  .desk-page .update-banner { bottom:calc(68px + env(safe-area-inset-bottom)); }
+  .library-page .update-banner { bottom:calc(72px + env(safe-area-inset-bottom)); }
+}

@@ -9,7 +9,14 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from lunar_python import Lunar, Solar
 
-from calendar_core import apply_true_solar_time, parse_datetime_string, run_cli
+from calendar_core import (
+    apply_true_solar_time,
+    clock_warnings,
+    parse_datetime_string,
+    physical_lunar,
+    run_cli,
+    table_time_to_zone,
+)
 
 DEFAULT_RULESET = "mainline-cn-v1"
 DEFAULT_TIMEZONE = "Asia/Shanghai"
@@ -207,6 +214,7 @@ class NormalizedInput:
     lunar_input: dict[str, Any] | None
     original_time_input: Any
     warnings: list[str]
+    civil_dt: datetime | None = None
 
 
 def rotate_to_start(seq: list[Any], start: Any) -> list[Any]:
@@ -291,7 +299,11 @@ def normalize_input(payload: dict[str, Any]) -> NormalizedInput:
     else:
         raise ValueError(f"不支持的 calendar_type: {calendar_type}")
 
-    corrected, true_solar = apply_true_solar_time({**payload, "location": {**location, "timezone": timezone}}, solar_dt.replace(tzinfo=None))
+    zoned_payload = {**payload, "location": {**location, "timezone": timezone}}
+    civil_dt = solar_dt.replace(tzinfo=None)
+    # 搖個籤修改：未开真太阳时时，夏令时钟表时间扣回标准时间再取时辰，并提示。
+    corrected, true_solar = apply_true_solar_time(zoned_payload, civil_dt)
+    warnings.extend(clock_warnings(zoned_payload, civil_dt))
     solar_dt = corrected.replace(tzinfo=tz)
 
     return NormalizedInput(
@@ -308,10 +320,15 @@ def normalize_input(payload: dict[str, Any]) -> NormalizedInput:
         lunar_input=lunar_input,
         original_time_input=original_time_input,
         warnings=warnings,
+        civil_dt=civil_dt,
     )
 
 
-def build_solar_and_lunar(normalized: NormalizedInput) -> tuple[Solar, Any]:
+def build_solar_and_lunar(normalized: NormalizedInput) -> tuple[Solar, Any, Any]:
+    """返回 (排盘时间 Solar, 当地 Lunar, 实际瞬间 Lunar)。
+
+    搖個籤修改：节气、年柱、月柱按实际瞬间对照 UTC+8 节气表；日、时干支与三元按当地排盘时间。
+    """
     solar = Solar.fromYmdHms(
         normalized.solar_dt.year,
         normalized.solar_dt.month,
@@ -321,7 +338,7 @@ def build_solar_and_lunar(normalized: NormalizedInput) -> tuple[Solar, Any]:
         normalized.solar_dt.second,
     )
     lunar = solar.getLunar()
-    return solar, lunar
+    return solar, lunar, physical_lunar(normalized.civil_dt, normalized.timezone)
 
 
 def active_jie(lunar: Any) -> tuple[str, Any, Any]:
@@ -370,6 +387,18 @@ def hosting_note(palace_no: int, hosts_center_sky: bool, center_stem: str) -> st
 
 def split_branch_pair(text: str) -> list[str]:
     return [text[i : i + 1] for i in range(0, len(text), 1) if text[i : i + 1]]
+
+
+def pillar_stem_palace(earth_plate: dict[int, str], ganzhi: str, label: str) -> dict[str, Any]:
+    """年干或月干的地盘落宫。甲干遁于所在旬首之仪（甲X 即旬首）。"""
+    if ganzhi[0] == "甲":
+        hidden = XUNSHOU_TO_HIDDEN_YI[ganzhi]
+        info = find_gan_palace(earth_plate, hidden)
+        info["note"] = f"{label}干为甲，{ganzhi}旬首遁{hidden}，取{hidden}入盘"
+        return info
+    info = find_gan_palace(earth_plate, ganzhi[0])
+    info["note"] = None
+    return info
 
 
 def compute_yima(zhi: str) -> dict[str, Any]:
@@ -546,10 +575,10 @@ def detect_patterns(palaces: list[dict[str, Any]], zhifu: dict, xunshou_palace: 
     return patterns
 
 
-def build_chart(normalized: NormalizedInput, solar: Solar, lunar: Any) -> dict[str, Any]:
+def build_chart(normalized: NormalizedInput, solar: Solar, lunar: Any, physical: Any) -> dict[str, Any]:
     warnings = list(normalized.warnings)
 
-    current_jie_name, prev_jie, next_jie = active_jie(lunar)
+    current_jie_name, prev_jie, next_jie = active_jie(physical)
     dun_type = "阳遁" if current_jie_name in YANG_TERMS else "阴遁"
     day_ganzhi = lunar.getDayInGanZhiExact()
     yuan = compute_yuan(day_ganzhi)
@@ -632,13 +661,14 @@ def build_chart(normalized: NormalizedInput, solar: Solar, lunar: Any) -> dict[s
         "follows_star": "天芮",
     }
 
-    active_jie_dt = datetime.fromisoformat(prev_jie.getSolar().toYmdHms().replace(" ", "T")).replace(tzinfo=normalized.solar_dt.tzinfo)
+    instant = normalized.civil_dt.replace(tzinfo=normalized.solar_dt.tzinfo, fold=0)
+    active_jie_dt = table_time_to_zone(prev_jie.getSolar(), normalized.timezone)
     next_jie_dt = None
     if next_jie is not None:
-        next_jie_dt = datetime.fromisoformat(next_jie.getSolar().toYmdHms().replace(" ", "T")).replace(tzinfo=normalized.solar_dt.tzinfo)
-    if abs(normalized.solar_dt - active_jie_dt) <= timedelta(hours=24):
+        next_jie_dt = table_time_to_zone(next_jie.getSolar(), normalized.timezone)
+    if abs(instant - active_jie_dt) <= timedelta(hours=24):
         warnings.append("当前时间距离节令起点较近，属于节气边界附近。")
-    if next_jie_dt and abs(next_jie_dt - normalized.solar_dt) <= timedelta(hours=24):
+    if next_jie_dt and abs(next_jie_dt - instant) <= timedelta(hours=24):
         warnings.append("当前时间距离下一个节令较近，属于节气边界附近。")
 
     kongwang_branches = split_branch_pair(time_xunkong)
@@ -666,25 +696,10 @@ def build_chart(normalized: NormalizedInput, solar: Solar, lunar: Any) -> dict[s
         day_gan_info = find_gan_palace(earth_plate, day_gan)
         day_gan_info["note"] = None
 
-    # 年干落宫
-    year_ganzhi = lunar.getYearInGanZhiExact()
-    year_gan = year_ganzhi[0]
-    if year_gan == "甲":
-        year_gan_info = find_gan_palace(earth_plate, "戊")  # 甲子旬遁戊
-        year_gan_info["note"] = "年干为甲，取戊代入"
-    else:
-        year_gan_info = find_gan_palace(earth_plate, year_gan)
-        year_gan_info["note"] = None
-
-    # 月干落宫
-    month_ganzhi = lunar.getMonthInGanZhiExact()
-    month_gan = month_ganzhi[0]
-    if month_gan == "甲":
-        month_gan_info = find_gan_palace(earth_plate, "戊")  # 甲子旬遁戊
-        month_gan_info["note"] = "月干为甲，取戊代入"
-    else:
-        month_gan_info = find_gan_palace(earth_plate, month_gan)
-        month_gan_info["note"] = None
+    # 年干、月干落宫。搖個籤修改：甲干与日干、时干同规则，遁于本柱所在旬首之仪。
+    # 甲X 本身就是旬首，例如甲辰年遁壬、甲寅月遁癸。
+    year_gan_info = pillar_stem_palace(earth_plate, physical.getYearInGanZhiExact(), "年")
+    month_gan_info = pillar_stem_palace(earth_plate, physical.getMonthInGanZhiExact(), "月")
 
     palaces: list[dict[str, Any]] = []
     for palace_no in sorted(PALACE_INFO):
@@ -759,9 +774,9 @@ def build_chart(normalized: NormalizedInput, solar: Solar, lunar: Any) -> dict[s
         "star_index": star_index,
         "detected_patterns": detected_patterns,
         "active_jie": current_jie_name,
-        "active_jie_started_at": prev_jie.getSolar().toYmdHms(),
+        "active_jie_started_at": active_jie_dt.strftime("%Y-%m-%d %H:%M:%S"),
         "next_jie": next_jie.getName() if next_jie else None,
-        "next_jie_at": next_jie.getSolar().toYmdHms() if next_jie else None,
+        "next_jie_at": next_jie_dt.strftime("%Y-%m-%d %H:%M:%S") if next_jie_dt else None,
         "grid_order": GRID_ORDER,
         "palaces": palaces,
         "warnings": warnings,
@@ -770,8 +785,8 @@ def build_chart(normalized: NormalizedInput, solar: Solar, lunar: Any) -> dict[s
 
 def build_output(payload: dict[str, Any]) -> dict[str, Any]:
     normalized = normalize_input(payload)
-    solar, lunar = build_solar_and_lunar(normalized)
-    chart = build_chart(normalized, solar, lunar)
+    solar, lunar, physical = build_solar_and_lunar(normalized)
+    chart = build_chart(normalized, solar, lunar, physical)
 
     return {
         "normalized_input": {
@@ -807,8 +822,8 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
             },
         },
         "ganzhi": {
-            "year": lunar.getYearInGanZhiExact(),
-            "month": lunar.getMonthInGanZhiExact(),
+            "year": physical.getYearInGanZhiExact(),
+            "month": physical.getMonthInGanZhiExact(),
             "day": lunar.getDayInGanZhiExact(),
             "time": lunar.getTimeInGanZhi(),
             "day_xun_exact": lunar.getDayXunExact(),
@@ -820,8 +835,8 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
             "id": str(payload.get("ruleset") or DEFAULT_RULESET),
             "name": "时家转盘奇门（大陆默认）",
             "timezone_default": DEFAULT_TIMEZONE,
-            "time_rule": "按真太阳时起局（经度时差 + 均时差，见 normalized_input.true_solar_time）。" if normalized.true_solar_time else "按输入时区的钟表时间起局，未做真太阳时校正。",
-            "dun_type_rule": "冬至到芒种用阳遁，夏至到大雪用阴遁，按当前所处二十四节气（含中气）判定。",
+            "time_rule": "按真太阳时起局（经度时差 + 均时差，见 normalized_input.true_solar_time）。" if normalized.true_solar_time else "按输入时区的标准时间起局（夏令时已扣回），未做真太阳时校正。",
+            "dun_type_rule": "冬至到芒种用阳遁，夏至到大雪用阴遁，按当前所处二十四节气（含中气）判定。节气表为 UTC+8，按起局的实际瞬间比较，交节时间以所选时区显示。",
             "late_zi_rule": "23:00 起换日，日干支取次日（与紫微斗数 late_zi_rule=next_day 一致；八字脚本默认夜子时，不同）；calendar.lunar 的农历日期仅作显示，不换日。",
             "yuan_rule": "按日干支所在六十甲子序列，每 5 日一元，循环上元/中元/下元。",
             "ju_rule": "拆补法：按起局时刻所处节气和三元，从固定定局表（《奇门遁甲统宗》阴阳二遁顺逆起例）取局数。《统宗》《遁甲演义》用超神接气置闰，符头与节气错开的日子局数可能不同。",

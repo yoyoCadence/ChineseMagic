@@ -29,12 +29,23 @@ const elements = { 乾: "金", 兌: "金", 離: "火", 震: "木", 巽: "木", �
 const generates = { 木: "火", 火: "土", 土: "金", 金: "水", 水: "木" };
 const controls = { 木: "土", 土: "水", 水: "火", 火: "金", 金: "木" };
 
-function relationship(body, other) {
+// 《梅花易數》體用：以體卦為主，用卦為事之始，互卦為中段，變卦為結果。
+// 判向依〈體用總訣〉的生剋原則整理為白話，原文見 meihua.source。
+const outcomes = {
+  same: ["比和", "good", "順遂"],
+  feeds: ["生體", "good", "有進益"],
+  drains: ["體生", "warn", "有耗損"],
+  attacks: ["克體", "warn", "不利"],
+  rules: ["體克", "good", "可成，須出力"]
+};
+
+export function relationship(body, other, role = "用") {
   const a = elements[body], b = elements[other];
-  if (a === b) return "比和";
-  if (generates[b] === a) return "應卦生體";
-  if (generates[a] === b) return "體生應卦";
-  return controls[b] === a ? "應卦克體" : "體克應卦";
+  const kind = a === b ? "same" : generates[b] === a ? "feeds" : generates[a] === b ? "drains"
+    : controls[b] === a ? "attacks" : "rules";
+  const [term, tone, note] = outcomes[kind];
+  const relation = kind === "same" ? term : kind === "drains" || kind === "rules" ? term + role : role + term;
+  return { relation, tone, note };
 }
 
 function tiyong(result, position) {
@@ -42,15 +53,15 @@ function tiyong(result, position) {
   const bodySide = position <= 3 ? "upper" : "lower";
   const body = result.primary[bodySide];
   const stages = [
-    ["本卦 · 用", result.primary[useSide]],
-    ["互卦 · 下卦", result.mutual.lower],
-    ["互卦 · 上卦", result.mutual.upper],
-    ["變卦 · 變後之用", result.changed[useSide]]
+    ["本卦 · 用", "用", result.primary[useSide]],
+    ["互卦 · 下卦", "互", result.mutual.lower],
+    ["互卦 · 上卦", "互", result.mutual.upper],
+    ["變卦 · 變後之用", "變", result.changed[useSide]]
   ];
   const format = trigram => trigram + elements[trigram];
   return {
     body: (bodySide === "upper" ? "上卦" : "下卦") + " " + format(body),
-    stages: stages.map(([name, other]) => ({ name, trigram: format(other), relation: relationship(body, other) }))
+    stages: stages.map(([name, role, other]) => ({ name, trigram: format(other), ...relationship(body, other, role) }))
   };
 }
 
@@ -141,7 +152,8 @@ export function readingTextHTML(ref) {
 export function readingFocusHTML(reading) {
   const context = reading.tiyong ? `<div class="reading-body"><h4>體、用與後續變化</h4>
     <p>體卦 ${esc(reading.tiyong.body)}</p>
-    <ul>${reading.tiyong.stages.map(({ name, trigram, relation }) => `<li>${esc(name)} ${esc(trigram)} · ${esc(relation)}</li>`).join("")}</ul></div>` : "";
+    <ul>${reading.tiyong.stages.map(({ name, trigram, relation, note }) => `<li>${esc(name)} ${esc(trigram)} · ${esc(relation)}（${esc(note)}）</li>`).join("")}</ul>
+    <p class="hint">體卦代表問事的人或主體。用卦是事情起點，互卦是中段，變卦是結果。</p></div>` : "";
   return `<section class="yao-focus" aria-labelledby="yao-focus-title">
     <div class="yao-focus-head"><h3 id="yao-focus-title">本次主讀與白話解析</h3>${link(reading.profile.source, reading.profile.name)}</div>
     <p class="hint">${esc(reading.guidance)}</p>
@@ -164,7 +176,7 @@ export function lineDetailHTML(hexagram, position, side, isMoving, selected) {
 
 export function readingFocusText(reading) {
   const context = reading.tiyong
-    ? [`體卦 ${reading.tiyong.body}`, ...reading.tiyong.stages.map(stage => `${stage.name} ${stage.trigram} · ${stage.relation}`)] : [];
+    ? [`體卦 ${reading.tiyong.body}`, ...reading.tiyong.stages.map(stage => `${stage.name} ${stage.trigram} · ${stage.relation}（${stage.note}）`)] : [];
   return [
     `這次採 ${reading.profile.name}（${reading.profile.version}）。`,
     reading.guidance, ...context,

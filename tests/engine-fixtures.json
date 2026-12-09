@@ -294,7 +294,7 @@
     }
   },
   {
-    "name": "紐約夏令時重疊",
+    "name": "紐約夏令時重疊（扣回標準時間）",
     "kind": "bazi",
     "input": {
       "location": {
@@ -307,9 +307,9 @@
     "expected": {
       "warnings": [
         "2025-11-02 01:30 在 America/New_York 当天出现两次（夏令时结束拨回），按第一次（夏令时）计算；请向用户确认出生时刻。",
-        "2025-11-02 01:30 在 America/New_York 处于夏令时（快 1 小时），标准时间为 00:30；若用户报的是当时钟表时间，时辰可能需按标准时间或真太阳时（true_solar_time）重排。"
+        "2025-11-02 01:30 在 America/New_York 处于夏令时（快 1 小时），时辰已按标准时间 2025-11-02 00:30 排；若输入的已是标准时间，请改回钟表时间重排。"
       ],
-      "pillars.time.ganzhi": "丁丑"
+      "pillars.time.ganzhi": "丙子"
     }
   },
   {
@@ -544,6 +544,161 @@
     },
     "expected": {
       "error": "农历 2020 年没有闰5月"
+    }
+  },
+  {
+    "name": "紐約冬至換遁（節氣按實際瞬間）",
+    "kind": "qimen",
+    "input": {
+      "location": {
+        "timezone": "America/New_York"
+      },
+      "time_input": "2026-12-21 18:00"
+    },
+    "expected": {
+      "calendar.jieqi": {
+        "active_jie": "冬至",
+        "active_jie_started_at": "2026-12-21 15:50:14",
+        "next_jie": "小寒",
+        "next_jie_at": "2027-01-05 09:09:58"
+      },
+      "chart.dun_type": "阳遁",
+      "chart.yuan": "中元",
+      "chart.ju_number": 7
+    }
+  },
+  {
+    "name": "紐約夏令時起局（扣回標準時間）",
+    "kind": "qimen",
+    "input": {
+      "location": {
+        "timezone": "America/New_York"
+      },
+      "time_input": "2026-07-01 11:30"
+    },
+    "expected": {
+      "ganzhi.time": "癸巳",
+      "chart.zhifu": {
+        "star": "天辅",
+        "palace": 1
+      },
+      "chart.zhishi": {
+        "door": "杜门",
+        "palace": 4,
+        "raw_palace": 4,
+        "hours_from_xunshou": 9
+      },
+      "warnings": [
+        "2026-07-01 11:30 在 America/New_York 处于夏令时（快 1 小时），时辰已按标准时间 2026-07-01 10:30 排；若输入的已是标准时间，请改回钟表时间重排。"
+      ]
+    }
+  },
+  {
+    "name": "甲年遁旬首之儀",
+    "kind": "qimen",
+    "input": {
+      "location": {
+        "timezone": "Asia/Taipei"
+      },
+      "time_input": "2024-06-01 10:00"
+    },
+    "expected": {
+      "ganzhi.year": "甲辰",
+      "chart.year_stem": {
+        "stem": "壬",
+        "raw_palace": 9,
+        "palace": 9,
+        "note": "年干为甲，甲辰旬首遁壬，取壬入盘"
+      },
+      "ganzhi.month": "己巳",
+      "chart.month_stem": {
+        "stem": "己",
+        "raw_palace": 6,
+        "palace": 6,
+        "note": null
+      }
+    }
+  },
+  {
+    "name": "甲月遁旬首之儀",
+    "kind": "qimen",
+    "input": {
+      "location": {
+        "timezone": "America/New_York"
+      },
+      "time_input": "2026-07-01 11:30"
+    },
+    "expected": {
+      "ganzhi.month": "甲午",
+      "chart.month_stem": {
+        "stem": "辛",
+        "raw_palace": 3,
+        "palace": 3,
+        "note": "月干为甲，甲午旬首遁辛，取辛入盘"
+      }
+    }
+  },
+  {
+    "name": "紐約立春（年月柱按實際瞬間）",
+    "kind": "bazi",
+    "input": {
+      "location": {
+        "timezone": "America/New_York"
+      },
+      "gender": "女",
+      "birth_time": "2026-02-03 16:00",
+      "query_year": 2026
+    },
+    "expected": {
+      "pillars.year.ganzhi": "丙午",
+      "pillars.month.ganzhi": "庚寅",
+      "pillars.day.ganzhi": "戊申",
+      "pillars.year.shishen_gan": "偏印",
+      "calendar.prev_jie": {
+        "name": "立春",
+        "time": "2026-02-03 15:02:08"
+      },
+      "dayun.start": {
+        "years": 0,
+        "months": 0,
+        "days": 10,
+        "hours": 0,
+        "solar_date": "2026-02-13"
+      }
+    }
+  },
+  {
+    "name": "紐約夏令時紫微（扣回標準時間）",
+    "kind": "ziwei",
+    "input": {
+      "location": {
+        "timezone": "America/New_York"
+      },
+      "gender": "男",
+      "birth_time": "2026-07-01 11:30",
+      "query_year": 2026
+    },
+    "expected": {
+      "calendar": {
+        "chart_solar_date": "2026-07-01",
+        "day_rollover_applied": false,
+        "lunar_year": 2026,
+        "lunar_month": 5,
+        "lunar_day": 17,
+        "is_leap_month": false,
+        "chart_month": 5,
+        "lunar_text": "丙午年五月十七",
+        "year_ganzhi": "丙午",
+        "year_yinyang": "阳",
+        "hour_branch": "巳时"
+      },
+      "chart.ming_gong": {
+        "branch": "丑",
+        "ganzhi": "辛丑"
+      },
+      "warnings": [
+        "2026-07-01 11:30 在 America/New_York 处于夏令时（快 1 小时），时辰已按标准时间 2026-07-01 10:30 排；若输入的已是标准时间，请改回钟表时间重排。"
+      ]
     }
   }
 ]

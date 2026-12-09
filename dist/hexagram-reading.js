@@ -10,10 +10,11 @@ const sources = [
 ];
 const link = (href, label) => `<a href="${esc(href)}" rel="noopener noreferrer" target="_blank">${esc(label)} ↗</a>`;
 
-export function readingNotes(hexagram, { open = false, role, art = false } = {}) {
+export function readingNotes(hexagram, { open = false, role, art = false, lead } = {}) {
   const notes = hexagramResearch[hexagram.number - 1];
   return `<section class="hex-reading">
     ${role ? `<p class="meta">${esc(role)} · ${hexagram.number} ${esc(hexagram.name)}</p>` : ""}
+    ${lead ? `<p class="hint">${esc(lead)}</p>` : ""}
     <h3>${esc(notes.theme)}</h3>
     ${art ? artFigure(hexagram, true) : ""}
     ${readingTextHTML({ hexagram, kind:"judgment", text:hexagram.judgment })}

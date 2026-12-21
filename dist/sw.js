@@ -1,6 +1,6 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.09+e7bd4566d3";
+const VERSION = "2026.12.21+30261c3159";
 const PRECACHE = [
   "./",
   "app.js",

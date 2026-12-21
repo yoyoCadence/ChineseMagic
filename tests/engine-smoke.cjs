@@ -41,6 +41,14 @@ except ValueError as exc:
     assert '不存在' in str(exc)
 else:
     raise AssertionError('DST gap must be rejected')
+summer = meihua_date('2026-07-01T11:30', 'America/New_York')
+assert (summer['hour'], summer['dstMinutes'], summer['standard']) == (10, 60, '2026-07-01 10:30')
+overlap = meihua_date('2025-11-02T00:30', 'America/New_York')
+assert (overlap['standard'], overlap['day'], overlap['hour']) == ('2025-11-01 23:30', 12, 23)
+late = meihua_date('2026-02-16T23:30')
+assert (late['day'], late['hour']) == (29, 23)
+assert lunar_fields(late['nextDay']) == (2026, '午', 1, 1, False)
+assert 'nextDay' not in meihua_date('2026-02-17T00:00')
 json.dumps(outputs, ensure_ascii=False)
 `));
   for (const [i, fixture] of fixtures.entries()) {
@@ -48,6 +56,6 @@ json.dumps(outputs, ensure_ascii=False)
       assert.deepEqual(key.split('.').reduce((data, part) => data?.[part], actual[i]), expected, fixture.name + ' / ' + key);
     }
   }
-  console.log(`${fixtures.length} original CPython reference cases match WebAssembly. Meihua lunar and DST fixtures passed.`);
+  console.log(`${fixtures.length} CPython reference cases match WebAssembly. Meihua lunar, DST and late-zi fixtures passed.`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

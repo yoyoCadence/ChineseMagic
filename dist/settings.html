@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eaf9f1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>搖個籤 · 設定與使用聲明</title>
 <link rel="stylesheet" href="style.css?v=reading">
 <link rel="icon" type="image/png" href="icons/icon-192.png?v=35843193">
 <script src="site-theme.js"></script>
+<script type="module" src="update.js"></script>
 </head>
 <body class="settings-page">
 <header><div class="shell bar">
@@ -31,6 +33,14 @@
     <p>手記保存在目前瀏覽器。共用裝置時請斟酌輸入內容，清除瀏覽資料前可先匯出手記。</p>
     <p class="hint">本聲明說明工具的用途與限制，依法享有的權利仍然有效。</p>
   </article>
+  <section class="panel secondary settings-panel" id="release-history" aria-labelledby="release-title">
+    <h2 id="release-title">版本紀錄</h2>
+    <p>目前版本 <strong data-app-version></strong></p>
+    <p class="hint">有新版本時，頁面底部會出現「更新」。也可以在這裡手動檢查。</p>
+    <div class="actions"><button class="secondarybtn" type="button" data-check-update>檢查更新</button></div>
+    <p class="release-status" data-update-status role="status"></p>
+    <div class="release-list" data-release-list></div>
+  </section>
   <footer><a class="site-settings-link" href="./">← 回工作台</a></footer>
 </main>
 </body></html>

@@ -14,9 +14,13 @@ from pathlib import Path
 from typing import Any, Callable
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from lunar_python import LunarYear
+from lunar_python import LunarYear, Solar
 
 DEFAULT_TIMEZONE = "Asia/Shanghai"
+# lunar_python 的节气、朔望表以 UTC+8 固定时差计算（不含上海 1986–1991 夏令时）。
+LUNAR_TABLE_ZONE = timezone(timedelta(hours=8), "UTC+8")
+# 搖個籤修改：节气交接是天文上的同一瞬间。非 UTC+8 时区须先换到 UTC+8 再与节气表比较。
+PHYSICAL_PREFIXES = ("getYear", "getMonth", "getPrevJie", "getNextJie", "getJieQi")
 GENDER_ALIASES = {"男": "男", "male": "男", "m": "男", "女": "女", "female": "女", "f": "女"}
 
 
@@ -89,8 +93,46 @@ def clock_warnings(payload: dict[str, Any], civil: datetime) -> list[str]:
     dst = first.dst()
     if dst and not payload.get("true_solar_time"):
         warnings.append(f"{civil:%Y-%m-%d %H:%M} 在 {name} 处于夏令时（快 {dst.total_seconds() / 3600:g} 小时），"
-                        f"标准时间为 {civil - dst:%H:%M}；若用户报的是当时钟表时间，时辰可能需按标准时间或真太阳时（true_solar_time）重排。")
+                        f"时辰已按标准时间 {civil - dst:%Y-%m-%d %H:%M} 排；若输入的已是标准时间，请改回钟表时间重排。")
     return warnings
+
+
+def dst_offset(civil: datetime, timezone_name: str) -> timedelta:
+    """钟表时间比标准时间快多少。重叠时刻按第一次（夏令时），拨快空档按标准时间。"""
+    return civil.replace(tzinfo=get_zone(timezone_name), fold=0).dst() or timedelta(0)
+
+
+def standard_clock(civil: datetime, timezone_name: str) -> datetime:
+    """搖個籤修改：时辰属太阳时概念，夏令时是行政拨快，排盘前扣回标准时间。"""
+    return civil - dst_offset(civil, timezone_name)
+
+
+def physical_lunar(civil: datetime, timezone_name: str) -> Any:
+    """输入钟表时间所对应的同一瞬间，换成 UTC+8 后的 Lunar，供节气、年柱、月柱判断。"""
+    instant = civil.replace(tzinfo=get_zone(timezone_name), fold=0).astimezone(LUNAR_TABLE_ZONE)
+    return Solar.fromYmdHms(instant.year, instant.month, instant.day, instant.hour, instant.minute, instant.second).getLunar()
+
+
+def table_time_to_zone(solar: Any, timezone_name: str) -> datetime:
+    """把 lunar_python 的 UTC+8 节气时刻换成所选时区的钟表时间（aware）。"""
+    naive = datetime(solar.getYear(), solar.getMonth(), solar.getDay(), solar.getHour(), solar.getMinute(), solar.getSecond())
+    return naive.replace(tzinfo=LUNAR_TABLE_ZONE).astimezone(get_zone(timezone_name))
+
+
+class SplitLunar:
+    """年、月与节气取实际瞬间（UTC+8 节气表），日、时取当地排盘时间。
+
+    EightChar 只经由 Lunar 的 getYear*/getMonth*/getDay*/getTime* 读取四柱，
+    因此可把两者合成一个来源，十神等仍以当地日干为准。
+    """
+
+    def __init__(self, local: Any, physical: Any):
+        self.local = local
+        self.physical = physical
+
+    def __getattr__(self, name: str) -> Any:
+        source = self.physical if name.startswith(PHYSICAL_PREFIXES) else self.local
+        return getattr(source, name)
 
 
 def equation_of_time_minutes(utc: datetime) -> float:
@@ -129,7 +171,7 @@ def apply_true_solar_time(payload: dict[str, Any], civil: datetime) -> tuple[dat
     if flag not in (None, True, False):
         raise ValueError("true_solar_time 只接受 true 或 false")
     if not flag:
-        return civil, None
+        return standard_clock(civil, payload_timezone(payload)), None
     location = payload.get("location") or {}
     if location.get("longitude") in (None, ""):
         raise ValueError("true_solar_time 需要出生地经度 location.longitude（东经为正），请先向用户确认出生地")

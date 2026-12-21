@@ -12,12 +12,14 @@
 
   function apply(value) {
     document.documentElement.dataset.theme = value;
-    document.querySelector('meta[name="theme-color"]').content = themes[value];
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = themes[value];
   }
 
   apply(theme);
   document.addEventListener("DOMContentLoaded", () => {
     const picker = document.getElementById("site-theme");
+    if (!picker) return;
     picker.value = theme;
     picker.addEventListener("change", () => {
       theme = picker.value;

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { hexagrams } from "../dist/hexagrams.js";
 import { castHexagram, ichingChart, ichingForm } from "../dist/iching.js";
 import { castMeihua } from "../dist/meihua.js";
-import { lineDetailHTML, lineNote, readingFocusText, selectIChingReading } from "../dist/iching-reading.js";
+import { lineDetailHTML, lineNote, readingFocusText, relationship, selectIChingReading } from "../dist/iching-reading.js";
 
 const sourceFor = (values) => selectIChingReading(castHexagram(values));
 const selections = reading => reading.references.map(ref => [ref.side, ref.kind, ref.position]);
@@ -50,9 +50,13 @@ const plum = castMeihua("meihua-time", { yearBranch: "辰", month: 12, day: 17, 
 const reading = selectIChingReading(plum);
 assert.equal(reading.profile.version, "meihua-tiyong-v1");
 assert.equal(reading.tiyong.body, "上卦 兌金");
-assert.deepEqual(reading.tiyong.stages.map(stage => [stage.trigram, stage.relation]), [
-  ["離火", "應卦克體"], ["巽木", "體克應卦"], ["乾金", "比和"], ["艮土", "應卦生體"]
+// 〈觀梅占〉：離火克兌金體，互巽木受體克、互乾金比和，變艮土生體。
+assert.deepEqual(reading.tiyong.stages.map(stage => [stage.trigram, stage.relation, stage.tone]), [
+  ["離火", "用克體", "warn"], ["巽木", "體克互", "good"], ["乾金", "比和", "good"], ["艮土", "變生體", "good"]
 ]);
+assert.ok(!/應卦/.test(readingFocusText(reading)));
+assert.deepEqual(["乾", "坎", "坤", "離", "巽"].map(other => relationship("兌", other, "用").relation),
+  ["比和", "體生用", "用生體", "用克體", "體克用"]);
 assert.match(readingFocusText(reading), /本卦 · 革 · 初九/);
 const peony = selectIChingReading(castMeihua("meihua-time", { yearBranch: "巳", month: 3, day: 16, hour: 6 }));
 assert.equal(peony.tiyong.body, "下卦 巽木");

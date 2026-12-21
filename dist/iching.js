@@ -9,6 +9,9 @@ const byPattern = new Map(hexagrams.map(hexagram => [hexagram.pattern, hexagram]
 export const linePositions = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
 export const lineTypes = { 6: "老陰", 7: "少陽", 8: "少陰", 9: "老陽" };
 export const exampleValues = Object.freeze([7, 9, 8, 7, 6, 8]);
+// 互卦的取用跟著起卦法走：朱熹變占只取本卦、之卦；梅花體用才把互卦當作事情的中段。
+export const mutualPolicy = "此法依朱熹《易學啟蒙》變占，只取本卦與之卦的卦辭、爻辭，不另取互卦。互卦屬梅花體用法，用來看事情的中段。兩套方法分開使用，判讀依據才清楚。";
+const meihuaMutualNote = "梅花取互卦上下兩卦的五行對照體卦，看事情中段，判斷見上方「體、用與後續變化」。以下是互卦卦辭的各家讀法，只作參考，不取代體用判斷。";
 
 export function tossCoins() {
   return Array.from(crypto.getRandomValues(new Uint8Array(3)), byte => 2 + (byte & 1));
@@ -59,6 +62,7 @@ function castSummary(result, reading, extras) {
       <p class="cast-result-meta">${changed ? "變卦 " + esc(trad(changed.name)) : "無動爻"}</p>
     </div></div>
     ${extras.question ? `<p class="cast-question"><strong>占問</strong>　${esc(extras.question)}</p>` : ""}
+    ${(extras.notices ?? []).map(text => `<p class="note cast-notice" role="note">${esc(text)}</p>`).join("")}
     <section class="cast-answer" aria-labelledby="cast-action-title">
       <div class="cast-answer-head"><h3 id="cast-action-title">${readingTopic(extras.topic) === "general" ? "結果" : esc(topicLabel(extras.topic)) + "結果"}</h3><label for="result-topic">問點</label><select id="result-topic">${topicOptions(extras.topic)}</select></div>
       <div id="topic-analysis" aria-live="polite">${topicFocusHTML(reading, extras.topic)}</div>
@@ -96,11 +100,12 @@ export function ichingChart(result, demo, extras = {}) {
   <p class="chartintro">${extras.methodLabel ? esc(extras.methodLabel) + " · " : ""}初爻在圖底部。點選任一爻，可看原文與讀法提示。</p>
   ${readingFocusHTML(reading)}
   <div class="hex-pair">${figure("本卦", primary, true)}${changed ? figure("變卦", changed, false) : '<div class="hex-empty">六爻皆靜，讀本卦卦辭。</div>'}</div>
+  ${result.calculation ? "" : `<p class="hint method-note">${esc(mutualPolicy)}</p>`}
   ${extras.trace ?? ""}
   <div class="sectionhead"><h2>各家解讀</h2><a class="meta tag" href="hexagram-library.html#${primary.number}">六十四卦研究報告 →</a></div>
   ${readingNotes(primary, {role:"本卦", open:!demo})}
   ${changed ? readingNotes(changed, {role:"變卦"}) : ""}
-  ${result.mutual ? readingNotes(result.mutual, {role:"互卦", art:true}) : ""}
+  ${result.mutual ? readingNotes(result.mutual, {role:"互卦 · 中段參考", art:true, lead:meihuaMutualNote}) : ""}
   <div id="chartactions" class="actions"><button class="secondarybtn" id="ai">複製 AI 解讀稿</button><button class="linebtn" id="raw">完整卦象 JSON</button></div>`;
   return demo ? detailed : `${castSummary(result, reading, extras)}
     <details class="cast-full-reading"><summary>查看完整解析與卦卡</summary>${detailed}</details>`;

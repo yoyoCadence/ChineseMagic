@@ -1,10 +1,21 @@
 # Sources and calculation conventions
 
-The four Python calculation modules for Qimen, Bazi, Ziwei, and shared calendar calculations are unmodified copies from FANzR-arch/Numerologist_skills at commit e99443b6e04cef45b19db9091265b44562eb7b55. They are checked into `dist/engine` and built into a same-origin archive. The build and the site do not fetch the upstream repository or track its branch. The upstream MIT copyright and permission notice are retained in `dist/engine/LICENSE-upstream.txt` and included in the downloadable `dist/runtime/engine.zip` alongside the modules.
+The four Python calculation modules for Qimen, Bazi, Ziwei, and shared calendar calculations come from FANzR-arch/Numerologist_skills at commit e99443b6e04cef45b19db9091265b44562eb7b55. The Ziwei module is unmodified. `calendar_core.py`, `bazi_cli.py` and `qimen_cli.py` carry the local changes listed under "2026-12-09 本地修改" below; `meihua_calendar.py` is this project's own module. They are checked into `dist/engine` and built into a same-origin archive. The build and the site do not fetch the upstream repository or track its branch. The upstream MIT copyright and permission notice are retained in `dist/engine/LICENSE-upstream.txt` and included in the downloadable `dist/runtime/engine.zip` alongside the modules.
 
 The browser runs Pyodide 314.0.8 (MPL-2.0, https://github.com/pyodide/pyodide/tree/314.0.8) with lunar_python 1.4.8 (MIT). The build verifies both archive hashes, includes the lunar license and packages time zone data from the build host. No external runtime CDN or model API is needed.
 
 奇門使用時家轉盤、拆補法與中五寄坤。紫微採三合派，保留生年四化、大限與流年。八字按節氣排四柱與大運。紫微預設 23 時換日，八字預設夜子時保留當日日柱。三者共用真太陽時換算。各系統的固定計算與詮釋層分開。
+
+## 2026-12-09 本地修改
+
+| 問題 | 原行為 | 修改 |
+| --- | --- | --- |
+| 節氣交接時刻 | lunar_python 的節氣與朔望表固定以 UTC+8 表示，原核心拿使用者的當地時鐘直接比對。非 UTC+8 時區在節氣前後約半天內會排錯奇門陰陽遁、局數，以及八字年柱、月柱與起運。 | `calendar_core.physical_lunar()` 先把當地時間換成實際瞬間再轉 UTC+8 查表。年、月、節氣相關取值走實際瞬間；日柱、時柱與十神仍按當地（標準或真太陽）時間。八字大運起算日與節氣時刻換回當地時區顯示。 |
+| 夏令時 | 只提示，時辰仍用鐘錶時間。 | 未開真太陽時時，奇門、八字、紫微與梅花一律扣回夏令時差，以標準時間取時辰，並在結果標示扣回多少。重疊時段取第一次（夏令時）。 |
+| 奇門年干、月干遇甲 | 甲直接找不到地盤位置。 | 與日干、時干相同，依該干支所在旬首遁入的六儀落宮，並在格局說明列出例如「甲辰旬首遁壬」。 |
+| 梅花 23 時 | 午夜換日，沒有提示。 | 仍以午夜換日。標準時間 23 時起另算子初換日的卦並提示兩派口徑，要求起卦前先定口徑。 |
+
+`tests/engine-fixtures.json` 的期望值改由上述修改後的核心在原生 CPython 產出；新增紐約冬至換遁、紐約立春、紐約夏令時奇門與紫微、甲年與甲月遁儀等案例。原有案例只有「紐約夏令時重疊」的時柱因扣回標準時間而改變，其餘期望值未變。
 
 ## 2026-11-30 依賴與排盤驗證
 
@@ -17,7 +28,7 @@ The browser runs Pyodide 314.0.8 (MPL-2.0, https://github.com/pyodide/pyodide/tr
 
 - GitHub Advisory Database 與 OSV 對 `pyodide@0.27.7`、`lunar-python@1.4.8` 的套件版本查詢未回傳紀錄。這些查詢的範圍是套件公告；CPython 內含元件的安全修補進度由 Pyodide 發行版本決定。
 - 在原作提交執行 `pytest -q`，共 437 項通過。涵蓋原作的獨立算式、紫微比對資料、曆法與奇門規則案例。
-- `tests/engine-fixtures.json` 的期望值由上述原版核心在原生 CPython 產出。以 `node tests/engine-smoke.cjs` 比對瀏覽器同款 WebAssembly 核心，涵蓋三套盤、冬至、夜子時、真太陽時、夏令時重疊及有效／無效閏月。
+- 當時 `tests/engine-fixtures.json` 的期望值由上述原版核心在原生 CPython 產出（2026-12-09 起改由修改後的核心產出，見上節）。以 `node tests/engine-smoke.cjs` 比對瀏覽器同款 WebAssembly 核心，涵蓋三套盤、冬至、夜子時、真太陽時、夏令時重疊及有效／無效閏月。
 - 網頁使用同源資源政策，使用者輸入交給頁面建立的 Worker。這份審查涵蓋可見來源、打包與計算路徑，未對第三方 WebAssembly 二進位做完整逆向稽核。通過的測試範圍是曆法與傳統規則的實作。
 
 ## 易經卜卦

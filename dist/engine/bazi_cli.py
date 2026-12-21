@@ -9,15 +9,20 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from lunar_python import Lunar, Solar
+from lunar_python import EightChar, Lunar, Solar
 
 from calendar_core import (
+    SplitLunar,
     apply_true_solar_time,
     clock_warnings,
+    get_zone,
     hour_boundary_warning,
     parse_datetime_string,
     parse_gender,
+    payload_timezone,
+    physical_lunar,
     run_cli,
+    table_time_to_zone,
     validate_leap_month,
 )
 
@@ -111,11 +116,16 @@ def build_pillar(eight_char: Any, key: str) -> dict[str, Any]:
 def build_output(payload: dict[str, Any]) -> dict[str, Any]:
     info = normalize_input(payload)
     birth = info["birth"]
+    zone_name = payload_timezone(payload)
     lunar = Solar.fromYmdHms(birth.year, birth.month, birth.day, birth.hour, birth.minute, birth.second).getLunar()
+    # 搖個籤修改：年柱、月柱、起运与节气距离取出生瞬间（换成 UTC+8 节气表），日柱、时柱取当地排盘时间。
+    physical = physical_lunar(info["civil"], zone_name)
     sect, late_zi_text = LATE_ZI_RULES[info["late_zi_rule"]]
-    eight_char = lunar.getEightChar()
+    eight_char = EightChar.fromLunar(SplitLunar(lunar, physical))
     eight_char.setSect(sect)
     pillars = {key: build_pillar(eight_char, key) for key in PILLAR_KEYS}
+    yun_chart = physical.getEightChar()
+    yun_chart.setSect(sect)
 
     boundary = hour_boundary_warning(birth.hour, birth.minute, "时柱会改变")
     warnings = ([boundary] if boundary else []) + clock_warnings(payload, info["civil"])
@@ -124,20 +134,22 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
         warnings.append("出生于 23 点后，已按次日排日柱；若用户既定口径为夜子时，请改用 late_zi_rule=same_day 重排。")
     elif birth.hour == 23:
         warnings.append("出生于 23 点后，按夜子时口径日柱仍取当日、时柱按次日日干起子时；若用户口径为 23 点换日，请改用 late_zi_rule=next_day 重排。")
-    if lunar.getYearGanIndexExact() != (birth.year - 4) % 10:
+    if physical.getYearGanIndexExact() != (birth.year - 4) % 10:
         warnings.append(f"出生于 {birth.year} 年立春前，年柱属上一年；大运与流年的虚岁按公历年计，比按立春/农历年算的虚岁少 1 岁，向用户报年龄时请说明。")
 
-    prev_jie, next_jie = lunar.getPrevJie(), lunar.getNextJie()
+    prev_jie, next_jie = physical.getPrevJie(), physical.getNextJie()
+    instant = info["civil"].replace(tzinfo=get_zone(zone_name), fold=0)
     jie_info = {}
     for label, jie in (("prev_jie", prev_jie), ("next_jie", next_jie)):
-        jie_time = to_datetime(jie.getSolar())
+        jie_at = table_time_to_zone(jie.getSolar(), zone_name)
+        jie_time = jie_at.replace(tzinfo=None)
         jie_info[label] = {"name": jie.getName(), "time": jie_time.isoformat(sep=" ")}
-        hours = abs((jie_time - birth).total_seconds()) / 3600
+        hours = abs((jie_at - instant).total_seconds()) / 3600
         if hours < JIE_WARNING_HOURS:
             pillar = "年柱与月柱" if jie.getName() == "立春" else "月柱"
             warnings.append(f"出生时间距节气 {jie.getName()}（{jie_time:%Y-%m-%d %H:%M}）仅 {hours:.1f} 小时，出生时间有误差时{pillar}可能改变，请向用户确认准确时间。")
 
-    yun = eight_char.getYun(1 if info["gender"] == "男" else 0, 1)
+    yun = yun_chart.getYun(1 if info["gender"] == "男" else 0, 1)
     periods = []
     for da_yun in yun.getDaYun():
         periods.append({
@@ -162,12 +174,12 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
         "ruleset": {
             "id": str(payload.get("ruleset") or DEFAULT_RULESET),
             "source": "references/tiangan-dizhi.md；历法与四柱由 lunar_python 计算",
-            "year_rule": "以立春交节时刻换年。",
-            "month_rule": "以十二节交节时刻换月，月干按年上起月法。",
+            "year_rule": "以立春交节时刻换年。节气表为 UTC+8，按出生的实际瞬间比较（不受真太阳时与夏令时影响）。",
+            "month_rule": "以十二节交节时刻换月，月干按年上起月法。节气交接按实际瞬间判断，交节时间以所选时区显示。",
             "late_zi_rule": late_zi_text,
             "yun_rule": "阳年男、阴年女顺排，阴年男、阳年女逆排；起运岁数 = 出生至下一个（顺）或上一个（逆）节的天数 ÷ 3（3 天 1 年、1 天 4 个月、1 个时辰 10 天）。",
             "age_rule": "虚岁 = 公历年 − 出生公历年 + 1（lunar_python 口径，立春前出生者比农历虚岁少 1）；交运前以月柱为大运；流年 query_year 为公历年，流年干支取该年立春后的干支。",
-            "time_rule": "按真太阳时排盘（经度时差 + 均时差，见 normalized_input.true_solar_time）。" if info["true_solar_time"] else "按输入的民用时间排盘，未做真太阳时校正。",
+            "time_rule": "按真太阳时排盘（经度时差 + 均时差，见 normalized_input.true_solar_time）。" if info["true_solar_time"] else "按输入时区的标准时间排时辰（夏令时已扣回），未做真太阳时校正。",
         },
         "calendar": {
             "lunar_text": f"{lunar.getYearInGanZhi()}年{lunar.getMonthInChinese()}月{lunar.getDayInChinese()} {lunar.getTimeZhi()}时",
@@ -187,7 +199,7 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
                 "months": yun.getStartMonth(),
                 "days": yun.getStartDay(),
                 "hours": yun.getStartHour(),
-                "solar_date": yun.getStartSolar().toYmd(),
+                "solar_date": table_time_to_zone(yun.getStartSolar(), zone_name).date().isoformat(),
             },
             "periods": periods,
         },

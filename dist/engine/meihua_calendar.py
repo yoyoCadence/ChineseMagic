@@ -1,8 +1,20 @@
 """Convert Gregorian civil date to calendrical inputs for the local Meihua tool."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from lunar_python import Solar
+
+
+def lunar_fields(day):
+    # getYearZhi uses the lunar year (正月初一), not Li Chun.
+    lunar = Solar.fromYmd(day.year, day.month, day.day).getLunar()
+    return {
+        "lunarYear": lunar.getYear(),
+        "yearBranch": lunar.getYearZhi(),
+        "month": abs(lunar.getMonth()),
+        "isLeap": lunar.getMonth() < 0,
+        "day": lunar.getDay(),
+    }
 
 
 def build_output(payload):
@@ -16,16 +28,19 @@ def build_output(payload):
     if first.astimezone(timezone.utc).astimezone(zone).replace(tzinfo=None) != civil:
         raise ValueError("所選時區的這個鐘錶時間不存在，請檢查夏令時與輸入。")
 
-    # Use the selected local date. getYearZhi uses the lunar year rather than Li Chun.
-    lunar = Solar.fromYmd(civil.year, civil.month, civil.day).getLunar()
-    return {
+    # 時辰屬太陽時。夏令時鐘錶時間先扣回標準時間，再取日期與時辰。
+    dst = first.dst() or timedelta(0)
+    standard = civil - dst
+    output = {
         "civil": date_text.replace("T", " "),
         "timezone": zone.key,
-        "lunarYear": lunar.getYear(),
-        "yearBranch": lunar.getYearZhi(),
-        "month": abs(lunar.getMonth()),
-        "isLeap": lunar.getMonth() < 0,
-        "day": lunar.getDay(),
-        "hour": civil.hour,
+        **lunar_fields(standard.date()),
+        "hour": standard.hour,
         "ambiguous": first.utcoffset() != second.utcoffset(),
+        "dstMinutes": int(dst.total_seconds() // 60),
+        "standard": standard.strftime("%Y-%m-%d %H:%M"),
     }
+    if standard.hour == 23:
+        # 本站午夜換日。另附子初（23 時）換日的次日曆日，供結果頁提示兩種口徑。
+        output["nextDay"] = lunar_fields((standard + timedelta(days=1)).date())
+    return output

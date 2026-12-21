@@ -1,7 +1,7 @@
 import {readingTopic,topicFocusHTML,topicFocusText,topicLabel} from "./iching-topics.js";
 import {instantDescription, instantObservations, simulateYarrowTurns} from "./instant-cast.js";
 import {castYarrow, describeYarrowTurn, turnsPerCast, yarrowForm, yarrowProgress, yarrowTrace, yarrowTurn} from "./yarrow.js";
-import {castMeihua, isMeihua, meihuaForm, meihuaTrace} from "./meihua.js";
+import {castMeihua, isMeihua, meihuaForm, meihuaNotices, meihuaTrace} from "./meihua.js";
 import {lineDetailHTML,readingFocusText,selectIChingReading} from "./iching-reading.js";
 import {revealIChingCard} from "./iching-reveal.js";
 import {setupArtStyle} from "./hexagram-art.js";
@@ -105,7 +105,8 @@ function ichingExtras(record) {
  const automation = instantDescription(record.result.automation);
  return {
   methodLabel: record.result.automation?.simulatedTurns ? "大衍揲蓍 · 模擬分策" : methodLabel,
-  trace: (automation ? '<p class="note">' + esc(automation) + '</p>' : "") + trace
+  trace: (automation ? '<p class="note">' + esc(automation) + '</p>' : "") + trace,
+  notices: meihuaNotices(record.result)
  };
 }
 function bindIching() {

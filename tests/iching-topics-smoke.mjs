@@ -4,6 +4,7 @@ import { lineNote, selectIChingReading } from "../dist/iching-reading.js";
 import { hexagrams } from "../dist/hexagrams.js";
 import { readingVerdict } from "../dist/iching-interpretations.js";
 import { readingTopic, topicFocus, topicFocusText } from "../dist/iching-topics.js";
+import { readingTheme, themeCodes } from "../dist/iching-themes.js";
 
 const observation = castHexagram([8, 8, 8, 6, 7, 7]);
 const reading = selectIChingReading(observation);
@@ -50,4 +51,21 @@ const finalLine=selectIChingReading(castHexagram(values));
 assert.equal(readingVerdict(finalLine.references[0]).label,"凶");
 assert.match(topicFocus(finalLine,"wealth").outcome,/交付/);
 assert.match(ichingChart(castHexagram(values),false,{topic:"wealth"}), /財運結果[\s\S]*各家怎麼解這句[\s\S]*6212/);
+// 主題表：64 卦 × 7 碼完整覆蓋，人工覆核的條目不再被關鍵字規則帶偏。
+assert.equal(themeCodes.length, 64);
+assert.ok(themeCodes.every(code => /^[psclt]{7}$/.test(code)));
+const line = (number, position) => ({ hexagram: hexagrams[number - 1], kind: position ? "line" : "judgment", position: position || undefined });
+assert.equal(readingTheme(line(41, 6)), "support"); // 損上九「弗損益之」：注釋裡的「無須耗損」是否定句
+assert.equal(readingTheme(line(43, 6)), "limits");  // 夬上六「无號，終有凶」
+assert.equal(readingTheme(line(49, 0)), "change");  // 革卦辭
+assert.equal(readingTheme({ hexagram: hexagrams[0], kind: "special" }), "support");
+for (const hexagram of hexagrams) for (let position = 0; position <= 6; position++) {
+  const ref = { ...line(hexagram.number, position), text: position ? hexagram.lines[position - 1] : hexagram.judgment, note: position ? lineNote(hexagram, position) : "" };
+  const tone = readingVerdict(ref).tone, key = hexagram.number + "/" + position;
+  // 覆核後保留的例外：同人六二要擴大合作、蹇六四「來連」要回頭找人；同人九四因收手而吉。
+  if (tone === "warn" && !["13/2", "39/4"].includes(key)) assert.notEqual(readingTheme(ref), "support", key);
+  if (tone === "good" && key !== "13/4") assert.notEqual(readingTheme(ref), "limits", key);
+}
+assert.match(topicFocusText(reading, "promotion"), /原文 六四：觀國之光/);
+assert.match(chart, /不是原典斷語/);
 console.log("Reading topics retain the same cast and select distinct checks by topic and source line.");

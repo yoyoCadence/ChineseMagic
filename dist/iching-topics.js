@@ -1,5 +1,6 @@
 import { referenceLabel } from "./iching-reading.js";
 import { readingKey, readingVerdict, verdictBadge } from "./iching-interpretations.js";
+import { readingTheme } from "./iching-themes.js";
 import { topicOutcome } from "./iching-topic-results.js";
 import { esc } from "./text.js";
 
@@ -69,13 +70,6 @@ const topics = {
   }
 };
 
-const themes = [
-  ["limits", /過度|過頭|太早|過急|負荷|承重|受傷|界線|收手|逞強|失控|牽連|反噬|耗損|無力|沒頂/],
-  ["pause", /時機|等待|等候|等到|停下|暫停|暫勿|先安住|先休|放慢|暫緩|尚未|潛伏|守住節奏/],
-  ["support", /合作|信任|同道|支援|援手|求助|結交|幫手|賓客|邀請|同伴|支持|接應/],
-  ["change", /改正|調整|變革|改變|轉折|轉機|回頭|出路|脫身|復原|整頓/]
-];
-
 export function readingTopic(value) {
   return Object.hasOwn(topics, value) ? value : "general";
 }
@@ -95,10 +89,9 @@ export function topicFocus(reading, value) {
   const { label, readings, scope } = topics[topic];
   if (!readings) return null;
   const verdict = readingVerdict(ref);
-  const theme = themes.find(([, pattern]) => pattern.test(ref.note))?.[0] ?? (verdict.tone === "warn" ? "limits" : "steady");
-  const [interpretation, check] = readings[theme];
+  const [interpretation, check] = readings[readingTheme(ref)];
   const outcome = reading.tiyong ? null : topicOutcome(topic, verdict.tone, readingKey(ref));
-  return { label, scope, basis: referenceLabel(ref), verdict, outcome, interpretation, check };
+  return { label, scope, basis: referenceLabel(ref), source: ref.text, verdict, outcome, interpretation, check };
 }
 
 export function topicFocusHTML(reading, value) {
@@ -106,12 +99,14 @@ export function topicFocusHTML(reading, value) {
   const focus = topicFocus(reading, value);
   const verdict = focus?.verdict ?? readingVerdict(ref);
   const profile = reading.tiyong;
-  const tiyong = profile ? `用卦 ${profile.stages[0].relation}，變後 ${profile.stages.at(-1).relation}。` : "";
+  const tiyong = profile ? `體卦${profile.body.split(" ")[1]}。開始：${profile.stages[0].relation}（${profile.stages[0].note}）；結果：${profile.stages.at(-1).relation}（${profile.stages.at(-1).note}）。` : "";
   return `<div class="topic-analysis" data-topic="${readingTopic(value)}">
     <span class="topic-illustration" aria-hidden="true"></span>
     <div class="cast-verdict-line"><span>${profile ? "動爻參讀" : "卦爻取象"}</span>${verdictBadge(verdict)}</div>
     <p class="cast-action">${esc(tiyong || focus?.outcome || verdict.meaning)}</p>
-    ${focus && !profile ? `<p class="cast-basis"><strong>判讀依據</strong>　${esc(verdict.meaning)}</p>` : ""}
+    ${focus && !profile ? `<p class="cast-basis"><strong>原文</strong>　${esc(focus.source)}</p>
+    <p class="cast-basis"><strong>判讀依據</strong>　${esc(verdict.meaning)}</p>
+    <p class="hint">判向與問點建議是站內依原文整理的現代應用，不是原典斷語。</p>` : ""}
     ${focus ? `<p class="cast-check"><strong>可以先做</strong>　${esc(focus.interpretation)}</p>
     <p class="hint">${esc(focus.check)}</p>${focus.scope ? `<p class="hint">${esc(focus.scope)}</p>` : ""}`
     : `<p class="hint">${profile ? "先看體用五行，再將動爻白話作參照。" : "可切換財運、健康等問點，查看對應結果。"}</p>`}
@@ -121,5 +116,5 @@ export function topicFocusHTML(reading, value) {
 export function topicFocusText(reading, value) {
   const focus = topicFocus(reading, value);
   if (!focus) return "";
-  return ["問點 " + focus.label, "參照 " + focus.basis, focus.outcome, focus.interpretation, focus.check, focus.scope].filter(Boolean).join("\n");
+  return ["問點 " + focus.label, "參照 " + focus.basis, "原文 " + focus.source, "站內判向 " + focus.verdict.label, focus.outcome, focus.interpretation, focus.check, focus.scope].filter(Boolean).join("\n");
 }

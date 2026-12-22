@@ -12,12 +12,16 @@ async function main() {
     fs.readFileSync(path.resolve(__dirname, '../dist/engine/LICENSE-upstream.txt'), 'utf8'));
 
   const fixtures = JSON.parse(fs.readFileSync(path.join(__dirname, 'engine-fixtures.json'), 'utf8'));
+  // 期望值來自 iztro、sxtwl 與另寫的公式，不是本站核心自己算的。見 docs/engine-verification.md。
+  const independent = JSON.parse(fs.readFileSync(path.join(__dirname, 'engine-crosscheck.json'), 'utf8'));
+  py.FS.writeFile('/engine/project.py', fs.readFileSync(path.resolve(__dirname, '../scripts/crosscheck/project.py'), 'utf8'));
+  py.globals.set('crosscheck_inputs', JSON.stringify(independent.map(({kind, input}) => ({kind, input}))));
   py.globals.set('fixture_inputs', JSON.stringify(fixtures.map(({kind, input}) => ({kind, input}))));
-  const actual = JSON.parse(py.runPython(`
+  const [actual, projected] = JSON.parse(py.runPython(`
 import json, sys, zoneinfo
 sys.path.insert(0, '/engine')
 zoneinfo.reset_tzpath(['/engine/zones'])
-import qimen_cli, bazi_cli, ziwei_cli, meihua_calendar
+import qimen_cli, bazi_cli, ziwei_cli, meihua_calendar, project
 engines = {'qimen': qimen_cli, 'bazi': bazi_cli, 'ziwei': ziwei_cli}
 outputs = []
 for case in json.loads(fixture_inputs):
@@ -49,13 +53,19 @@ late = meihua_date('2026-02-16T23:30')
 assert (late['day'], late['hour']) == (29, 23)
 assert lunar_fields(late['nextDay']) == (2026, '午', 1, 1, False)
 assert 'nextDay' not in meihua_date('2026-02-17T00:00')
-json.dumps(outputs, ensure_ascii=False)
+projected = [project.project(case['kind'], engines[case['kind']].build_output(case['input']))
+    for case in json.loads(crosscheck_inputs)]
+json.dumps([outputs, projected], ensure_ascii=False)
 `));
   for (const [i, fixture] of fixtures.entries()) {
     for (const [key, expected] of Object.entries(fixture.expected)) {
       assert.deepEqual(key.split('.').reduce((data, part) => data?.[part], actual[i]), expected, fixture.name + ' / ' + key);
     }
   }
+  for (const [i, { kind, input, expected }] of independent.entries()) {
+    assert.deepEqual(projected[i], expected, `${kind} 與獨立來源不一致：${JSON.stringify(input)}`);
+  }
+  console.log(`${independent.length} charts match independent sources.`);
   console.log(`${fixtures.length} CPython reference cases match WebAssembly. Meihua lunar, DST and late-zi fixtures passed.`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

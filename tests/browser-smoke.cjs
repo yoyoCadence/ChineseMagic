@@ -75,6 +75,12 @@ const underWorker = async page => {
   assert.ok(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)), "page is served by the worker");
 };
 
+// 卦卡關閉後，瀏覽器稍晚才送出 close 事件，結果接著才畫出來。要等到結果取得焦點才能往下讀。
+const finishReveal = async page => {
+  await page.click("#skip-reveal");
+  await page.locator("#cast-result-title:focus").waitFor();
+};
+
 const quiet = page => page.addInitScript(keys => keys.forEach(([key, value]) => localStorage.setItem(key, value)), [[noticeKey, "read"], [seenKey, "2099.12.31"]]);
 const dismiss = async page => { if (await openDialogs(page)) await page.click("dialog[open] button"); };
 const castQimen = async (page, question) => {
@@ -119,7 +125,7 @@ const cases = {
     await page.click("#meihua-now");
     await page.click("#submit");
     await page.locator("#skip-reveal:visible").waitFor();
-    await page.click("#skip-reveal");
+    await finishReveal(page);
     await page.locator("#result .cast-answer, #result .topic-focus").first().waitFor();
     assert.equal(await page.textContent("#error"), "");
     assert.match(await page.textContent("#result"), /月令　[子丑寅卯辰巳午未申酉戌亥]月（依節氣）[木火土金水]旺/);
@@ -132,7 +138,7 @@ const cases = {
     await page.fill("#question", "要不要接新專案？");
     await page.selectOption("#cast-topic", "project");
     await page.click("#instant-cast");
-    await page.click("#skip-reveal");
+    await finishReveal(page);
     const cast = await page.textContent("#cast-result-title");
     await page.click("#writenote");
     await page.goto(site.url + "settings");
@@ -217,7 +223,7 @@ const cases = {
     await page.fill("#question", "要不要換工作？");
     await page.selectOption("#cast-topic", "health");
     await page.click("#instant-cast");
-    await page.click("#skip-reveal");
+    await finishReveal(page);
     const ready = () => page.waitForFunction(() => !document.querySelector("#share-send").disabled);
     await page.click("#share-cast");
     await ready();
@@ -281,7 +287,7 @@ const cases = {
     await page.goto(site.url);
     await dismiss(page);
     await page.click("#instant-cast");
-    await page.click("#skip-reveal");
+    await finishReveal(page);
     await page.click('[data-kind="bazi"]');
     await page.fill("#date", "1990-05-15");
     await page.fill("#time", "10:00");
@@ -300,7 +306,7 @@ const cases = {
     assert.equal(await page.inputValue("#question"), "要不要換工作？");
     assert.equal(await page.inputValue("#cast-topic"), "promotion");
     await page.click("#instant-cast");
-    await page.click("#skip-reveal");
+    await finishReveal(page);
     assert.match(await page.textContent("#result"), /占問[\s\S]*要不要換工作？/);
   },
 
@@ -309,7 +315,7 @@ const cases = {
     await page.goto(site.url);
     await dismiss(page);
     const cast = async question => { await page.fill("#question", question); await page.click("#instant-cast"); };
-    const reveal = async () => { await page.click("#skip-reveal"); return page.textContent("#cast-result-title"); };
+    const reveal = async () => { await finishReveal(page); return page.textContent("#cast-result-title"); };
     await page.selectOption("#cast-topic", "project");
     await cast("要不要換工作？");
     const first = await reveal();
@@ -340,7 +346,7 @@ const cases = {
     await other.fill("#question", "要不要換工作");
     await other.click("#instant-cast");
     await other.click("#repeat-anyway");
-    await other.click("#skip-reveal");
+    await finishReveal(other);
     assert.equal(await other.textContent("#writenote"), "儲存到我的手記", "情況變了可以再問，算新的一卦");
     await other.close();
   },
@@ -352,7 +358,7 @@ const cases = {
     await open();
     await page.selectOption("#cast-topic", "project");
     await page.click("#instant-cast");
-    await page.click("#skip-reveal");
+    await finishReveal(page);
     await page.clock.runFor(1000);
     const name = await page.textContent("#cast-result-title");
     assert.equal(await page.locator("#after-save").count(), 0);
@@ -503,6 +509,7 @@ const cases = {
     assert.equal(await notes.locator(".release-entry").count(), total, "every release is new to them");
     assert.equal(await notes.locator(".release-entry[open]").count(), 1);
     assert.equal(await notes.evaluate(dialog => dialog.scrollTop), 0, "opens at the newest release");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "release-notes-title", "從標題開始讀，不框住第一則");
     await notes.locator("button").click();
     await page.reload();
     assert.equal(await openDialogs(page), 0);

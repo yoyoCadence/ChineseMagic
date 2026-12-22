@@ -35,7 +35,7 @@ function announce() {
     const dialog = document.createElement("dialog");
     dialog.className = "release-notes";
     dialog.setAttribute("aria-labelledby", "release-notes-title");
-    dialog.innerHTML = `<h2 id="release-notes-title">搖個籤更新了</h2>
+    dialog.innerHTML = `<h2 id="release-notes-title" tabindex="-1" autofocus>搖個籤更新了</h2>
       ${releaseNotesHTML(list)}
       <p class="hint">完整紀錄在「設定」的版本紀錄。</p>
       <button class="primary full" type="button">知道了</button>`;

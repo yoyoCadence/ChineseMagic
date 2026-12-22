@@ -503,6 +503,7 @@ const cases = {
     assert.equal(await notes.locator(".release-entry").count(), total, "every release is new to them");
     assert.equal(await notes.locator(".release-entry[open]").count(), 1);
     assert.equal(await notes.evaluate(dialog => dialog.scrollTop), 0, "opens at the newest release");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "release-notes-title", "從標題開始讀，不框住第一則");
     await notes.locator("button").click();
     await page.reload();
     assert.equal(await openDialogs(page), 0);

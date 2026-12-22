@@ -64,6 +64,8 @@ const DOORS = {
   惊门: ["驚門", "爭取權益、把爭議講清楚", "把爭議的事實和證據排好順序，再開口。", quote("驚能擒訟有聲名。", "song")]
 };
 
+export const doorUse = door => DOORS[door]?.[1] ?? "";
+
 const MATTERS = {
   其他事情(chart) {
     const [door, fits, first, source] = DOORS[chart.zhishi.door];

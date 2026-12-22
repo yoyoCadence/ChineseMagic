@@ -10,7 +10,7 @@ import {systems,$,buildForm,bindForm,collect,zones,nowParts,birthFields,fillNow,
 import {examples} from "./examples.js";
 import {qimenAnswerHTML} from "./qimen-answers.js";
 import {usableHours,usableHoursHTML} from "./qimen-hours.js";
-import {chartHTML,dataFor,row} from "./charts.js";
+import {chartHTML,dataFor,tileHTML} from "./charts.js";
 import {esc,trad} from "./text.js";
 import {readSession,writeSession} from "./session.js";
 import {listNotes} from "./note-store.js";
@@ -72,7 +72,7 @@ function draw(){
   };
  }else{
  $("#result").onclick=null;
- $("#chartgrid").onclick=e=>{const b=e.target.closest("[data-tile]");if(!b)return;const t=dataFor(kind,r.result).tiles[+b.dataset.tile];modal(`<h2>${esc(trad(t.top+" · "+t.main))}</h2>${t.detail.map(v=>row(...v)).join("")}`);document.dispatchEvent(new Event("tileopen"))};
+ $("#chartgrid").onclick=e=>{const b=e.target.closest("[data-tile]");if(!b)return;const t=dataFor(kind,r.result).tiles[+b.dataset.tile];modal(tileHTML(kind,t));document.dispatchEvent(new Event("tileopen"))};
  }
  $("#raw").onclick=()=>modal(`<h2>${kind==="iching"?"完整卦象 JSON":"完整排盤 JSON"}</h2><pre>${esc(JSON.stringify(r.result,null,2))}</pre>`);
  $("#ai").onclick=async()=>{

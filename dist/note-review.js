@@ -58,5 +58,5 @@ export const noteReading = safely(note => {
   const answer = reading.tiyong
     ? `所問之事${reading.tiyong.stages[0].relation}（${reading.tiyong.stages[0].note}），結果${reading.tiyong.stages.at(-1).relation}（${reading.tiyong.stages.at(-1).note}）。`
     : focus?.outcome ?? readingVerdict(ref).meaning;
-  return [answer, focus && "可以先做：" + focus.interpretation, trad(referenceLabel(ref)) + "：" + ref.text.replace(/^[初上六九二三四五]{2}：/, "")].filter(Boolean);
+  return [answer, focus && "可以先做：" + focus.interpretation, trad(referenceLabel(ref)) + "：" + ref.text.replace(/^(?:[初上六九二三四五]{2}|用[六九])：/, "")].filter(Boolean);
 }, () => []);

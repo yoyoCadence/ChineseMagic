@@ -44,11 +44,19 @@ const preference = "xuanguan-hexagram-art-style-v2";
 const styleExists = value => styles.some(([id]) => id === value);
 let style = styles[0][0];
 
-export function artImage(hexagram) {
+function artCell(hexagram) {
   const index = hexagram.number - 1;
-  const sheet = 1 + Math.floor(index / 16);
-  const row = Math.floor(index % 16 / 4);
-  const col = index % 4;
+  return { sheet: 1 + Math.floor(index / 16), row: Math.floor(index % 16 / 4), col: index % 4 };
+}
+
+// 圖檔網址要和 hexagram-art.css 一致，才會用到同一份快取。
+export function artSource(hexagram) {
+  const { sheet, row, col } = artCell(hexagram);
+  return { src: `hexagram-art/${style}-${sheet}.webp${style === "gta" ? "?v=neon" : ""}`, row, col };
+}
+
+export function artImage(hexagram) {
+  const { sheet, row, col } = artCell(hexagram);
   return `<span class="hex-art-image" data-sheet="${sheet}" data-row="${row}" data-col="${col}" role="img" aria-label="${esc(hexagram.name + "卦插畫")}"></span>`;
 }
 

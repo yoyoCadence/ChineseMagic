@@ -206,6 +206,46 @@ const cases = {
     await check("手記");
   },
 
+  async "易經結果可以做成圖片，提問預設不放"(page, site) {
+    await quiet(page);
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.fill("#question", "要不要換工作？");
+    await page.selectOption("#cast-topic", "health");
+    await page.click("#instant-cast");
+    await page.click("#skip-reveal");
+    const ready = () => page.waitForFunction(() => !document.querySelector("#share-send").disabled);
+    await page.click("#share-cast");
+    await ready();
+    const image = () => page.evaluate(() => { const x = document.querySelector("#share-preview"); return { src: x.src, alt: x.alt, width: x.naturalWidth, height: x.naturalHeight }; });
+    const plain = await image();
+    assert.equal(plain.width, 1080, "預覽真的畫得出來");
+    assert.ok(plain.height >= 1080);
+    assert.doesNotMatch(plain.alt, /換工作|健康/);
+    assert.equal(await page.isChecked("#share-question"), false);
+    await page.check("#share-question");
+    await ready();
+    assert.notEqual((await image()).src, plain.src, "勾了才放提問");
+
+    // 不能分享檔案的瀏覽器改用下載。
+    await page.evaluate(() => { navigator.canShare = () => false; });
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#share-send")]);
+    assert.match(download.suggestedFilename(), /^搖個籤-.+卦\.png$/);
+    await page.evaluate(() => {
+      navigator.canShare = data => data.files?.length === 1;
+      navigator.share = async data => { window.shared = Object.keys(data).join() + " " + data.files[0].type + " " + (data.files[0].size > 20000); };
+    });
+    await page.click("#share-send");
+    assert.equal(await page.evaluate(() => window.shared), "files image/png true");
+    await page.click("#closedialog");
+
+    // 插畫載不到時，仍做得出圖。
+    await page.route("**/hexagram-art/*.webp*", route => route.abort());
+    await page.click("#share-cast");
+    await ready();
+    assert.equal((await image()).width, 1080);
+  },
+
   async "奇門直接回答，存進手記後也看得到"(page, site) {
     await quiet(page);
     await page.goto(site.url);
@@ -581,7 +621,8 @@ const cases = {
 const siteOptions = { "設定頁可換主題、檢查更新": { plainHost: true } };
 
 async function main() {
-  const browser = await chromium.launch();
+  // 沒設語系的機器會把中文下載檔名變成 download。
+  const browser = await chromium.launch({ env: { ...process.env, LC_ALL: "C.UTF-8" } });
   const results = await Promise.all(Object.entries(cases).map(async ([name, run]) => {
     const site = await openSite(siteOptions[name]);
     const context = await browser.newContext(phone);

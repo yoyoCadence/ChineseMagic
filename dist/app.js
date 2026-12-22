@@ -15,6 +15,7 @@ import {esc,trad} from "./text.js";
 import {readSession,writeSession} from "./session.js";
 import {listNotes} from "./note-store.js";
 import {findRepeat,repeatHTML} from "./repeat-cast.js";
+import {openShare} from "./share-image.js";
 
 const session=readSession();
 let kind=Object.hasOwn(systems,session.kind??"")?session.kind:"iching",page="desk",working=false;
@@ -61,6 +62,7 @@ function draw(){
   $("#cast-topic").onchange = event => syncTopic(event.target.value);
   $("#result-topic").onchange = event => syncTopic(event.target.value);
   $("#new-cast").onclick = () => resetIching(true);
+  $("#share-cast").onclick = () => openShare(r, {modal, toast});
   $("#result").onclick = event => {
    const button=event.target.closest("[data-hex-line]");
    if(!button)return;

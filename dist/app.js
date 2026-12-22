@@ -11,13 +11,18 @@ import {examples} from "./examples.js";
 import {chartHTML,dataFor,row} from "./charts.js";
 import {esc,trad} from "./text.js";
 import {readSession,writeSession} from "./session.js";
+import {listNotes} from "./note-store.js";
+import {findRepeat,repeatHTML} from "./repeat-cast.js";
 
 const session=readSession();
 let kind=Object.hasOwn(systems,session.kind??"")?session.kind:"iching",page="desk",working=false;
 const results={...session.results},drafts={...session.drafts},birth={...session.birth};
 const coinThrows = [...session.coinThrows ?? []];
 const yarrowTurns = [...session.yarrowTurns ?? []];
-const persist=()=>{saveDraft();writeSession({kind,results,drafts,birth,coinThrows,yarrowTurns})};
+// 這個分頁內問過的卦，新的在前。
+const previousCasts = [...session.previous ?? []];
+let repeatAllowed = false;
+const persist=()=>{saveDraft();writeSession({kind,results,drafts,birth,coinThrows,yarrowTurns,previous:previousCasts})};
 const tutorialHexagram = castHexagram(exampleValues);
 const active=()=>results[kind]||{kind,result:kind==="iching"?tutorialHexagram:examples[kind],demo:true,question:kind==="qimen"?"下次提案前，我最需要先確認哪個條件？":"年度回顧有哪些值得對照的事件？",theme:systems[kind].topic,...(kind==="iching"?{topic:$("#cast-topic")?.value}:{})};
 function modal(html){$("#modalbody").innerHTML=html;if(!$("#dialog").open)$("#dialog").showModal()}
@@ -145,7 +150,36 @@ function showCastResult() {
  $("#result").scrollIntoView({block:"start"});
  $("#cast-result-title").focus({preventScroll:true});
 }
+// 重複問同一件事時先提醒。已經開始擲錢或分策就不打斷。
+function warnRepeat(instant) {
+ if (repeatAllowed || coinThrows.length || yarrowTurns.length) return false;
+ let notes = [];
+ try { notes = listNotes(); } catch { /* 手記讀不到時只看這個分頁 */ }
+ const record = findRepeat($("#question").value, previousCasts, notes);
+ if (!record) return false;
+ modal(repeatHTML(record));
+ $("#repeat-back").onclick = () => {
+  $("#dialog").close();
+  const index = previousCasts.indexOf(record);
+  if (index >= 0) previousCasts.splice(index, 1);
+  results.iching = record;
+  $("#question").value = record.question;
+  $("#cast-topic").value = readingTopic(record.topic);
+  updateIchingForm();
+  draw();
+  persist();
+  showCastResult();
+ };
+ $("#repeat-anyway").onclick = () => {
+  $("#dialog").close();
+  repeatAllowed = true;
+  submitIching(instant);
+ };
+ return true;
+}
 function resetIching(newQuestion = false) {
+ if (results.iching) previousCasts.splice(0, previousCasts.length, results.iching, ...previousCasts.slice(0, 4));
+ repeatAllowed = false;
  coinThrows.length = 0;
  yarrowTurns.length = 0;
  $("#yarrow-left").value = "";
@@ -217,7 +251,7 @@ function updateIchingForm() {
  }).join("\n") : "等待擲出初爻";
 }
 async function submitIching(instant = false) {
- if (results.iching || working) return;
+ if (results.iching || working || warnRepeat(instant)) return;
  const question = $("#question").value.trim();
  $("#error").textContent = "";
  const method = $("#castmethod").value;
@@ -292,7 +326,7 @@ async function submitIching(instant = false) {
   }
   if (Object.keys(automation).length) result.automation = automation;
   result.readingProfile = selectIChingReading(result).profile.version;
-  results.iching = { kind: "iching", result, input, question, theme: question ? "自訂題目" : "未填占問", topic: readingTopic($("#cast-topic").value), demo: false };
+  results.iching = { kind: "iching", result, input, question, theme: question ? "自訂題目" : "未填占問", topic: readingTopic($("#cast-topic").value), castAt: new Date().toISOString(), demo: false };
   working = true;
   updateIchingForm();
   if (page === "desk" && !$("#dialog").open) await revealIChingCard(result.primary);

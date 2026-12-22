@@ -30,13 +30,14 @@ const generates = { 木: "火", 火: "土", 土: "金", 金: "水", 水: "木" }
 const controls = { 木: "土", 土: "水", 水: "火", 火: "金", 金: "木" };
 
 // 《梅花易數》體用：以體卦為主，用卦為事之始，互卦為中段，變卦為結果。
-// 判向依〈體用總訣〉的生剋原則整理為白話，原文見 meihua.source。
+// 第三欄是〈體用總訣〉原文：「體克用，諸事吉；用克體，諸事凶。體生用，有耗失之患；
+// 用生體，有進益之喜。體用比和，則百事順遂。」維基文庫修訂版 1441921，2026-12-22 核對。
 const outcomes = {
-  same: ["比和", "good", "順遂"],
-  feeds: ["生體", "good", "有進益"],
-  drains: ["體生", "warn", "有耗損"],
-  attacks: ["克體", "warn", "不利"],
-  rules: ["體克", "good", "可成，須出力"]
+  same: ["比和", "good", "百事順遂"],
+  feeds: ["生體", "good", "有進益之喜"],
+  drains: ["體生", "warn", "有耗失之患"],
+  attacks: ["克體", "warn", "諸事凶"],
+  rules: ["體克", "good", "諸事吉"]
 };
 
 export function relationship(body, other, role = "用") {
@@ -45,7 +46,13 @@ export function relationship(body, other, role = "用") {
     : controls[b] === a ? "attacks" : "rules";
   const [term, tone, note] = outcomes[kind];
   const relation = kind === "same" ? term : kind === "drains" || kind === "rules" ? term + role : role + term;
-  return { relation, tone, note };
+  return { kind, relation, tone, note };
+}
+
+// 「用吉變凶者，先吉後凶；用凶變吉者，先凶後吉。」用、變同向時原文沒有另下斷語。
+export function tiyongTrend(stages) {
+  const first = stages[0].tone, last = stages.at(-1).tone;
+  return first === last ? "" : first === "good" ? "先吉後凶" : "先凶後吉";
 }
 
 function tiyong(result, position) {
@@ -61,7 +68,11 @@ function tiyong(result, position) {
   const format = trigram => trigram + elements[trigram];
   return {
     body: (bodySide === "upper" ? "上卦" : "下卦") + " " + format(body),
-    stages: stages.map(([name, role, other]) => ({ name, trigram: format(other), ...relationship(body, other, role) }))
+    // 互卦只列生剋，不套「諸事吉／凶」：它還會助長或削弱用卦。卷一〈觀梅占〉互巽為體所克，
+    // 原書卻斷其「復起離火，則克體之卦氣盛」。
+    stages: stages.map(([name, role, other]) => ({
+      name, trigram: format(other), ...relationship(body, other, role), ...(role === "互" ? { note: "" } : {})
+    }))
   };
 }
 
@@ -69,6 +80,8 @@ const specialNotes = {
   1: "群龍各得其位而無一爭先，朱熹用此說明剛能轉柔。",
   2: "在變動之中仍長久持守，爻辭以「永貞」為要。"
 };
+
+const stageText = ({ name, trigram, relation, note }) => `${name} ${trigram} · ${relation}${note ? `（${note}）` : ""}`;
 
 export function lineNote(hexagram, position) {
   return lineNotes[hexagram.number - 1][position - 1];
@@ -152,8 +165,9 @@ export function readingTextHTML(ref) {
 export function readingFocusHTML(reading) {
   const context = reading.tiyong ? `<div class="reading-body"><h4>體、用與後續變化</h4>
     <p>體卦 ${esc(reading.tiyong.body)}</p>
-    <ul>${reading.tiyong.stages.map(({ name, trigram, relation, note }) => `<li>${esc(name)} ${esc(trigram)} · ${esc(relation)}（${esc(note)}）</li>`).join("")}</ul>
-    <p class="hint">體卦代表問事的人或主體。用卦是事情起點，互卦是中段，變卦是結果。</p></div>` : "";
+    <ul>${reading.tiyong.stages.map(stage => `<li>${esc(stageText(stage))}</li>`).join("")}</ul>
+    ${tiyongTrend(reading.tiyong.stages) ? `<p>用、變相較：${tiyongTrend(reading.tiyong.stages)}</p>` : ""}
+    <p class="hint">體卦代表問事的人或主體。用卦是所問的事，互卦是中段，變卦是結果。括號內是〈體用總訣〉的傳統判語。互卦可能助長或削弱用卦，所以只列生剋。原典還要看體卦當令盛衰，以及互變偏向體或用，本站沒有推算這兩項。</p></div>` : "";
   return `<section class="yao-focus" aria-labelledby="yao-focus-title">
     <div class="yao-focus-head"><h3 id="yao-focus-title">本次主讀與白話解析</h3>${link(reading.profile.source, reading.profile.name)}</div>
     <p class="hint">${esc(reading.guidance)}</p>
@@ -176,7 +190,8 @@ export function lineDetailHTML(hexagram, position, side, isMoving, selected) {
 
 export function readingFocusText(reading) {
   const context = reading.tiyong
-    ? [`體卦 ${reading.tiyong.body}`, ...reading.tiyong.stages.map(stage => `${stage.name} ${stage.trigram} · ${stage.relation}（${stage.note}）`)] : [];
+    ? [`體卦 ${reading.tiyong.body}`, ...reading.tiyong.stages.map(stageText),
+      tiyongTrend(reading.tiyong.stages) && `用、變相較 ${tiyongTrend(reading.tiyong.stages)}`, "未推算體卦當令盛衰與體黨、用黨多寡"].filter(Boolean) : [];
   return [
     `這次採 ${reading.profile.name}（${reading.profile.version}）。`,
     reading.guidance, ...context,

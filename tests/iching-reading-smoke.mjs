@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { hexagrams } from "../dist/hexagrams.js";
 import { castHexagram, ichingChart, ichingForm } from "../dist/iching.js";
 import { castMeihua } from "../dist/meihua.js";
-import { lineDetailHTML, lineNote, readingFocusText, relationship, selectIChingReading } from "../dist/iching-reading.js";
+import { lineDetailHTML, lineNote, readingFocusText, relationship, selectIChingReading, tiyongTrend } from "../dist/iching-reading.js";
 
 const sourceFor = (values) => selectIChingReading(castHexagram(values));
 const selections = reading => reading.references.map(ref => [ref.side, ref.kind, ref.position]);
@@ -57,8 +57,19 @@ assert.deepEqual(reading.tiyong.stages.map(stage => [stage.trigram, stage.relati
 assert.ok(!/應卦/.test(readingFocusText(reading)));
 assert.deepEqual(["乾", "坎", "坤", "離", "巽"].map(other => relationship("兌", other, "用").relation),
   ["比和", "體生用", "用生體", "用克體", "體克用"]);
+// 判語逐字引自卷二〈體用總訣〉，不改寫。
+assert.deepEqual(["乾", "坎", "坤", "離", "巽"].map(other => relationship("兌", other).note),
+  ["百事順遂", "有耗失之患", "有進益之喜", "諸事凶", "諸事吉"]);
+// 互卦只列生剋；原書斷此例「幸變為艮土，兌金得生……不至凶危」。
+assert.deepEqual(reading.tiyong.stages.map(stage => stage.note), ["諸事凶", "", "", "有進益之喜"]);
+assert.equal(tiyongTrend(reading.tiyong.stages), "先凶後吉");
+assert.equal(tiyongTrend([{ tone:"good" }, { tone:"warn" }]), "先吉後凶");
+assert.match(readingFocusText(reading), /體克互\n[\s\S]*先凶後吉/);
 assert.match(readingFocusText(reading), /本卦 · 革 · 初九/);
 const peony = selectIChingReading(castMeihua("meihua-time", { yearBranch: "巳", month: 3, day: 16, hour: 6 }));
 assert.equal(peony.tiyong.body, "下卦 巽木");
 assert.equal(peony.references[0].position, 5);
+// 〈牡丹占〉：乾金克巽木體，變離火洩體，用、變同凶，不另下先後斷語。
+assert.deepEqual(peony.tiyong.stages.map(stage => stage.relation), ["用克體", "互克體", "互克體", "體生變"]);
+assert.equal(tiyongTrend(peony.tiyong.stages), "");
 console.log("All 4,096 reading selections, 384 line notes, and two Meihua cases passed.");

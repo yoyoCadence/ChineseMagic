@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { castHexagram, ichingChart, ichingForm } from "../dist/iching.js";
+import { castMeihua } from "../dist/meihua.js";
 import { lineNote, selectIChingReading } from "../dist/iching-reading.js";
 import { hexagrams } from "../dist/hexagrams.js";
 import { readingVerdict } from "../dist/iching-interpretations.js";
-import { readingTopic, topicFocus, topicFocusText } from "../dist/iching-topics.js";
+import { readingTopic, topicFocus, topicFocusHTML, topicFocusText } from "../dist/iching-topics.js";
 import { readingTheme, themeCodes } from "../dist/iching-themes.js";
 
 const observation = castHexagram([8, 8, 8, 6, 7, 7]);
@@ -68,4 +69,11 @@ for (const hexagram of hexagrams) for (let position = 0; position <= 6; position
 }
 assert.match(topicFocusText(reading, "promotion"), /原文 六四：觀國之光/);
 assert.match(chart, /不是原典斷語/);
+// 梅花問點引用卷二分類占原文；健康不引〈疾病占〉，三錢與揲蓍不引梅花。
+const plumReading = selectIChingReading(castMeihua("meihua-time", { yearBranch:"辰", month:12, day:17, hour:15 }));
+assert.deepEqual(["wealth", "promotion", "project", "relationship", "people"].map(topic => topicFocus(plumReading, topic).classic.text),
+  ["無財", "名不可成", "求謀不成，謀亦有害", "不可成，成亦有害", "不宜"]);
+assert.equal(topicFocus(plumReading, "health").classic, null);
+assert.equal(topicFocus(reading, "wealth").classic, null);
+assert.match(topicFocusHTML(plumReading, "wealth"), /先凶後吉[\s\S]*求財占[\s\S]*「無財」[\s\S]*供文化參考/);
 console.log("Reading topics retain the same cast and select distinct checks by topic and source line.");

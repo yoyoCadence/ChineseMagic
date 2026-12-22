@@ -1,8 +1,19 @@
-import { referenceLabel } from "./iching-reading.js";
+import { referenceLabel, tiyongTrend } from "./iching-reading.js";
 import { readingKey, readingVerdict, verdictBadge } from "./iching-interpretations.js";
 import { readingTheme } from "./iching-themes.js";
 import { topicOutcome } from "./iching-topic-results.js";
 import { esc } from "./text.js";
+
+// 《梅花易數》卷二分類占對「用」與體的斷語，逐字引用（維基文庫修訂版 1441921）。
+// 健康不引〈疾病占〉：原文直接斷病情與用藥，與使用聲明牴觸，只顯示體用總訣。
+const meihuaTopics = {
+  wealth: { name: "求財占", section: "求財占第十", same: "財利快意", feeds: "財有進益之喜", drains: "財有損耗之憂", attacks: "無財", rules: "有財" },
+  promotion: { name: "求名占", section: "求名占第九", same: "功名稱意", feeds: "名易成，或因名有得", drains: "名不可就，或因名有喪", attacks: "名不可成", rules: "名可成，但成遲" },
+  project: { name: "求謀占", section: "求謀占第八", same: "求謀稱意", feeds: "不謀而成", drains: "多謀少遂", attacks: "求謀不成，謀亦有害", rules: "謀雖可成，但成遲" },
+  relationship: { name: "婚姻占", section: "婚姻占第五", same: "婚姻吉利", feeds: "婚易成，或因婚有得", drains: "婚難成，或因婚有失", attacks: "不可成，成亦有害", rules: "可成但成之遲" },
+  people: { name: "人事占", section: "人事占第二", same: "謀為吉利", feeds: "有進益之喜", drains: "有耗失之患", attacks: "不宜", rules: "吉" }
+};
+const meihuaVolume = "https://zh.wikisource.org/zh-hant/梅花易數/卷二#";
 
 const topics = {
   general: { label: "整體（不指定）" },
@@ -91,7 +102,10 @@ export function topicFocus(reading, value) {
   const verdict = readingVerdict(ref);
   const [interpretation, check] = readings[readingTheme(ref)];
   const outcome = reading.tiyong ? null : topicOutcome(topic, verdict.tone, readingKey(ref));
-  return { label, scope, basis: referenceLabel(ref), source: ref.text, verdict, outcome, interpretation, check };
+  const rule = meihuaTopics[topic];
+  const use = reading.tiyong?.stages[0];
+  const classic = use && rule ? { name: rule.name, relation: use.relation, text: rule[use.kind], source: meihuaVolume + rule.section } : null;
+  return { label, scope, basis: referenceLabel(ref), source: ref.text, verdict, outcome, classic, interpretation, check };
 }
 
 export function topicFocusHTML(reading, value) {
@@ -99,7 +113,10 @@ export function topicFocusHTML(reading, value) {
   const focus = topicFocus(reading, value);
   const verdict = focus?.verdict ?? readingVerdict(ref);
   const profile = reading.tiyong;
-  const tiyong = profile ? `體卦${profile.body.split(" ")[1]}。開始：${profile.stages[0].relation}（${profile.stages[0].note}）；結果：${profile.stages.at(-1).relation}（${profile.stages.at(-1).note}）。` : "";
+  const trend = profile ? tiyongTrend(profile.stages) : "";
+  const stage = ({ relation, note }) => `${relation}（${note}）`;
+  const tiyong = profile ? `體卦${profile.body.split(" ")[1]}。所問之事${stage(profile.stages[0])}，結果${stage(profile.stages.at(-1))}${trend ? "，" + trend : ""}。` : "";
+  const classic = focus?.classic;
   return `<div class="topic-analysis" data-topic="${readingTopic(value)}">
     <span class="topic-illustration" aria-hidden="true"></span>
     <div class="cast-verdict-line"><span>${profile ? "動爻參讀" : "卦爻取象"}</span>${verdictBadge(verdict)}</div>
@@ -107,6 +124,8 @@ export function topicFocusHTML(reading, value) {
     ${focus && !profile ? `<p class="cast-basis"><strong>原文</strong>　${esc(focus.source)}</p>
     <p class="cast-basis"><strong>判讀依據</strong>　${esc(verdict.meaning)}</p>
     <p class="hint">判向與問點建議是站內依原文整理的現代應用，不是原典斷語。</p>` : ""}
+    ${classic ? `<p class="cast-basis"><strong>${esc(classic.name)}</strong>　${esc(classic.relation)}：「${esc(classic.text)}」　<a href="${esc(classic.source)}" target="_blank" rel="noopener">原文 ↗</a></p>
+    <p class="hint">這是古籍斷語，供文化參考，不代表事情一定如此。</p>` : ""}
     ${focus ? `<p class="cast-check"><strong>可以先做</strong>　${esc(focus.interpretation)}</p>
     <p class="hint">${esc(focus.check)}</p>${focus.scope ? `<p class="hint">${esc(focus.scope)}</p>` : ""}`
     : `<p class="hint">${profile ? "先看體用五行，再將動爻白話作參照。" : "可切換財運、健康等問點，查看對應結果。"}</p>`}
@@ -116,5 +135,5 @@ export function topicFocusHTML(reading, value) {
 export function topicFocusText(reading, value) {
   const focus = topicFocus(reading, value);
   if (!focus) return "";
-  return ["問點 " + focus.label, "參照 " + focus.basis, "原文 " + focus.source, "站內判向 " + focus.verdict.label, focus.outcome, focus.interpretation, focus.check, focus.scope].filter(Boolean).join("\n");
+  return ["問點 " + focus.label, "參照 " + focus.basis, "原文 " + focus.source, "站內判向 " + focus.verdict.label, focus.classic && `《梅花易數》${focus.classic.name} ${focus.classic.relation}：「${focus.classic.text}」`, focus.outcome, focus.interpretation, focus.check, focus.scope].filter(Boolean).join("\n");
 }

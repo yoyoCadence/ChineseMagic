@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { APP_VERSION, pendingReleases, releases } from "../dist/release.js";
-import { stamp } from "../scripts/stamp-release.mjs";
+import { skipped, stamp } from "../scripts/stamp-release.mjs";
 
 const dist = new URL("../dist/", import.meta.url);
 
@@ -30,6 +30,10 @@ assert.ok(version.startsWith(APP_VERSION + "+"));
 assert.ok(precache.includes("./") && precache.includes("index.html") && precache.includes("update.js"));
 for (const path of precache.filter(path => path !== "./")) assert.ok(existsSync(new URL(path, dist)), path);
 assert.ok(!precache.some(path => path.startsWith("runtime/") || path === "sw.js"));
+
+// 版本只看會進版本庫的檔案，否則在別台機器或 CI 上會被判定過時。
+for (const path of ["sw.js", "runtime/engine.zip", "engine/__pycache__/bazi_cli.cpython-313.pyc", ".DS_Store", "icons/.DS_Store"]) assert.ok(skipped(path), path);
+for (const path of ["index.html", "engine/bazi_cli.py", "icons/icon-192.png"]) assert.ok(!skipped(path), path);
 
 // 每個頁面都要載入更新提示；設定頁要有版本紀錄區塊。
 for (const page of ["index.html", "settings.html", "hexagram-library.html"]) {

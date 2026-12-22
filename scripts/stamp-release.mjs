@@ -10,7 +10,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const swPath = join(dist, "sw.js");
 const buildScript = fileURLToPath(new URL("./build.py", import.meta.url));
-const skipped = path => path === "sw.js" || path.startsWith("runtime/");
+// 本地產物（__pycache__、.DS_Store 等隱藏檔）不進版本庫，計入會讓每台機器算出不同版本。
+export const skipped = path => path === "sw.js" || path.startsWith("runtime/")
+  || path.split("/").some(name => name === "__pycache__" || name.startsWith("."));
 const precached = path => path.endsWith(".html") || path.endsWith(".js") || path.endsWith(".css")
   || path === "manifest.webmanifest" || path.startsWith("icons/") || /^[^/]+\.webp$/.test(path);
 

@@ -35,4 +35,17 @@ Object.assign(early.dayun.start, {years:0, months:0, days:0});
 Object.assign(early.dayun.periods[0], {start_year:1990, end_year:1989});
 assert.match(luck(early), /距離出生<\/b><span>不到 1 天</);
 assert.doesNotMatch(luck(early), /1990–1989/);
+
+// 影響結果的提醒直接列在盤面下；只說明算法的收在口徑裡。舊手記沒有分開，全部收在口徑裡。
+const place = (data, text) => {
+  const html = chartHTML('qimen', data, false), at = html.indexOf(text);
+  assert.ok(at > 0, text);
+  return html.lastIndexOf('<details', at) > html.lastIndexOf('</details>', at) ? '口徑' : '盤面';
+};
+const noted = {...structuredClone(examples.qimen), notes:['说明甲'], warnings:['提醒乙']};
+assert.equal(place(noted, '說明甲'), '口徑');
+assert.equal(place(noted, '提醒乙'), '盤面');
+const {notes, ...legacy} = noted;
+assert.equal(place(legacy, '提醒乙'), '口徑');
+assert.equal(trad('谷雨 芒种'), '穀雨 芒種');
 console.log('Three example layouts and Traditional Chinese calendar terms passed.');

@@ -3,14 +3,14 @@
 import { EightChar } from "./lunar.js";
 import {
   BRANCHES, DAY, JIAZI, STEMS, chartClock, civilClock, clockWarnings, dateText, fields, gender, hourBoundaryWarning,
-  lunarAt, minuteText, mod, physicalLunar, secondText, tableToUtc, toClock, toUtc, toWall, zoneName
+  lunarAt, minuteText, mod, physicalLunar, secondText, tableToUtc, timeRule, toClock, toUtc, toWall, zoneName
 } from "./clock.js";
 
 const STEM_ELEMENTS = "木木火火土土金金水水";
 // 曆法套件的 sect：1 = 23 時起日柱取次日；2 = 夜子時，日柱仍取當日。
 const LATE_ZI_RULES = {
-  next_day: [1, "23:00 起换日，日柱取次日（早晚子不分），与本仓库紫微斗数、奇门遁甲脚本口径相同（用户口径为 23 点换日时使用）"],
-  same_day: [2, "夜子时（默认）：23:00-00:00 日柱仍取当日，时柱按次日日干起子时"]
+  next_day: [1, "23:00 起換日，日柱取次日。"],
+  same_day: [2, "採夜子時：23:00 到午夜之前，日柱仍取當日，時柱依次日的天干起子時。"]
 };
 const PILLARS = { year: "Year", month: "Month", day: "Day", time: "Time" };
 const JIE_WARNING_HOURS = 24;
@@ -59,7 +59,7 @@ function luckStart(civil, minutes) {
 export function bazi(payload) {
   const civil = civilClock(payload, payload.birth_time);
   const lateZi = payload.late_zi_rule || "same_day";
-  if (!Object.hasOwn(LATE_ZI_RULES, lateZi)) throw new Error("late_zi_rule 只接受 next_day 或 same_day");
+  if (!Object.hasOwn(LATE_ZI_RULES, lateZi)) throw new Error("不認得這個子時換日的選項。");
   const [birth, trueSolar] = chartClock(payload, civil), born = fields(birth), sex = gender(payload.gender);
   const zone = zoneName(payload), [sect, lateZiText] = LATE_ZI_RULES[lateZi];
 
@@ -68,12 +68,12 @@ export function bazi(payload) {
   chart.setSect(sect);
   const pillars = Object.fromEntries(Object.keys(PILLARS).map(key => [key, pillar(chart, key)]));
 
-  const warnings = [...hourBoundaryWarning(birth, "时柱会改变"), ...clockWarnings(payload, civil)];
+  const warnings = [...hourBoundaryWarning(birth, "時柱會不同"), ...clockWarnings(payload, civil)];
   const rollover = born.hour === 23 && lateZi === "next_day";
-  if (rollover) warnings.push("出生于 23 点后，已按次日排日柱；若用户既定口径为夜子时，请改用 late_zi_rule=same_day 重排。");
-  else if (born.hour === 23) warnings.push("出生于 23 点后，按夜子时口径日柱仍取当日、时柱按次日日干起子时；若用户口径为 23 点换日，请改用 late_zi_rule=next_day 重排。");
+  if (rollover) warnings.push("23 點後出生，日柱已取次日。要改成夜子時（日柱仍取當日），請到「曆法與進階設定」的「子時換日」改選。");
+  else if (born.hour === 23) warnings.push("23 點後出生，依夜子時日柱仍取當日。要改成 23 點換日，請到「曆法與進階設定」的「子時換日」改選。");
   if (physical.getYearGanIndexExact() !== mod(born.year - 4, 10)) {
-    warnings.push(`出生于 ${born.year} 年立春前，年柱属上一年；大运与流年的虚岁按公历年计，比按立春/农历年算的虚岁少 1 岁，向用户报年龄时请说明。`);
+    warnings.push(`在 ${born.year} 年立春前出生，年柱屬於上一年。這裡的虛歲按西元年計算，比按立春換年計算的少 1 歲。`);
   }
 
   const instant = toUtc(zone, civil), jieInfo = {}, jieMinutes = {};
@@ -82,8 +82,8 @@ export function bazi(payload) {
     jieInfo[label] = { name: jie.getName(), time: secondText(local) };
     jieMinutes[label] = Math.floor(seconds / 60);
     if (seconds / 3600 < JIE_WARNING_HOURS) {
-      const affected = jie.getName() === "立春" ? "年柱与月柱" : "月柱";
-      warnings.push(`出生时间距节气 ${jie.getName()}（${minuteText(local)}）仅 ${(seconds / 3600).toFixed(1)} 小时，出生时间有误差时${affected}可能改变，请向用户确认准确时间。`);
+      const affected = jie.getName() === "立春" ? "年柱與月柱" : "月柱";
+      warnings.push(`出生時間離${jie.getName()}（${minuteText(local)}）只有 ${(seconds / 3600).toFixed(1)} 小時。記錄若有誤差，${affected}可能不同，請再確認出生時間。`);
     }
   }
 
@@ -114,13 +114,13 @@ export function bazi(payload) {
     },
     ruleset: {
       id: payload.ruleset || "bazi-ziping-v1",
-      source: "历法与四柱由 lunar-javascript 计算",
-      year_rule: "以立春交节时刻换年。节气表为 UTC+8，按出生的实际瞬间比较（不受真太阳时与夏令时影响）。",
-      month_rule: "以十二节交节时刻换月，月干按年上起月法。节气交接按实际瞬间判断，交节时间以所选时区显示。",
+      source: "曆法與四柱由 lunar-javascript 計算",
+      year_rule: "年柱在立春交節的那一刻換年，不是正月初一。交節是全球同一瞬間，海外出生的時間會先換算再比。",
+      month_rule: "月柱在立春、驚蟄等十二節交節的那一刻換月，不是農曆初一。",
       late_zi_rule: lateZiText,
-      yun_rule: "阳年男、阴年女顺排，阴年男、阳年女逆排；起运时间 = 出生至下一个（顺）或上一个（逆）节的实际分钟数，依三天折一年换算（6 小时 1 个月、12 分钟 1 天、1 分钟 2 小时），交运日从当地出生时刻起算。",
-      age_rule: "虚岁 = 公历年 − 出生地公历年 + 1（立春前出生者比农历虚岁少 1）；交运前以月柱为大运；流年 query_year 为公历年，流年干支取该年立春后的干支。",
-      time_rule: trueSolar ? "按真太阳时排盘（经度时差 + 均时差，见 normalized_input.true_solar_time）。" : "按输入时区的标准时间排时辰（夏令时已扣回），未做真太阳时校正。"
+      yun_rule: "陽年出生的男性與陰年出生的女性順排大運，其餘逆排。交運日依出生到下一個節（順排）或上一個節（逆排）的分鐘數換算，三天折一年，從當地出生時刻起算。",
+      age_rule: "虛歲是西元年減出生年再加 1。交運之前以月柱為大運。流年干支取該年立春以後的。",
+      time_rule: timeRule(trueSolar)
     },
     calendar: {
       lunar_text: `${lunar.getYearInGanZhi()}年${lunar.getMonthInChinese()}月${lunar.getDayInChinese()} ${lunar.getTimeZhi()}时`,
@@ -130,6 +130,7 @@ export function bazi(payload) {
     day_master: { gan: pillars.day.gan, wuxing: STEM_ELEMENTS[STEMS.indexOf(pillars.day.gan)], yinyang: pillars.day.gan_yinyang },
     pillars,
     dayun: { direction: forward ? "顺排" : "逆排", start, periods },
+    notes: [],
     warnings
   };
 

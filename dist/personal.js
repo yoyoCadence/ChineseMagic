@@ -1,5 +1,5 @@
 import {topicLabel} from "./iching-topics.js";
-import {active,modal,toast,setPage,persist} from "./app.js";
+import {active,modal,toast,setPage,persist,askIChing} from "./app.js";
 import {systems,$} from "./forms.js";
 import {dataFor} from "./charts.js";
 import {esc,trad} from "./text.js";
@@ -81,6 +81,14 @@ function focusText(c){
  }
  const p=r.pillars.month;return `月柱為${p.ganzhi}，${p.zhi}中藏${p.hide_gan.map(x=>x.gan+"（"+x.shishen+"）").join("、")}。判斷日主強弱還須合看通根與全盤生剋，單靠五行數量不足以定喜忌。`;
 }
+// 「要不要」「會不會」「是否」「……嗎」這類問法，問的多半是眼前的一件事。
+const decision=/(.)不\1|是否|嗎[\s？?！!。]*$/u;
+const askTopics={"專案推進":"project","職涯選擇":"promotion","投資紀律":"wealth","人際溝通":"people"};
+function suggestIChing(c){
+ if(c.demo||!["ziwei","bazi"].includes(c.kind)||!decision.test(c.question))return;
+ $("#result .reading").insertAdjacentHTML("beforebegin",`<div class="note ask-iching"><p>你問的是「${esc(c.question)}」。如果這是眼前的一個決定，命盤看的是長期傾向，不會直接給答案。</p><button class="secondarybtn" type="button" id="ask-iching">改用易經問這件事</button></div>`);
+ $("#ask-iching").onclick=()=>askIChing(c.question,askTopics[c.theme]);
+}
 let refreshCast=()=>{};
 function attachCastNote(c){
  const save=$("#result .cast-summary #writenote");
@@ -121,6 +129,7 @@ function attach(){
  if(c.kind==="iching"){attachCastNote(c);return}
  $("#chartactions").insertAdjacentHTML("afterbegin",'<button class="primary" id="writenote">寫入手記</button>');
  $("#writenote").onclick=editNew;
+ suggestIChing(c);
  $("#result .reading")?.insertAdjacentHTML("beforeend",`<p>${esc(trad(focusText(c)))}</p>`);
 }
 // 到期的手記：選單上顯示則數，首頁給一則提醒。

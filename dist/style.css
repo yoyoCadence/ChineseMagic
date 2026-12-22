@@ -373,3 +373,4 @@
   .hex-line :is(span,small),.hex-figure figcaption span { font-size:13px; }
   #form .field { margin-bottom:10px; }
 }
+.ask-iching button { min-height:44px; margin-top:8px; }

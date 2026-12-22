@@ -206,6 +206,31 @@ const cases = {
     await check("手記");
   },
 
+  async "用命盤問眼前的決定時，可以帶著問題去易經"(page, site) {
+    await quiet(page);
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.click("#instant-cast");
+    await page.click("#skip-reveal");
+    await page.click('[data-kind="bazi"]');
+    await page.fill("#date", "1990-05-15");
+    await page.fill("#time", "10:00");
+    await page.selectOption("#gender", "女");
+    await page.fill("#question", "今年哪件事最值得回顧？");
+    await page.click("#submit");
+    await page.getByText("本次盤局").waitFor();
+    assert.equal(await page.locator("#ask-iching").count(), 0, "回顧類的問題不打擾");
+    await page.selectOption("#theme", "職涯選擇");
+    await page.fill("#question", "要不要換工作？");
+    await page.click("#submit");
+    await page.click("#ask-iching");
+    assert.equal(await page.inputValue("#question"), "要不要換工作？");
+    assert.equal(await page.inputValue("#cast-topic"), "promotion");
+    await page.click("#instant-cast");
+    await page.click("#skip-reveal");
+    assert.match(await page.textContent("#result"), /占問[\s\S]*要不要換工作？/);
+  },
+
   async "同一件事再起卦會先提醒"(page, site) {
     await quiet(page);
     await page.goto(site.url);

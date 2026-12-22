@@ -46,7 +46,7 @@ function lastBefore(rows, seconds, startOf) {
 }
 
 function rowsFor(name, seconds) {
-  if (!Object.hasOwn(zones, name)) throw new Error(`无法识别时区 ${name}`);
+  if (!Object.hasOwn(zones, name)) throw new Error(`沒有「${name}」的時區資料。`);
   if (!(seconds >= range[0] + DAY && seconds < range[1] - DAY)) throw new Error("日期超出範圍，請輸入 1900 至 2099 年。");
   return zones[name];
 }
@@ -78,10 +78,10 @@ export const physicalLunar = (name, clock) => lunarAt(toUtc(name, clock) + TABLE
 export const tableToUtc = solar => solarClock(solar) - TABLE_OFFSET;
 
 export function lunarToClock({ year, month, day, hour = 0, minute = 0, second = 0 }, isLeap) {
-  if (isLeap && LunarYear.fromYear(year).getLeapMonth() !== month) throw new Error(`农历 ${year} 年没有闰${month}月`);
+  if (isLeap && LunarYear.fromYear(year).getLeapMonth() !== month) throw new Error(`農曆 ${year} 年沒有閏 ${month} 月。`);
   const days = LunarYear.fromYear(year).getMonth(isLeap ? -month : month)?.getDayCount();
   if (!days || day < 1 || day > days) {
-    throw new Error(days ? `農曆 ${year} 年${isLeap ? "閏" : " "}${month} 月只有 ${days} 天。` : `農曆 ${year} 年沒有 ${month} 月。`);
+    throw new Error(days ? `農曆 ${year} 年${isLeap ? "閏" : ""} ${month} 月只有 ${days} 天。` : `農曆 ${year} 年沒有 ${month} 月。`);
   }
   return solarClock(Lunar.fromYmdHms(year, isLeap ? -month : month, day, hour, minute, second).getSolar());
 }
@@ -92,14 +92,14 @@ export function parseClock(value) {
   if (!match) throw new Error("日期或時間格式不正確，請重新輸入。");
   if (match[4] === undefined) throw new Error("缺少時間，排盤需要時辰。");
   const [year, month, day, hour, minute, second = 0] = match.slice(1).map(part => part === undefined ? undefined : Number(part));
-  if (hour > 23 || minute > 59 || second > 59) throw new Error("出生时间超出范围，小时应为 0-23，分钟 0-59");
+  if (hour > 23 || minute > 59 || second > 59) throw new Error("時間超出範圍，小時是 0 到 23，分鐘是 0 到 59。");
   return { year, month, day, hour, minute, second };
 }
 // 依輸入曆法取得當地鐘錶時間。
 export function civilClock(payload, value) {
   const raw = parseClock(value), type = payload.calendar_type || "solar";
   if (type === "lunar") return lunarToClock(raw, Boolean(payload.is_leap_month));
-  if (type !== "solar") throw new Error(`不支持的 calendar_type: ${type}（只接受 solar 或 lunar）`);
+  if (type !== "solar") throw new Error("輸入曆法只能是國曆或農曆。");
   const clock = toClock(raw), found = fields(clock);
   if (found.month !== raw.month || found.day !== raw.day) throw new Error("沒有這一天，請檢查日期。");
   return clock;
@@ -110,21 +110,27 @@ export function gender(value) {
 }
 
 // ── 提醒 ──
+// 口徑、說明與提醒直接顯示給使用者看：用繁體中文，說清楚影響與怎麼改，不要出現程式的欄位名稱。
+// 輸出的 warnings 會影響結果，直接列在盤面下；notes 只說明算法，收在「本盤口徑」裡。
+export const timeRule = trueSolar => trueSolar
+  ? "時辰依真太陽時，已計入經度時差與均時差。" : "時辰依所在地的標準時間。實施夏令時的話已經扣回，沒有做真太陽時校正。";
 export function hourBoundaryWarning(clock, effect) {
   const { hour, minute } = fields(clock), past = mod(hour * 60 + minute - 60, 120);
   return Math.min(past, 120 - past) <= 15
-    ? [`出生时间距时辰交界不足 15 分钟，时辰有误差时${effect}，建议按相邻两个时辰各排一盘对照。`] : [];
+    ? [`出生時間離時辰交界不到 15 分鐘。記錄若有誤差，${effect}，建議把相鄰的時辰也排一張對照。`] : [];
 }
 export function clockWarnings(payload, clock) {
-  const name = zoneName(payload), text = minuteText(clock), warnings = [];
-  if (wallRepeats(name, clock)) {
-    const kind = wallExists(name, clock) ? "当天出现两次（夏令时结束拨回），按第一次（夏令时）计算" : "不存在（夏令时开始拨快），按标准时间计算";
-    warnings.push(`${text} 在 ${name} ${kind}；请向用户确认出生时刻。`);
+  const name = zoneName(payload), text = minuteText(clock), warnings = [], unclear = wallRepeats(name, clock);
+  if (unclear) {
+    warnings.push(wallExists(name, clock)
+      ? `${text} 這個時間當天出現兩次，因為夏令時結束，時鐘撥回。這裡取第一次。第二次比較晚，時辰可能不同。`
+      : `${text} 這個時間在當地不存在，因為夏令時開始，時鐘撥快。這裡按標準時間排，請再確認時間。`);
   }
   const { dst } = wallState(name, clock);
   // 真太陽時已按實際時差換算，不必再提醒。
   if (dst && !payload.true_solar_time) {
-    warnings.push(`${text} 在 ${name} 处于夏令时（快 ${dst % 3600 ? `${dst / 60} 分钟` : `${dst / 3600} 小时`}），时辰已按标准时间 ${minuteText(clock - dst)} 排；若输入的已是标准时间，请改回钟表时间重排。`);
+    const fast = dst % 3600 ? `${dst / 60} 分鐘` : `${dst / 3600} 小時`;
+    warnings.push(`當地那時實施夏令時，時鐘撥快 ${fast}，所以時辰按標準時間 ${minuteText(clock - dst)} 排。${unclear ? "" : `如果你填的本來就是標準時間，請加上 ${fast}再排一次。`}`);
   }
   return warnings;
 }

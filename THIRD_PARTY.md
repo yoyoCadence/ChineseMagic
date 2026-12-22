@@ -21,7 +21,7 @@
 
 ## 2026-12-22 改寫成 JavaScript
 
-排盤核心原本是 Python，由 Pyodide 在瀏覽器執行。現在全部改寫成 JavaScript，新舊輸出逐字比對過，方法與差異見[獨立驗證](docs/engine-verification.md)。`tests/engine-fixtures.json` 的期望值沒有改變。以下 2026-12-22 以前的紀錄保留當時的檔名與套件。
+排盤核心原本是 Python，由 Pyodide 在瀏覽器執行。現在全部改寫成 JavaScript，新舊輸出逐字比對過，方法與差異見[獨立驗證](docs/engine-verification.md)。`tests/engine-fixtures.json` 的盤面期望值沒有改變；之後口徑、提醒與錯誤訊息改寫成給一般人看的中文，四個案例的文字因此更新。以下 2026-12-22 以前的紀錄保留當時的檔名與套件。
 
 夏令時扣除量改由 IANA 規則的標準時差推算，修正香港 1941 年 10 至 12 月與倫敦雙重夏令時的時辰。`tests/engine-crosscheck.json` 重新抽樣，加入 1933 至 1949 年的案例。
 

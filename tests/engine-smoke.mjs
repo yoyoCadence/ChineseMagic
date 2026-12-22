@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { buildChart } from "../dist/engine/index.js";
 import { zones as zoneTable } from "../dist/engine/timezones.js";
 import { zones as zoneChoices } from "../dist/forms.js";
+import { trad } from "../dist/text.js";
 import { project } from "../scripts/crosscheck/engine.mjs";
 
 const json = name => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
@@ -76,7 +77,7 @@ for (const [civil, timezone, standard] of [
 const birth = { birth_time: "1990-05-15 10:00", gender: "女", location: { timezone: "Asia/Taipei" } };
 for (const [change, message] of [
   [{ calendar_type: "lunar", birth_time: "2023-01-30 10:00" }, /2023 年 1 月只有 29 天/],
-  [{ calendar_type: "lunar", birth_time: "2023-02-30 10:00", is_leap_month: true }, /閏2 月只有 29 天/],
+  [{ calendar_type: "lunar", birth_time: "2023-02-30 10:00", is_leap_month: true }, /2023 年閏 2 月只有 29 天/],
   [{ birth_time: "2023-02-30 10:00" }, /沒有這一天/],
   [{ birth_time: "2023-02-20" }, /缺少時間/],
   [{ birth_time: "1850-02-20 10:00" }, /超出範圍/],
@@ -84,6 +85,18 @@ for (const [change, message] of [
   [{ query_year: 1980 }, /流年 1980/],
   [{ true_solar_time: true }, /經度/]
 ]) assert.match(attempt("bazi", { ...birth, ...change }).error ?? "沒有報錯", message, JSON.stringify(change));
+
+// 口徑、提醒與錯誤訊息直接給使用者看，不能出現程式的欄位名稱或簡體字。節氣名稱例外，顯示時才轉換。
+const texts = [...fixtures, ...independent].flatMap(({ kind, input }) => {
+  const output = attempt(kind, input);
+  if (output.error) return [output.error];
+  const rules = Object.entries(output.ruleset).filter(([key]) => key.endsWith("_rule")).map(([, rule]) => rule.description ?? rule);
+  return [...rules, ...output.notes, ...output.warnings];
+});
+for (const text of new Set(texts)) {
+  assert.doesNotMatch(text, /[a-z]{3,}/i, text);
+  assert.equal(trad(text), text.replace(/惊蛰|谷雨|小满|芒种|处暑/g, trad), text);
+}
 
 // 首頁示範盤由核心產生。
 const demoBirth = { calendar_type: "solar", ...birth, query_year: 2026 };

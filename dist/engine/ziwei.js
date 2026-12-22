@@ -1,7 +1,7 @@
 /* 紫微斗數。改寫自 Numerologist_skills 的 ziwei_cli.py（MIT，授權見 LICENSE-upstream.txt）。
    地支序號就是命盤宮位序號：子 0 … 亥 11，遞增為順時針。 */
 import {
-  BRANCHES, DAY, STEMS, chartClock, civilClock, clockWarnings, dateText, fields, gender, hourBoundaryWarning, lunarAt, minuteText, mod
+  BRANCHES, DAY, STEMS, chartClock, civilClock, clockWarnings, dateText, fields, gender, hourBoundaryWarning, lunarAt, minuteText, mod, timeRule
 } from "./clock.js";
 
 const YIN = 2;
@@ -51,13 +51,13 @@ const SHEN_ZHU = ["火星", "天相", "天梁", "天同", "文昌", "天机"];
 const PAIR_BRANCHES = { 天府: "寅申", 贪狼: "卯酉", 天相: "辰戌", 七杀: "巳亥", 破军: "丑未" };
 
 const LEAP_MONTH_RULES = {
-  current: "闰月整月按本月",
-  next: "闰月整月按下月",
-  split_15: "闰月十五日及以前按本月，十六日起按下月"
+  current: "閏月整個月算本月",
+  next: "閏月整個月算下個月",
+  split_15: "閏月十五日以前算本月，十六日起算下個月"
 };
 const LATE_ZI_RULES = {
-  next_day: "23:00 起视为次日子时，农历日期按次日计算（calculation.md 默认口径）",
-  same_day: "23:00 起取子时，但农历日期仍按当天（沿用用户既定口径时使用）"
+  next_day: "23:00 起算次日的子時，農曆日期取次日。",
+  same_day: "23:00 起算子時，農曆日期仍取當日。"
 };
 
 function chartCalendar(birth, leapRule, lateZi) {
@@ -108,7 +108,7 @@ function placeStars({ stem, branch, chartMonth, hour, day }, bureau) {
 function selfCheck(major) {
   const branch = BRANCHES[major.紫微];
   const partner = Object.keys(PAIR_BRANCHES).find(star => major[star] === major.紫微) ?? null;
-  if (partner && !PAIR_BRANCHES[partner].includes(branch)) throw new Error(`紫微与${partner}不可能同在${branch}宫，排盘有误`);
+  if (partner && !PAIR_BRANCHES[partner].includes(branch)) throw new Error(`紫微與${partner}不可能同在${branch}宮，排盤有誤，請回報這個問題。`);
   return { major_star_count: Object.keys(major).length, ziwei_branch: branch, ziwei_partner: partner, passed: true };
 }
 
@@ -116,8 +116,8 @@ export function ziwei(payload) {
   const civil = civilClock(payload, payload.birth_time), sex = gender(payload.gender);
   const leapRule = payload.leap_month_rule || "split_15", leapSource = payload.leap_month_rule ? "explicit" : "default";
   const lateZi = payload.late_zi_rule || "next_day";
-  if (!Object.hasOwn(LEAP_MONTH_RULES, leapRule)) throw new Error("leap_month_rule 只接受 current、next 或 split_15");
-  if (!Object.hasOwn(LATE_ZI_RULES, lateZi)) throw new Error("late_zi_rule 只接受 next_day 或 same_day");
+  if (!Object.hasOwn(LEAP_MONTH_RULES, leapRule)) throw new Error("不認得這個閏月歸屬的選項。");
+  if (!Object.hasOwn(LATE_ZI_RULES, lateZi)) throw new Error("不認得這個子時換日的選項。");
   const [birth, trueSolar] = chartClock(payload, civil), cal = chartCalendar(birth, leapRule, lateZi);
 
   // 命宮從寅起正月順數到生月，再逆數到生時；身宮順數到生時。
@@ -153,10 +153,10 @@ export function ziwei(payload) {
     };
   });
 
-  const warnings = [...hourBoundaryWarning(birth, "盘面会整体改变"), ...clockWarnings(payload, civil)];
-  if (cal.rollover) warnings.push("出生于 23 点后，已按次日子时排盘（农历日期取次日）；若用户既定口径不换日，请改用 late_zi_rule=same_day 重排。");
+  const warnings = [...hourBoundaryWarning(birth, "整張盤都會不同"), ...clockWarnings(payload, civil)];
+  if (cal.rollover) warnings.push("23 點後出生，已按次日的子時排盤。要改成不換日，請到「曆法與進階設定」的「子時換日」改選。");
   if (cal.isLeap) {
-    warnings.push(`出生于农历闰${cal.month}月${cal.day}日，闰月按 ${leapRule}（${leapSource === "default" ? "默认算法" : "调用方指定"}：${LEAP_MONTH_RULES[leapRule]}）定为${cal.chartMonth}月；若用户既定口径不同，请改 leap_month_rule 重排。`);
+    warnings.push(`生日是農曆閏 ${cal.month} 月 ${cal.day} 日，這裡算作 ${cal.chartMonth} 月（${LEAP_MONTH_RULES[leapRule]}）。要用其他算法，請到「曆法與進階設定」的「閏月歸屬」改選。`);
   }
 
   const output = {
@@ -185,12 +185,12 @@ export function ziwei(payload) {
     },
     ruleset: {
       id: payload.ruleset || "ziwei-sanhe-v1",
-      source: "安星与四化表取自 Numerologist_skills，亮度依《紫微斗数全书》卷二",
-      year_rule: "以农历正月初一换年，年干支取农历年。",
+      source: "安星與四化表取自 Numerologist_skills，亮度依《紫微斗數全書》卷二",
+      year_rule: "以農曆正月初一換年，不是立春。",
       late_zi_rule: LATE_ZI_RULES[lateZi],
       leap_month_rule: { id: leapRule, source: leapSource, description: LEAP_MONTH_RULES[leapRule], applied: cal.isLeap },
-      age_rule: "大限年龄为虚岁。",
-      time_rule: trueSolar ? "按真太阳时排盘（经度时差 + 均时差，见 normalized_input.true_solar_time）。" : "按输入的民用时间排盘，未做真太阳时校正。"
+      age_rule: "大限的年齡是虛歲，依農曆年計算。",
+      time_rule: timeRule(trueSolar)
     },
     chart: {
       ming_gong: { branch: BRANCHES[ming], ganzhi: stemAt(ming) + BRANCHES[ming] },
@@ -204,6 +204,7 @@ export function ziwei(payload) {
       palaces,
       self_check: check
     },
+    notes: [],
     warnings
   };
   if (payload.query_year != null && payload.query_year !== "") output.horoscope = horoscope(Number(payload.query_year));

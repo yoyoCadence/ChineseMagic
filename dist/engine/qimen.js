@@ -1,7 +1,7 @@
 /* 時家轉盤奇門。改寫自 Numerologist_skills 的 qimen_cli.py（MIT，授權見 LICENSE-upstream.txt）。
    拆補定局，中五寄坤。格局條件見 docs/qimen-patterns.md。 */
 import {
-  DAY, JIAZI, chartClock, civilClock, clockWarnings, lunarAt, mod, physicalLunar, secondText, tableToUtc, toUtc, toWall, zoneName
+  DAY, JIAZI, chartClock, civilClock, clockWarnings, lunarAt, mod, minuteText, physicalLunar, secondText, tableToUtc, timeRule, toUtc, toWall, zoneName
 } from "./clock.js";
 
 const RULESET = "mainline-cn-v1", DEFAULT_ZONE = "Asia/Shanghai";
@@ -156,7 +156,7 @@ const zip = (keys, values) => Object.fromEntries(keys.map((key, i) => [key, valu
 
 export function qimen(payload) {
   const civil = civilClock(payload, payload.time_input), [clock, trueSolar] = chartClock(payload, civil);
-  const zone = zoneName(payload), warnings = clockWarnings(payload, civil);
+  const zone = zoneName(payload), warnings = clockWarnings(payload, civil), notes = [];
   // 節氣、年柱、月柱看實際瞬間；日、時干支與三元看當地排盤時間。定局用二十四節氣，不只十二節。
   const lunar = lunarAt(clock), physical = physicalLunar(zone, civil);
   const jie = physical.getPrevJieQi(false), nextJie = physical.getNextJieQi(false);
@@ -169,14 +169,14 @@ export function qimen(payload) {
   const findStem = stem => Number(Object.keys(earth).find(palace => earth[palace] === stem));
 
   const hidden = HIDDEN_STEM[xun], hourStem = hourPillar[0] === "甲" ? hidden : hourPillar[0];
-  if (hourPillar[0] === "甲") warnings.push(`时干为甲，按旬首所遁之仪 ${hidden} 入盘。`);
+  if (hourPillar[0] === "甲") notes.push(`時干是甲。甲不直接上盤，改看旬首所遁的${hidden}。`);
   const xunRaw = findStem(hidden), hourRaw = findStem(hourStem), xunPalace = hosted(xunRaw), hourPalace = hosted(hourRaw);
-  if (xunRaw === 5 || hourRaw === 5) warnings.push("本规则集中宫相关判断一律寄坤处理。");
+  if (xunRaw === 5 || hourRaw === 5) notes.push("旬首或時干落在中宮，依口徑寄到坤宮。");
 
   // 「值符常遣加時干，值使順逆遁宮去」（《煙波釣叟歌》）：值符隨時干，值使從旬首宮起逐時移一宮，陽順陰逆。
   const hours = JIAZI.indexOf(hourPillar) - JIAZI.indexOf(xun);
   const doorRaw = mod(xunRaw - 1 + (forward ? hours : -hours), 9) + 1, doorPalace = hosted(doorRaw);
-  if (doorRaw === 5) warnings.push("值使移宫落中五，按寄坤处理。");
+  if (doorRaw === 5) notes.push("值使落在中宮，依口徑寄到坤宮。");
 
   // 星、門與天盤干整圈一起轉，彼此的相對位置不變，所以順著環排和逆著環排結果相同。
   const starMap = zip(rotate(RING, hourPalace), rotate(STARS, STARS[RING.indexOf(xunPalace)]));
@@ -189,8 +189,9 @@ export function qimen(payload) {
   const hostPalace = RING.find(palace => starMap[palace] === "天芮"), centerStem = earth[5];
 
   const now = toUtc(zone, civil), jieAt = tableToUtc(jie.getSolar()), nextAt = tableToUtc(nextJie.getSolar());
-  if (now - jieAt <= DAY) warnings.push("当前时间距离节令起点较近，属于节气边界附近。");
-  if (nextAt - now <= DAY) warnings.push("当前时间距离下一个节令较近，属于节气边界附近。");
+  for (const [term, at] of [[jie, jieAt], [nextJie, nextAt]]) {
+    if (Math.abs(now - at) <= DAY) warnings.push(`離${term.getName()}交節（${minuteText(toWall(zone, at))}）不到 24 小時。起局時間若有誤差，局數可能不同。`);
+  }
 
   const palacesOf = branches => [...new Set(branches.map(branch => BRANCH_PALACE[branch]))].sort((a, b) => a - b);
   const hourVoid = [...lunar.getTimeXunKong()], dayVoid = [...lunar.getDayXunKongExact()];
@@ -210,11 +211,11 @@ export function qimen(payload) {
   const palaces = Object.entries(PALACES).map(([key, [name, direction, trigram, element]]) => {
     const palace = Number(key), isCenter = palace === 5, hosting = palace === hostPalace;
     const star = starMap[palace] ?? null, door = doorMap[palace] ?? null, sky = skyMap[palace] ?? null, ground = earth[palace];
-    const notes = [
+    const hostingNote = [
       isCenter && `中宫地盘${centerStem}寄坤，天禽随天芮转出`,
       palace === 2 && "地盘寄坤：承载中五地盘干",
       hosting && `天盘随转：天禽与中干${centerStem}随天芮落此宫`
-    ].filter(Boolean);
+    ].filter(Boolean).join("；") || null;
     return {
       palace, name, direction, trigram, element,
       earth_stem: ground,
@@ -234,7 +235,7 @@ export function qimen(payload) {
       is_center: isCenter,
       hosts_center: palace === 2,
       hosts_center_sky: hosting,
-      hosting_note: notes.join("；") || null
+      hosting_note: hostingNote
     };
   });
   const indexBy = key => Object.fromEntries(palaces.filter(p => p[key]).map(p => [p[key], p.palace]));
@@ -281,17 +282,17 @@ export function qimen(payload) {
     },
     ruleset: {
       id: payload.ruleset || RULESET,
-      name: "时家转盘奇门（大陆默认）",
+      name: "時家轉盤奇門",
       timezone_default: DEFAULT_ZONE,
-      time_rule: trueSolar ? "按真太阳时起局（经度时差 + 均时差，见 normalized_input.true_solar_time）。" : "按输入时区的标准时间起局（夏令时已扣回），未做真太阳时校正。",
-      dun_type_rule: "冬至到芒种用阳遁，夏至到大雪用阴遁，按当前所处二十四节气（含中气）判定。节气表为 UTC+8，按起局的实际瞬间比较，交节时间以所选时区显示。",
-      late_zi_rule: "23:00 起换日，日干支取次日（与紫微斗数 late_zi_rule=next_day 一致；八字脚本默认夜子时，不同）；calendar.lunar 的农历日期仅作显示，不换日。",
-      yuan_rule: "按日干支所在六十甲子序列，每 5 日一元，循环上元/中元/下元。",
-      ju_rule: "拆补法：按起局时刻所处节气和三元，从固定定局表（《奇门遁甲统宗》阴阳二遁顺逆起例）取局数。《统宗》《遁甲演义》用超神接气置闰，符头与节气错开的日子局数可能不同。",
-      zhifu_zhishi_rule: "值符随时干落宫；值使从旬首地盘宫起逐时沿九宫数序移宫（阳顺阴逆，中五寄坤），二者分别移宫。",
-      center_hosting_rule: "中宫地盘干寄坤；天禽与中干随天芮转到天芮所落之宫。",
-      pattern_rule: "格局名称与条件取《烟波钓叟歌》与《遁甲演义》一致者；两书条件不一致的（勃格、月格、天网四张等）不列。时干入墓另列《统宗》《遁甲演义》各自多出的时辰并注明。",
-      yima_rule: "hour_yima 取时支三合局驿马，day_yima 取日支三合局驿马，分别输出。"
+      time_rule: timeRule(trueSolar),
+      dun_type_rule: "冬至到芒種用陽遁，夏至到大雪用陰遁，依起局當下的節氣判定。交節是全球同一瞬間，海外的時間會先換算再比。",
+      late_zi_rule: "23:00 起換日，日干支取次日。八字預設採夜子時，所以同一時刻的日柱可能不同。",
+      yuan_rule: "上元、中元、下元依日干支每 5 天一輪。",
+      ju_rule: "用拆補法：依當下的節氣與三元，查《奇門遁甲統宗》的陰陽二遁定局表取局數。《統宗》與《遁甲演義》本身用超神接氣、置閏，有些日子的局數會和這裡不同。",
+      zhifu_zhishi_rule: "值符跟著時干走。值使從旬首所在的宮起，每過一個時辰移一宮，陽遁順數、陰遁逆數。",
+      center_hosting_rule: "中宮的地盤干寄在坤宮，天禽與中宮的天干跟著天芮走。",
+      pattern_rule: "格局只收《煙波釣叟歌》與《遁甲演義》名稱、條件都一致的，勃格、月格、天網四張等不一致的不列。時干入墓另列《統宗》與《遁甲演義》各自多出的時辰，並註明出處。",
+      yima_rule: "時馬依時支的三合局，日馬依日支的三合局。"
     },
     chart: {
       dun_type: dun,
@@ -318,6 +319,7 @@ export function qimen(payload) {
       grid_order: GRID_ORDER,
       palaces
     },
+    notes,
     warnings
   };
 }

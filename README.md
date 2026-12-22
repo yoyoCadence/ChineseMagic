@@ -32,7 +32,7 @@ python scripts/build.py
 python -m http.server 8000 --directory dist
 ```
 
-開啟 http://localhost:8000 。部署時將整個 dist 目錄（包含產生的 runtime）放在同一個來源，並允許 WebAssembly 與同源 Worker。第一次排盤才載入執行環境。
+開啟 http://localhost:8000 。部署時將整個 dist 目錄（包含產生的 runtime）放在同一個來源，並允許 WebAssembly 與同源 Worker，步驟與驗收見 [docs/deployment.md](docs/deployment.md)。第一次排盤才載入執行環境。
 
 ## 驗證
 

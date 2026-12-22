@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { hexagrams } from "../dist/hexagrams.js";
 import { castHexagram, ichingChart, ichingForm } from "../dist/iching.js";
 import { castMeihua } from "../dist/meihua.js";
-import { lineDetailHTML, lineNote, readingFocusText, relationship, selectIChingReading, tiyongTrend } from "../dist/iching-reading.js";
+import { seasonText, topicFocusHTML } from "../dist/iching-topics.js";
+import { bodySeason, lineDetailHTML, lineNote, readingFocusText, relationship, selectIChingReading, tiyongTrend } from "../dist/iching-reading.js";
 
 const sourceFor = (values) => selectIChingReading(castHexagram(values));
 const selections = reading => reading.references.map(ref => [ref.side, ref.kind, ref.position]);
@@ -48,7 +49,7 @@ for (let code = 0; code < 4 ** 6; code++) {
 
 const plum = castMeihua("meihua-time", { yearBranch: "辰", month: 12, day: 17, hour: 15 });
 const reading = selectIChingReading(plum);
-assert.equal(reading.profile.version, "meihua-tiyong-v1");
+assert.equal(reading.profile.version, "meihua-tiyong-v2");
 assert.equal(reading.tiyong.body, "上卦 兌金");
 // 〈觀梅占〉：離火克兌金體，互巽木受體克、互乾金比和，變艮土生體。
 assert.deepEqual(reading.tiyong.stages.map(stage => [stage.trigram, stage.relation, stage.tone]), [
@@ -72,4 +73,32 @@ assert.equal(peony.references[0].position, 5);
 // 〈牡丹占〉：乾金克巽木體，變離火洩體，用、變同凶，不另下先後斷語。
 assert.deepEqual(peony.tiyong.stages.map(stage => stage.relation), ["用克體", "互克體", "互克體", "體生變"]);
 assert.equal(tiyongTrend(peony.tiyong.stages), "");
+
+// 體卦盛衰，規則見 docs/meihua-season.md。others 依序是用、互下、互上、變。
+const seasonOf = (body, month, others) => { const { state, text, quote } = bodySeason(body, month, [...others]); return [state, text.split("：")[1] ?? "", quote]; };
+assert.deepEqual(seasonOf("木", "卯", "水火金土"), ["旺", "底氣足，又有助力。", "氣旺而又逢生則吉，重遇克則凶。"]);
+assert.deepEqual(seasonOf("木", "卯", "金水金土"), ["旺", "底氣足，但阻力太多，不要硬撐。", "氣旺而又逢生則吉，重遇克則凶。"], "重遇克優先於逢生");
+assert.deepEqual(seasonOf("木", "卯", "金火土土"), ["旺", "底氣足。", "體盛則吉，體衰則凶。"], "只遇一個克不算重遇");
+assert.deepEqual(seasonOf("木", "酉", "金火土土"), ["衰", "底氣弱，又受壓，先不要硬碰。", "若體衰而逢克，則其凶甚矣。"]);
+assert.deepEqual(seasonOf("木", "酉", "金水土土"), ["衰", "底氣弱，但有人幫。", "體衰而有生體之卦，則衰稍解。"]);
+assert.deepEqual(seasonOf("木", "酉", "火土土火"), ["衰", "底氣弱，先求穩。", "體盛則吉，體衰則凶。"]);
+assert.deepEqual(seasonOf("木", "午", "金金金金"), ["", "", ""], "不旺不衰時原文沒有斷語");
+// 〈衰旺論〉列的旺衰逐一核對：春震巽旺坤艮衰，夏離旺乾兌衰，秋乾兌旺震巽衰，冬坎旺離衰，四季月坤艮旺坎衰。
+for (const [months, strong, weak] of [["寅卯", "木", "土"], ["巳午", "火", "金"], ["申酉", "金", "木"], ["亥子", "水", "火"], ["辰戌丑未", "土", "水"]])
+  for (const month of months) for (const body of "木火土金水")
+    assert.equal(bodySeason(body, month, [...body.repeat(4)]).state, body === strong ? "旺" : body === weak ? "衰" : "", month + body);
+assert.match(bodySeason("金", "午", [..."火金金金"]).party, /體之黨多/);
+assert.match(bodySeason("金", "午", [..."火火火火"]).party, /用之黨多/);
+assert.equal(bodySeason("金", "午", [..."火火火金"]).party, "", "三個都同類才算");
+// 〈觀梅占〉丑月兌金體不旺不衰；沒有月支的舊手記不補算，也不顯示。
+const plumIn = monthBranch => selectIChingReading(castMeihua("meihua-time", { yearBranch: "辰", month: 12, day: 17, hour: 15, monthBranch }));
+assert.equal(reading.tiyong.season, null);
+assert.match(readingFocusText(reading), /沒有記下月份/);
+assert.equal(seasonText(reading, "work"), "");
+assert.match(readingFocusText(plumIn("丑")), /月令 丑月（依節氣）土旺。體卦不旺也不衰/);
+assert.equal(seasonText(plumIn("午"), "work"), "體卦代表你，屬金，在午月正衰：底氣弱，但有人幫。");
+assert.equal(seasonText(plumIn("午"), "health"), "", "健康問點不放在結論，免得被當成身體狀況");
+assert.match(topicFocusHTML(plumIn("午"), ""), /這個月<\/strong>　體卦代表你/);
+assert.doesNotMatch(topicFocusHTML(plumIn("午"), "health"), /這個月/);
+assert.doesNotMatch(topicFocusHTML(reading, ""), /這個月/);
 console.log("All 4,096 reading selections, 384 line notes, and two Meihua cases passed.");

@@ -1,5 +1,6 @@
-/* 梅花易數起卦用的農曆年月日時。年支依正月初一換年，不是立春。 */
-import { DAY, civilClock, fields, lunarAt, minuteText, wallExists, wallRepeats, wallState } from "./clock.js";
+/* 梅花易數起卦用的農曆年月日時。年支依正月初一換年，不是立春。
+   看體卦盛衰另用月支，依交節的實際瞬間換月，和八字、奇門相同。 */
+import { DAY, civilClock, fields, lunarAt, minuteText, physicalLunar, wallExists, wallRepeats, wallState } from "./clock.js";
 
 function lunarFields(clock) {
   const lunar = lunarAt(clock);
@@ -23,6 +24,7 @@ export function meihuaCalendar({ civil: text, timezone }) {
     civil: minuteText(civil),
     timezone,
     ...lunarFields(standard),
+    monthBranch: physicalLunar(timezone, civil).getMonthZhiExact(),
     hour,
     ambiguous: wallRepeats(timezone, civil),
     dstMinutes: dst / 60,

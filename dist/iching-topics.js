@@ -110,6 +110,11 @@ export function topicFocus(reading, value) {
   return { label, scope, basis: referenceLabel(ref), source: ref.text, verdict, outcome, caution, classic, interpretation, check };
 }
 
+// 「體卦正衰」在健康問點容易被當成身體狀況，只留在完整解析。
+export function seasonText(reading, value) {
+  return readingTopic(value) === "health" ? "" : reading.tiyong?.season?.text ?? "";
+}
+
 export function topicFocusHTML(reading, value) {
   const ref = reading.references[0];
   const focus = topicFocus(reading, value);
@@ -123,6 +128,7 @@ export function topicFocusHTML(reading, value) {
     <span class="topic-illustration" aria-hidden="true"></span>
     <div class="cast-verdict-line"><span>${profile ? "動爻參讀" : "卦爻取象"}</span>${verdictBadge(verdict)}</div>
     <p class="cast-action">${esc(tiyong || focus?.outcome || verdict.meaning)}</p>
+    ${seasonText(reading, value) ? `<p class="cast-check"><strong>這個月</strong>　${esc(seasonText(reading, value))}</p>` : ""}
     ${focus && !profile ? `<p class="cast-basis"><strong>原文</strong>　${esc(focus.source)}</p>
     <p class="cast-basis"><strong>判讀依據</strong>　${esc(verdict.meaning)}</p>
     <p class="hint">判向與問點建議是站內依原文整理的現代應用，不是原典斷語。</p>` : ""}

@@ -1,6 +1,7 @@
 // 手記備份的讀取與合併。備份檔可能被改過或選錯檔，每則都先確認畫得出來才收。
 import { dataFor } from "./charts.js";
 import { systems } from "./forms.js";
+import { isReviewDate } from "./note-review.js";
 
 export const maxBackupBytes = 20 * 1024 * 1024;
 const textFields = ["hypothesis", "evidence", "outcome"];
@@ -17,7 +18,8 @@ function readNote(value) {
     if (!Array.isArray(dataFor(kind, result).metrics)) return null;
   } catch { return null; }
   // 舊手記可能缺欄位，畫面需要的文字欄補成空白，其餘照原樣保留。
-  return { ...value, question, ...Object.fromEntries(textFields.map(name => [name, value[name] ?? ""])) };
+  const { reviewOn, ...rest } = value;
+  return { ...rest, question, ...Object.fromEntries(textFields.map(name => [name, value[name] ?? ""])), ...(isReviewDate(reviewOn) ? { reviewOn } : {}) };
 }
 
 export function parseBackup(text) {

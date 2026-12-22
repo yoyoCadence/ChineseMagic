@@ -177,6 +177,47 @@ const cases = {
     await other.close();
   },
 
+  async "手記認得出是哪一卦，到期會在首頁提醒"(page, site) {
+    await quiet(page);
+    await page.clock.install({ time: new Date("2026-12-22T01:00:00Z") });
+    const open = async () => { await page.goto(site.url); await page.clock.runFor(1000); await dismiss(page); };
+    await open();
+    await page.selectOption("#cast-topic", "project");
+    await page.click("#instant-cast");
+    await page.click("#skip-reveal");
+    await page.clock.runFor(1000);
+    const name = await page.textContent("#cast-result-title");
+    assert.equal(await page.locator("#after-save").count(), 0);
+    await page.click("#writenote");
+    assert.equal(await page.inputValue("#cast-review"), "30");
+    await page.selectOption("#cast-review", "7");
+    assert.match(await page.textContent("#after-save"), /預計 2026-12-29/);
+    await page.click("#write-judgement");
+    await page.fill("#note-hypothesis", "先接一半的工作量");
+    await page.click("#savenote");
+    assert.equal(await page.textContent("#write-judgement"), "修改我的判斷");
+    await page.click('[data-page="journal"]');
+    const item = page.locator(".journalitem");
+    assert.match(await item.textContent(), new RegExp(`2026-12-29 回來對照[\\s\\S]*${name}卦[\\s\\S]*本卦 \\d+ ${name}[\\s\\S]*工作／專案[\\s\\S]*先接一半`));
+
+    await open();
+    assert.equal(await page.locator("#review-due").isVisible(), false, "還沒到期不提醒");
+    await page.clock.setSystemTime(new Date("2026-12-29T01:00:00Z"));
+    await open();
+    assert.match(await page.textContent("#review-due"), new RegExp(`${name}卦[\\s\\S]*該回來對照了`));
+    assert.match(await page.textContent('[data-page="journal"]'), /1/);
+    await page.click("#review-later");
+    assert.equal(await page.locator("#review-due").isVisible(), false);
+    await page.clock.setSystemTime(new Date("2027-01-06T01:00:00Z"));
+    await open();
+    await page.click("#review-open");
+    assert.equal(await page.inputValue("#note-hypothesis"), "先接一半的工作量");
+    await page.fill("#outcome", "接了一半，準時交付");
+    await page.click("#savenote");
+    assert.match(await item.textContent(), /已回顧/);
+    assert.equal(await page.locator(".nav-count").count(), 0);
+  },
+
   async "奇門沒改過時間就用送出的那一刻"(page, site) {
     await quiet(page);
     await page.clock.install({ time: new Date("2026-12-22T01:00:00Z") });

@@ -25,6 +25,8 @@ function files(dir = dist) {
   }).sort();
 }
 
+const releaseBlock = /\/\/ release:start[\s\S]*?\/\/ release:end/;
+
 export async function stamp() {
   const { APP_VERSION } = await import(pathToFileURL(join(dist, "release.js")).href);
   const all = files();
@@ -32,11 +34,13 @@ export async function stamp() {
   for (const path of all) hash.update(path + "\0").update(readFileSync(join(dist, path))).update("\0");
   // runtime/ 不進版本庫，改用固定執行環境版本的 build.py 代表它：升級 Pyodide 也會換版。
   hash.update(readFileSync(buildScript));
+  // sw.js 自己的邏輯也算進去，只略過本腳本寫入的區塊。否則只改 sw.js 時版本不變，看不出線上是哪一版。
+  const current = readFileSync(swPath, "utf8");
+  hash.update(current.replace(releaseBlock, ""));
   const version = `${APP_VERSION}+${hash.digest("hex").slice(0, 10)}`;
   const precache = ["./", ...all.filter(precached)];
   const block = `// release:start（由 scripts/stamp-release.mjs 產生，請勿手改）\nconst VERSION = ${JSON.stringify(version)};\nconst PRECACHE = ${JSON.stringify(precache, null, 2)};\n// release:end`;
-  const current = readFileSync(swPath, "utf8");
-  const next = current.replace(/\/\/ release:start[\s\S]*?\/\/ release:end/, block);
+  const next = current.replace(releaseBlock, block);
   return { version, precache, current, next };
 }
 

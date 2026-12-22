@@ -144,7 +144,8 @@ const BLOCKS = {
 };
 const base = name => name.replace(/^门/, "");
 
-function hourAnswer({ chart, ganzhi }, topic) {
+// usable：沒有整盤凶格。open：又屬五陽時，可以公開推進。
+export function qimenHour({ chart, ganzhi }, topic) {
   const found = [...new Set(chart.detected_patterns.map(p => p.name).filter(name => WHOLE.includes(name)))];
   if (found.length) {
     const kinds = [...new Set(found.map(base))];
@@ -155,7 +156,8 @@ function hourAnswer({ chart, ganzhi }, topic) {
     // 收款正好是伏吟時唯一適合做的事。
     const collect = topic === "求財收款" && still && kinds.length === 1;
     return {
-      ...(collect ? { label: "可以收款，別開新的", tone: "mixed" } : { label: "先準備，換個時間再動手", tone: "warn" }),
+      ...(collect ? { label: "可以收款，別開新的", tone: "mixed", usable: true } : { label: "先準備，換個時間再動手", tone: "warn", usable: false }),
+      open: collect,
       text: `這個時辰遇到${names(found)}，原典說不宜做事。${extra}`,
       quotes: [...kinds.map(name => BLOCKS[name]), ...(still ? [quote("不宜用兵，惟宜收斂貨財。", "yanyi", "伏吟格")] : []),
         ...(reversed ? [quote("此時不利舉兵動眾，惟宜散恤倉庫之事。", "yanyi", "反吟格")] : [])]
@@ -164,14 +166,14 @@ function hourAnswer({ chart, ganzhi }, topic) {
   // 甲時必定伏吟，走不到這裡。
   const stem = ganzhi.time[0];
   return "乙丙丁戊".includes(stem)
-    ? { label: "可以公開推進", tone: "good", text: `${stem}時屬五陽時，適合把事情攤開來做。`, quotes: [quote("五陽為喜神……造舉百事吉。", "volume", "五陽時吉凶斷")] }
-    : { label: "適合私下準備", tone: "mixed", text: `${stem}時屬五陰時，先不要張揚，適合盤算和等待。`, quotes: [quote("治事不可張揚……宜為密謀、籌策。", "volume", "五陰時吉凶斷")] };
+    ? { label: "可以公開推進", tone: "good", usable: true, open: true, text: `${stem}時屬五陽時，適合把事情攤開來做。`, quotes: [quote("五陽為喜神……造舉百事吉。", "volume", "五陽時吉凶斷")] }
+    : { label: "適合私下準備", tone: "mixed", usable: true, open: false, text: `${stem}時屬五陰時，先不要張揚，適合盤算和等待。`, quotes: [quote("治事不可張揚……宜為密謀、籌策。", "volume", "五陰時吉凶斷")] };
 }
 
 // 舊手記用的是以前的主題，沒有對應的規則，回傳 null。
 export function qimenAnswer(result, topic) {
   if (!Object.hasOwn(MATTERS, topic)) return null;
-  return { topic, matter: MATTERS[topic](result.chart), hour: hourAnswer(result, topic) };
+  return { topic, matter: MATTERS[topic](result.chart), hour: qimenHour(result, topic) };
 }
 
 const badge = ({ label, tone }) => `<span class="reading-verdict" data-tone="${tone}">${esc(label)}</span>`;
@@ -185,6 +187,7 @@ export function qimenAnswerHTML({ result, theme: topic, question, demo }) {
   return `<section class="qimen-answer" aria-label="結論">
  ${question ? `<p class="answer-question"><small>${demo ? "範例提問" : "你問的是"}</small> ${esc(question)}</p>` : ""}
  ${line(topic === "其他事情" ? "這件事" : topic, matter)}${line("這個時辰", hour)}
+ ${demo || hour.open ? "" : `<div id="next-hours" data-open-only="${hour.usable}"></div>`}
  <p class="answer-first"><b>可以先做</b> ${esc(matter.first)}</p>
  <p class="hint">這是古籍的看法，不保證結果。</p>
  ${topic === "求財收款" ? '<p class="hint">只用來想收款、談價和收支，不用來判斷買賣什麼或什麼價位。</p>' : ""}

@@ -352,6 +352,10 @@ const cases = {
     assert.equal(await page.inputValue("#time"), "09:00");
     await page.clock.setSystemTime(new Date("2026-12-22T07:30:00Z"));
     await castQimen(page, "放了一陣子才問");
+    // 甲申時伏吟，要告訴使用者換到什麼時候。
+    assert.match(await page.textContent("#result .qimen-answer"), /先準備，換個時間再動手/);
+    await page.locator("#next-hours li").first().waitFor();
+    assert.match(await page.textContent("#next-hours"), /今天 21:00 到 23:00[\s\S]*明天 15:00 到 17:00[\s\S]*以臺北時間/);
     assert.match(await page.textContent("#result .chartintro"), /2026-12-22 15:30/);
     await page.selectOption("#zone", "America/New_York");
     assert.deepEqual([await page.inputValue("#date"), await page.inputValue("#time")], ["2026-12-22", "02:30"], "換時區仍是同一刻");

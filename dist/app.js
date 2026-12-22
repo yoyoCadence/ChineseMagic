@@ -9,6 +9,7 @@ import {castHexagram, exampleValues, ichingChart, ichingForm, linePositions, lin
 import {systems,$,buildForm,bindForm,collect,zones,nowParts,birthFields,fillNow,followsNow} from "./forms.js";
 import {examples} from "./examples.js";
 import {qimenAnswerHTML} from "./qimen-answers.js";
+import {usableHours,usableHoursHTML} from "./qimen-hours.js";
 import {chartHTML,dataFor,row} from "./charts.js";
 import {esc,trad} from "./text.js";
 import {readSession,writeSession} from "./session.js";
@@ -45,6 +46,7 @@ function draw(){
  $("#result").innerHTML=reading
   ? (r.demo?"":ichingChart(r.result,false,{...ichingExtras(r),reading,topic:r.topic,question:r.question}))
   : chartHTML(kind,r.result,r.demo,kind==="qimen"?qimenAnswerHTML(r):"");
+ if($("#next-hours"))showNextHours(r);
  if(reading&&r.demo){$("#result").onclick=null;return}
  if(!reading)$("#result").insertAdjacentHTML("afterbegin", '<a class="mobile-return" href="#cast-input">↑ 回到輸入</a>');
  if(kind==="iching"){
@@ -159,6 +161,16 @@ function askIChing(question, topic) {
  $("#question").value = question;
  $("#cast-topic").value = readingTopic(topic);
  persist();
+}
+// 從現在找起；替以後的時間起局，就從那個時間找起。
+async function showNextHours({input, result}) {
+ const box = $("#next-hours"), zone = input.location.timezone, now = nowParts(zone);
+ const [date, time] = (input.calendar_type === "lunar" ? result.calendar.solar.ymd_hms : input.time_input).split(" ");
+ const from = date + time.slice(0, 5) > now.date + now.time ? {date, time: time.slice(0, 5)} : now;
+ try {
+  const {buildChart} = await loadEngine();
+  if (box.isConnected) box.innerHTML = usableHoursHTML(usableHours(buildChart, input, from, {openOnly: box.dataset.openOnly === "true"}), now, zones[zone]);
+ } catch { /* 沒有這份清單，結論照樣看得到 */ }
 }
 function askQimen(question, topic) {
  setKind("qimen");

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { buildChart } from "../dist/engine/index.js";
 import { qimenAnswer, qimenAnswerHTML, qimenAnswerLines, qimenTopics } from "../dist/qimen-answers.js";
 import { noteFacts, noteReading } from "../dist/note-review.js";
+import { usableHours, usableHoursHTML } from "../dist/qimen-hours.js";
 import { trad } from "../dist/text.js";
 
 const ELEMENTS = { 1: "水", 2: "土", 3: "木", 4: "木", 5: "土", 6: "金", 7: "金", 8: "土", 9: "火" };
@@ -87,6 +88,39 @@ for (let i = 0; i < 600; i++) {
   }
 }
 assert.deepEqual(Object.values(seen).map(labels => labels.size), [8, 3, 3, 5, 6, 2], "每一種結論都遇得到");
+
+// 接下來的時辰：每一段都要真的能用，前後一分鐘就是別的時辰，中間不能漏掉。
+const cast = (input, time) => buildChart("qimen", { calendar_type: "solar", question_goal: "x", ...input, time_input: time });
+for (const [input, from] of [
+  [{ location: { timezone: "Asia/Taipei" } }, { date: "2026-12-22", time: "19:10" }],
+  [{ location: { timezone: "America/New_York" } }, { date: "2026-03-07", time: "20:00" }],
+  [{ location: { timezone: "Asia/Taipei", longitude: 120.2 }, true_solar_time: true }, { date: "2026-06-01", time: "06:30" }]
+]) {
+  for (const openOnly of [false, true]) {
+    const list = usableHours(buildChart, input, from, { openOnly });
+    assert.ok(list.length);
+    const minutes = x => Date.parse(x + "Z") / 60e3, text = m => new Date(m * 60e3).toISOString().slice(0, 16).replace("T", " ");
+    const usable = m => { let result; try { result = cast(input, text(m)); } catch { return false; } const { hour } = qimenAnswer(result, "其他事情"); return hour.usable && (hour.open || !openOnly); };
+    let checked = minutes(`${from.date}T${from.time}`);
+    for (const slot of list) {
+      const start = minutes(`${slot.date}T${slot.start}`), end = minutes(`${slot.date}T${slot.end}`);
+      const names = [start, end - 1, end].map(m => { const { ganzhi } = cast(input, text(m)); return ganzhi.day + ganzhi.time; });
+      assert.equal(names[0], names[1]);
+      assert.notEqual(names[1], names[2], "結束時間就是下一個時辰的開始");
+      assert.ok(usable(start) && usable(end - 1), JSON.stringify(slot));
+      assert.ok(slot.start >= "07:00" && slot.end <= "23:00");
+      for (let m = checked; m < start; m += 30) {
+        const clock = text(m).slice(11);
+        if (clock >= "09:00" && clock < "21:00") assert.ok(!usable(m), `漏掉 ${text(m)}`);
+      }
+      checked = end;
+    }
+  }
+}
+const now = { date: "2026-12-31", time: "15:20" }, slot = { label: "可以公開推進", tone: "good" };
+const listed = usableHoursHTML([{ ...slot, date: "2026-12-31", start: "15:20", end: "17:00" }, { ...slot, date: "2027-01-01", start: "09:00", end: "11:00" }, { ...slot, date: "2027-01-03", start: "09:00", end: "11:00" }], now, "臺北");
+assert.match(listed, /今天 現在 到 17:00[\s\S]*明天 09:00 到 11:00[\s\S]*01\/03 09:00 到 11:00[\s\S]*以臺北時間/);
+assert.match(usableHoursHTML([], now, "臺北"), /沒有合適的時辰/);
 
 // 提問會放進畫面，要跳脫；沒有規則的舊主題維持原樣。
 const result = buildChart("qimen", { calendar_type: "solar", time_input: "2023-10-24 21:22", question_goal: "x", location: { timezone: "Asia/Taipei" } });

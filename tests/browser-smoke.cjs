@@ -78,9 +78,16 @@ const cases = {
   },
 
   async "舊使用者第一次開新版會看到公告"(page, site) {
+    await page.setViewportSize({ width: 375, height: 667 });
     await page.addInitScript(key => localStorage.setItem(key, "read"), noticeKey);
     await page.goto(site.url);
-    await page.click("dialog.release-notes[open] button");
+    const notes = page.locator("dialog.release-notes[open]");
+    await notes.waitFor();
+    const total = await page.evaluate(async () => (await import("/release.js")).releases.length);
+    assert.equal(await notes.locator(".release-entry").count(), total, "every release is new to them");
+    assert.equal(await notes.locator(".release-entry[open]").count(), 1);
+    assert.equal(await notes.evaluate(dialog => dialog.scrollTop), 0, "opens at the newest release");
+    await notes.locator("button").click();
     await page.reload();
     assert.equal(await openDialogs(page), 0);
   },

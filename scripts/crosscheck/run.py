@@ -61,7 +61,10 @@ def build(kind, rng, turn):
         return payload, expected.bazi(local, zone, gender)
     standard = expected.clocks(local, zone)[1]
     index = 12 if standard.hour == 23 else (standard.hour + 1) // 2
-    return payload, {"date": standard.strftime("%Y-%m-%d"), "timeIndex": index, "gender": gender}
+    late, leap, year = rng.choice(["next_day", "same_day"]), rng.choice(["split_15", "current"]), rng.randint(local.year + 1, min(local.year + 100, 2099))
+    payload.update(late_zi_rule=late, leap_month_rule=leap, query_year=year)
+    return payload, {"date": standard.strftime("%Y-%m-%d"), "timeIndex": index, "gender": gender,
+                     "dayDivide": "forward" if late == "next_day" else "current", "fixLeap": leap == "split_15", "year": year}
 
 
 def node(script, data):

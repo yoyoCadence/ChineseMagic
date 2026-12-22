@@ -39,7 +39,7 @@ const projections = {
       center: [chart.center_hosting.center_stem, at(chart.center_hosting.sky_palace).star]
     };
   },
-  ziwei({ chart }) {
+  ziwei({ chart, horoscope: { nominal_age, yearly, decadal } }) {
     const inOrder = [...chart.palaces].sort((a, b) => BRANCHES.indexOf(a.branch) - BRANCHES.indexOf(b.branch));
     return {
       ming: chart.ming_gong.branch,
@@ -52,7 +52,9 @@ const projections = {
         sorted(p.minor_stars.map(s => s.name + (s.sihua ?? ""))),
         sorted(p.adjective_stars),
         p.decadal.start_age
-      ]]))
+      ]])),
+      yearly: [nominal_age, yearly.ganzhi, yearly.ming_on_natal_palace, yearly.sihua.map(s => s.star)],
+      decadal: decadal && [decadal.ganzhi, decadal.natal_palace, decadal.start_age, decadal.sihua.map(s => s.star)]
     };
   }
 };

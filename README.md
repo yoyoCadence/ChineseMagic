@@ -49,9 +49,10 @@ node tests/yarrow-smoke.mjs
 node tests/instant-cast-smoke.mjs
 node tests/mobile-install-smoke.mjs
 node tests/update-smoke.mjs
+node tests/browser-smoke.cjs
 ```
 
-`engine-smoke.cjs` 需要先執行 `python scripts/build.py` 產生 runtime。
+`engine-smoke.cjs` 與 `browser-smoke.cjs` 需要先執行 `python scripts/build.py` 產生 runtime。`browser-smoke.cjs` 另外需要 Playwright：`npm install --no-save playwright@1.63.0`，再執行 `npx playwright install chromium`。
 
 每次推送時，GitHub Actions（`.github/workflows/test.yml`）會檢查 `sw.js` 版本並執行以上全部測試。放在 `tests/` 的新 `.mjs` 測試會自動納入。
 

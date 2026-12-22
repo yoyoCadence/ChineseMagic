@@ -112,14 +112,14 @@ export function ichingChart(result, demo, extras = {}) {
 }
 
 export function ichingForm(extraFields = "") {
-  return `<button class="primary cast-start" type="button" id="instant-cast" aria-describedby="instant-hint">一鍵起卦 <span aria-hidden="true">→</span></button>
+  return `<div class="field cast-ask" id="cast-question">
+    <label for="question">你想問什麼？</label><textarea id="question" maxlength="500" rows="2" placeholder="例如：這週要不要答應接下新專案？" aria-describedby="question-purpose"></textarea>
+    <p class="hint" id="question-purpose">一次問一件事，可留空。內容只留在這台裝置。</p>
+  </div>
+  <div class="field cast-topic"><label for="cast-topic">哪方面的事？</label><select id="cast-topic">${topicOptions()}</select></div>
+  <button class="primary cast-start" type="button" id="instant-cast" aria-describedby="instant-hint">一鍵起卦 <span aria-hidden="true">→</span></button>
   <p id="instant-hint" class="cast-start-hint"></p>
   <p id="error" role="alert" class="err"></p>
-  <div class="field cast-topic"><label for="cast-topic">問點（選填）</label><select id="cast-topic">${topicOptions()}</select></div>
-  <details class="cast-option" id="cast-question"><summary>寫下問題（選填）</summary><div class="field">
-    <label for="question">你想問什麼？</label><textarea id="question" maxlength="500" placeholder="例如：換工作前，我該先確認什麼？" aria-describedby="question-purpose"></textarea>
-    <p class="hint" id="question-purpose">起卦後可連同卦象儲存到此裝置的手記。</p>
-  </div></details>
   <details class="cast-option" id="cast-settings"><summary>起卦方式與手動操作 <span id="cast-method-name"></span></summary>
   <div class="field"><label for="castmethod">起卦方式</label><select id="castmethod" aria-describedby="cast-method-order"><option value="yarrow">大衍揲蓍 · 實物記錄</option><option value="manual">三錢 · 實擲六爻</option><option value="meihua-time">梅花 · 年月日時</option><option value="meihua-observation">梅花 · 兩次觀察取數</option><option value="coins">三錢 · 電腦模擬</option></select>
     <details class="more" id="cast-method-order"><summary>為什麼預設大衍揲蓍？</summary>

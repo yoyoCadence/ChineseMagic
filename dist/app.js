@@ -148,7 +148,6 @@ function resetIching(newQuestion = false) {
  for (const field of document.querySelectorAll("#manual-lines select, #meihua-clock input, #meihua-observations input, #meihua-observations textarea")) field.value = "";
  if (newQuestion) {
   $("#question").value = "";
-  $("#cast-question").open = false;
   $("#cast-settings").open = false;
  }
  updateIchingForm();

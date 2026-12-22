@@ -15,10 +15,15 @@
   font-size:1.125rem;
   font-weight:750;
 }
-.cast-start-hint { margin:6px 0 16px; color:var(--muted); font-size:.875rem; }
+.cast-start-hint { margin:6px 0 12px; color:var(--muted); font-size:.875rem; }
 .iching-desk #form > .err:empty { display:none; }
 
-.cast-topic { margin:0 0 12px; }
+.cast-ask { margin:0 0 10px; }
+.cast-ask textarea { min-height:0; font-size:1rem; }
+.cast-ask .hint { margin:4px 0 0; }
+.cast-topic { display:flex; align-items:center; gap:10px; margin:0 0 12px; }
+.cast-topic label { flex:none; margin:0; }
+.cast-topic select { flex:1; }
 .cast-option { border-top:1px solid var(--line); }
 .cast-option summary,.cast-full-reading > summary {
   min-height:48px;

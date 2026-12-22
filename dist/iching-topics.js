@@ -132,7 +132,7 @@ export function topicFocusHTML(reading, value) {
     <p class="hint">這是古籍斷語，供文化參考，不代表事情一定如此。</p>` : ""}
     ${focus ? `<p class="cast-check"><strong>可以先做</strong>　${esc(focus.interpretation)}</p>
     <p class="hint">${esc(focus.check)}</p>${focus.scope ? `<p class="hint">${esc(focus.scope)}</p>` : ""}`
-    : `<p class="hint">${profile ? "先看體用五行，再將動爻白話作參照。" : "可切換財運、健康等問點，查看對應結果。"}</p>`}
+    : `<p class="hint">${profile ? "先看體用五行，再將動爻白話作參照。" : "這是整體方向。選一個最接近的問點，會多一件可以先做的事。"}</p>`}
   </div>`;
 }
 

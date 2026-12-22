@@ -1,12 +1,18 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.11+1b813028c4";
-const PYODIDE = "314.0.8";
+const VERSION = "2026.12.22.12+8e37aaf9b3";
 const PRECACHE = [
   "./",
   "app.js",
   "charts.js",
-  "engine-worker.js",
+  "engine/bazi.js",
+  "engine/clock.js",
+  "engine/index.js",
+  "engine/lunar.js",
+  "engine/meihua-calendar.js",
+  "engine/qimen.js",
+  "engine/timezones.js",
+  "engine/ziwei.js",
   "examples.js",
   "forms.js",
   "fortune-hero.webp",
@@ -53,9 +59,6 @@ const PRECACHE = [
 // release:end
 const PREFIX = "yaogeqian-";
 const CACHE = PREFIX + VERSION;
-// Pyodide 有十多 MB，內容只隨它自己的版本改變。另外存放，網站更新時不必重新下載。
-const RUNTIME_CACHE = `${PREFIX}pyodide-${PYODIDE}`;
-const isPyodide = url => /\/runtime\/(pyodide[^/]*|python_stdlib\.zip)$/.test(url.pathname);
 
 self.addEventListener("install", event => {
   event.waitUntil(precache());
@@ -79,9 +82,10 @@ async function withoutRedirect(response) {
   return new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers: response.headers });
 }
 
+// 清掉舊版，包含 2026.12.22.11 以前排盤用的 Python 執行環境（約 14 MB）。
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith(PREFIX) && key !== CACHE && key !== RUNTIME_CACHE)
+    .filter(key => key.startsWith(PREFIX) && key !== CACHE)
     .map(key => caches.delete(key)))));
 });
 
@@ -97,13 +101,13 @@ self.addEventListener("fetch", event => {
 
 async function respond(event) {
   const { request } = event;
-  const cache = await caches.open(isPyodide(new URL(request.url)) ? RUNTIME_CACHE : CACHE);
+  const cache = await caches.open(CACHE);
   const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) return cached;
   try {
-    // 未預存的檔案（卦卡插畫、排盤執行環境）第一次使用時向伺服器確認後存入本版快取。
+    // 未預存的檔案（卦卡插畫）第一次使用時向伺服器確認後存入本版快取。
     const response = await fetch(request, { cache: "no-cache" });
-    // 邊下載邊交給頁面，存檔在背景完成。等存完才交出去，瀏覽器就不能邊下載邊編譯。
+    // 先交給頁面，存檔在背景完成。
     if (response.ok && response.type === "basic") {
       event.waitUntil(withoutRedirect(response.clone()).then(copy => cache.put(request, copy)));
     }

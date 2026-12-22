@@ -1,4 +1,4 @@
-// 紫微的獨立期望值，由 iztro（MIT）排盤。從 stdin 讀 [{date, timeIndex, gender}]，輸出與 project.py 相同的欄位。
+// 紫微的獨立期望值，由 iztro（MIT）排盤。從 stdin 讀 [{date, timeIndex, gender}]，輸出與 engine.mjs 相同的欄位。
 // timeIndex：0 是早子時，12 是晚子時。日期與時辰必須已扣掉夏令時。
 const { astro } = require("iztro");
 

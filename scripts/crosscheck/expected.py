@@ -1,7 +1,7 @@
 """八字與奇門的獨立期望值。
 
 節氣瞬間取自 sxtwl（壽星萬年曆演算法），其餘依口訣另寫公式。
-刻意不匯入 dist/engine 或 lunar_python，否則就變成自己驗自己。
+刻意不使用 dist/engine 或 lunar-javascript，否則就變成自己驗自己。
 """
 from bisect import bisect_right
 from datetime import date, datetime, timedelta, timezone
@@ -41,11 +41,19 @@ def terms(year):
     return sorted(found)
 
 
+# 各地實施夏令時那些年的標準時差（小時）。不用 dst() 的數值：Python 是推測的，
+# 香港 1941 年冬令時會得到 -30 分，倫敦雙重夏令時會得到 60 分，都差了一小時。
+STANDARD = {"Asia/Taipei": 8, "Asia/Hong_Kong": 8, "Asia/Shanghai": 8, "Asia/Tokyo": 9, "Asia/Singapore": 7,
+            "America/Los_Angeles": -8, "America/New_York": -5, "Europe/London": 0}
+
+
 def clocks(local, zone):
     """鐘錶時間 → (UTC+8 的瞬間, 扣掉夏令時的當地時間)。"""
     aware = local.replace(tzinfo=ZoneInfo(zone), fold=0)
     beijing = aware.astimezone(timezone(timedelta(hours=8))).replace(tzinfo=None)
-    return beijing, local - (aware.dst() or timedelta())
+    if not aware.dst():
+        return beijing, local
+    return beijing, beijing + timedelta(hours=STANDARD[zone] - 8)
 
 
 def ganzhi(n):

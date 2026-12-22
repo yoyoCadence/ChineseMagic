@@ -1,6 +1,6 @@
 # 搖個籤 · ChineseMagic
 
-繁體中文的個人術數工作台。三套 Python 排盤核心在瀏覽器的 Web Worker 內運行。易經三錢法使用瀏覽器原生 JavaScript。出生資料與提問留在裝置。預設時區為 Asia/Taipei。
+繁體中文的個人術數工作台。排盤與起卦全部用原生 JavaScript 在瀏覽器裡計算，沒有伺服器端程式。出生資料與提問留在裝置。預設時區為 Asia/Taipei。
 
 ## 使用
 
@@ -25,39 +25,24 @@
 
 ## 本機啟動
 
-需要 Linux、Python 3.10 以上與系統時區資料，首次建置會下載兩個有 SHA-256 驗證的固定版本套件。之後使用本地快取。
+`dist/` 就是完整的網站，不需要建置。
 
 ```sh
-python scripts/build.py
-python -m http.server 8000 --directory dist
+python3 -m http.server 8000 --directory dist
 ```
 
-開啟 http://localhost:8000 。部署時將整個 dist 目錄（包含產生的 runtime）放在同一個來源，並允許 WebAssembly 與同源 Worker，步驟與驗收見 [docs/deployment.md](docs/deployment.md)。第一次排盤才載入執行環境。
+開啟 http://localhost:8000 。部署與驗收見 [docs/deployment.md](docs/deployment.md)。
 
 ## 驗證
 
 ```sh
-node tests/engine-smoke.cjs
-node tests/display-smoke.mjs
-node tests/hexagram-art-smoke.mjs
-node tests/hexagram-research-smoke.mjs
-node tests/iching-smoke.mjs
-node tests/iching-reading-smoke.mjs
-node tests/iching-topics-smoke.mjs
-node tests/iching-verdict-smoke.mjs
-node tests/iching-variants-smoke.mjs
-node tests/meihua-smoke.mjs
-node tests/yarrow-smoke.mjs
-node tests/instant-cast-smoke.mjs
-node tests/mobile-install-smoke.mjs
-node tests/update-smoke.mjs
-node tests/note-backup-smoke.mjs
+for test in tests/*.mjs; do node "$test" || echo "失敗：$test"; done
 node tests/browser-smoke.cjs
 ```
 
-`engine-smoke.cjs` 與 `browser-smoke.cjs` 需要先執行 `python scripts/build.py` 產生 runtime。`browser-smoke.cjs` 另外需要 Playwright：`npm install --no-save playwright@1.63.0`，再執行 `npx playwright install chromium`。
+`tests/*.mjs` 只需要 Node.js 22。`browser-smoke.cjs` 另外需要 Playwright：`npm install --no-save playwright@1.63.0`，再執行 `npx playwright install chromium`。
 
-每次推送時，GitHub Actions（`.github/workflows/test.yml`）會檢查 `sw.js` 版本並執行以上全部測試。放在 `tests/` 的新 `.mjs` 測試會自動納入。
+每次推送時，GitHub Actions（`.github/workflows/test.yml`）會檢查 `sw.js` 版本、執行以上全部測試，並用獨立來源重新比對排盤核心（見 [docs/engine-verification.md](docs/engine-verification.md)）。放在 `tests/` 的新 `.mjs` 測試會自動納入。
 
 固定計算、口徑與授權見 [THIRD_PARTY.md](THIRD_PARTY.md)。固定盤面與傳統詮釋分開呈現，使用者可檢視完整計算結果。
 
@@ -73,7 +58,7 @@ node tests/browser-smoke.cjs
 
 網站以 service worker（`dist/sw.js`）快取目前版本，離線也能開啟並排盤。部署新版後，已開過網站的手機在下次開啟或回到前景時會下載新版，頁面底部出現「更新」；按下後重新載入，回訪使用者第一次看到新版時會跳出一次更新公告。第一次使用的人只看使用聲明。設定頁可手動檢查更新並查看完整版本紀錄。
 
-排盤核心在瀏覽器裡用 Python（Pyodide）執行，第一次約下載 6.7 MB（壓縮後）。計算不到 0.1 秒，等待幾乎都在下載與啟動，所以選好奇門、八字、紫微，或梅花起卦（要換算農曆）時，就先在背景準備。Pyodide 另存一份快取，網站更新時不重新下載；只用三錢或揲蓍的人不會下載。
+排盤核心在 `dist/engine/`，壓縮後約 140 KB，選了術數才載入。它和其他檔案一樣預存在裝置，所以離線也能排盤。2026-12-22 以前用 Python（Pyodide）執行，要下載 6.7 MB 並等待啟動。
 
 每次發布：
 

@@ -11,7 +11,7 @@ import {examples} from "./examples.js";
 import {chartHTML,dataFor,row} from "./charts.js";
 import {esc,trad} from "./text.js";
 
-let kind="iching",page="desk",sequence=0,worker,engineReady=false,working=false;
+let kind="iching",page="desk",working=false;
 const results={},drafts={};
 const coinThrows = [];
 const yarrowTurns = [];
@@ -67,28 +67,17 @@ function draw(){
  };
  document.dispatchEvent(new Event("chartdraw"));
 }
-// 下載並啟動排盤程式要好幾秒，計算本身不到 0.1 秒。所以選好術數就先在背景準備，填完資料時通常已經好了。
-function engineWorker(){
- if(worker)return worker;
- const w=worker=new Worker("engine-worker.js", { type: "module" });
- engineReady=false;
- w.addEventListener("message",e=>{if(e.data.ready&&worker===w){engineReady=true;if(!working)return;if(kind==="iching")updateIchingForm();else $("#submit").textContent=castingText()}});
- w.addEventListener("error",()=>{w.terminate();if(worker===w)worker=null});
- return w;
-}
-function prepareEngine(){if(!navigator.connection?.saveData)engineWorker().postMessage({kind:"prepare"})}
-const castingText=()=>engineReady?"正在本機排盤…":"正在啟動排盤程式，請稍候…";
-function runEngine(type,input){
- if(type==="iching")return Promise.resolve(castHexagram(input.values));
- const w=engineWorker(),id=++sequence;
- return new Promise((resolve,reject)=>{const cleanup=()=>{clearTimeout(timeout);w.removeEventListener("message",msg);w.removeEventListener("error",fail)};
- const msg=e=>{if(e.data.id!==id)return;cleanup();if(e.data.error)reject(Error(trad(e.data.error)));else resolve(e.data.result)};
- const fail=()=>{cleanup();w.terminate();if(worker===w)worker=null;reject(Error("排盤引擎未能載入，請重新起盤。"))};
- const timeout=setTimeout(fail,90000);w.addEventListener("message",msg);w.addEventListener("error",fail);w.postMessage({id,kind:type,input})});
+// 排盤核心約 140 KB（壓縮後），用到才載入。選好術數就先載，填完資料時已經好了。
+const loadEngine=()=>import("./engine/index.js").catch(()=>{throw Error("排盤程式沒有載入。請確認網路，再重新整理頁面。")});
+const prepareEngine=()=>{loadEngine().catch(()=>{})};
+async function runEngine(type,input){
+ if(type==="iching")return castHexagram(input.values);
+ const {buildChart}=await loadEngine();
+ try{return buildChart(type,input)}catch(e){throw Error(trad(e.message))}
 }
 $("#form").onsubmit=async e=>{e.preventDefault();if(working)return;const k=kind;
  if(k==="iching"){await submitIching();return}
- try{const f=collect(k);working=true;$("#submit").disabled=true;$("#submit").textContent=castingText();$("#error").textContent="";const result=await runEngine(k,f.input);results[k]={kind:k,...f,result,demo:false};draw();toast("排盤完成");document.dispatchEvent(new Event("chartready"));if(matchMedia("(max-width:690px)").matches&&page==="desk")$("#result").scrollIntoView({block:"start"})}
+ try{const f=collect(k);working=true;$("#submit").disabled=true;$("#submit").textContent="正在排盤…";$("#error").textContent="";const result=await runEngine(k,f.input);results[k]={kind:k,...f,result,demo:false};draw();toast("排盤完成");document.dispatchEvent(new Event("chartready"));if(matchMedia("(max-width:690px)").matches&&page==="desk")$("#result").scrollIntoView({block:"start"})}
  catch(e){$("#error").textContent=e.message}finally{working=false;$("#submit").disabled=false;$("#submit").textContent=k==="qimen"?"起局排盤　→":"建立命盤　→"}};
 $("#systems").onclick=e=>{const b=e.target.closest("[data-kind]");if(b)setKind(b.dataset.kind)};
 $("nav").onclick = event => {
@@ -122,7 +111,7 @@ function ichingExtras(record) {
 function bindIching() {
  const method = $("#castmethod");
  $("#instant-cast").onclick = () => results.iching ? showCastResult() : submitIching(true);
- // 梅花要換算農曆，也用得到排盤程式。
+ // 梅花要換算農曆，也用得到排盤核心。
  const prepareMeihua = () => { if (isMeihua(method.value) && !results.iching) prepareEngine(); };
  prepareMeihua();
  method.onchange = () => {
@@ -173,7 +162,6 @@ function updateIchingForm() {
  const yarrow = method === "yarrow";
  const completed = Boolean(results.iching);
  const locked = working || completed;
- const starting = working && isMeihua(method) && !engineReady;
  $("#castmethod").disabled = coinThrows.length > 0 || yarrowTurns.length > 0 || locked;
  $("#question").readOnly = coinThrows.length > 0 || yarrowTurns.length > 0 || locked;
  $("#coin-progress").hidden = method !== "coins";
@@ -203,7 +191,7 @@ function updateIchingForm() {
  $("#submit").disabled = locked;
  $("#submit").hidden = completed;
  $("#instant-cast").disabled = working;
- $("#instant-cast").textContent = starting ? castingText() : working ? "正在起卦…" : completed ? "回到本次結果 →" : "一鍵起卦 →";
+ $("#instant-cast").textContent = working ? "正在起卦…" : completed ? "回到本次結果 →" : "一鍵起卦 →";
  $("#cast-method-name").textContent = {yarrow:"大衍揲蓍",manual:"實擲三錢",coins:"模擬三錢","meihua-time":"梅花時占","meihua-observation":"梅花取數"}[method];
  $("#instant-hint").textContent = completed ? "查看卦卡、行動提示，或儲存手記。" : {
   coins: "電腦一次模擬剩餘擲錢步驟。",
@@ -212,7 +200,7 @@ function updateIchingForm() {
   "meihua-time": "沿用已填的時刻。留白時取此刻。",
   "meihua-observation": "沿用已填的時間與數字，空白時間取此刻，空白數字由程式抽取。"
  }[method];
- $("#submit").textContent = starting ? castingText() : working ? "正在換算農曆…" : completed ? "起卦完成"
+ $("#submit").textContent = working ? "正在換算農曆…" : completed ? "起卦完成"
   : method === "coins" ? "擲銅錢 · " + linePositions[coinThrows.length]
   : yarrow ? (yarrowTurns.length === turnsPerCast - 1 ? "記錄最後一變並排卦" : "記下這一變")
   : "排出本卦與變卦";

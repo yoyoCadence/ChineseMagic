@@ -39,6 +39,7 @@ function draw(){
  const r=active();
  const reading=kind==="iching"?selectIChingReading(r.result):null;
  $("#result").hidden=Boolean(reading&&r.demo);
+ $(".desk-jumps").hidden=r.demo;
  $("#desk").classList.toggle("has-iching-result",Boolean(reading&&!r.demo));
  $("#result").innerHTML=reading
   ? (r.demo?"":ichingChart(r.result,false,{...ichingExtras(r),reading,topic:r.topic,question:r.question}))
@@ -88,7 +89,7 @@ async function runEngine(type,input){
 }
 $("#form").onsubmit=async e=>{e.preventDefault();if(working)return;const k=kind;
  if(k==="iching"){await submitIching();return}
- try{const f=collect(k);working=true;$("#submit").disabled=true;$("#submit").textContent="正在排盤…";$("#error").textContent="";const result=await runEngine(k,f.input);results[k]={kind:k,...f,result,demo:false};draw();persist();toast("排盤完成");document.dispatchEvent(new Event("chartready"));if(matchMedia("(max-width:690px)").matches&&page==="desk")$("#result").scrollIntoView({block:"start"})}
+ try{const f=collect(k);working=true;$("#submit").disabled=true;$("#submit").textContent="正在排盤…";$("#error").textContent="";const result=await runEngine(k,f.input);results[k]={kind:k,...f,result,demo:false};draw();persist();document.dispatchEvent(new Event("chartready"));if(matchMedia("(max-width:690px)").matches&&page==="desk")$("#result").scrollIntoView({block:"start"})}
  catch(e){$("#error").textContent=e.message}finally{working=false;$("#submit").disabled=false;$("#submit").textContent=k==="qimen"?"起局排盤　→":"建立命盤　→"}};
 $("#systems").onclick=e=>{const b=e.target.closest("[data-kind]");if(b)setKind(b.dataset.kind)};
 $("nav").onclick = event => {

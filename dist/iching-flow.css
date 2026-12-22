@@ -166,11 +166,6 @@
 }
 
 @media (max-width:690px) {
-  .iching-desk .hero { min-height:84px; padding-block:8px; }
-  .iching-desk .hero h1 { font-size:1.625rem; }
-  .iching-desk .hero p { display:none; }
-  .iching-desk .guidebutton { min-height:32px; margin-top:4px; }
-  .iching-desk .workspace { margin-top:10px; }
   .cast-result-actions button { padding-inline:6px; }
 }
 @media (max-width:360px) {

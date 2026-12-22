@@ -177,6 +177,35 @@ const cases = {
     await other.close();
   },
 
+  async "手機不用捲動就按得到送出，字和按鈕夠大"(page, site) {
+    await page.setViewportSize({ width: 430, height: 739 });
+    await quiet(page);
+    await page.goto(site.url);
+    await dismiss(page);
+    const check = name => page.evaluate(label => {
+      const seen = element => element.offsetParent && element.getClientRects().length;
+      const texts = [...document.querySelectorAll("main *")].filter(element => seen(element) && !["OPTION", "SUP"].includes(element.tagName)
+        && [...element.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()));
+      const small = texts.filter(element => parseFloat(getComputedStyle(element).fontSize) < 12).map(element => element.textContent.trim().slice(0, 20));
+      const flat = [...document.querySelectorAll("button, summary, select, nav a")].filter(element => seen(element) && element.getBoundingClientRect().height < 44)
+        .map(element => element.textContent.trim().slice(0, 20));
+      return { label, small, flat, wide: document.documentElement.scrollWidth > innerWidth };
+    }, name).then(result => assert.deepEqual(result, { label: name, small: [], flat: [], wide: false }));
+    const above = async id => {
+      const [button, nav] = [await page.locator(id).boundingBox(), await page.locator(".bar nav").boundingBox()];
+      assert.ok(button.y + button.height <= nav.y, id + " 被擋住或在畫面外");
+    };
+    await above("#instant-cast");
+    await check("易經");
+    for (const kind of ["qimen", "ziwei", "bazi"]) {
+      await page.click(`[data-kind="${kind}"]`);
+      await above("#submit");
+      await check(kind);
+    }
+    await page.click('[data-page="journal"]');
+    await check("手記");
+  },
+
   async "同一件事再起卦會先提醒"(page, site) {
     await quiet(page);
     await page.goto(site.url);

@@ -60,6 +60,13 @@ function showJournal(){
  };
  $("#importfile").onchange=e=>{const input=e.target;if(input.files[0])importNotes(input.files[0]).finally(()=>{input.value=""})};
 }
+// 宮位自己的大限可能在幾十年後，對照已發生的事要用查詢那一年走到的大限。
+const palaceName=name=>name==="命宫"?name:name+"宫";
+function currentDecade(h){
+ if(!h)return "";
+ const now=`${h.query_lunar_year} 年虛歲 ${h.nominal_age}`,d=h.decadal;
+ return d?`${now}，走的是虛歲 ${d.start_age} 至 ${d.end_age} 的大限，落在${palaceName(d.natal_palace)}。要拿發生過的事對照，請用這十年。`:`${now}，還沒進入第一個大限。`;
+}
 function focusText(c){
  const r=c.result,t=c.theme;
  if(c.kind==="iching")return "";
@@ -69,7 +76,7 @@ function focusText(c){
  }
  if(c.kind==="ziwei"){
  const palace=({"職涯選擇":"官禄","專案推進":"官禄","人際溝通":"交友","投資紀律":"财帛"})[t]||"命宫",p=r.chart.palaces.find(x=>x.name===palace);
- return `依問題主題可先看${p.name}，主星${p.major_stars.map(s=>s.name).join("、")||"未入本宮"}。此宮大限為虛歲${p.decadal.start_age}至${p.decadal.end_age}，可將已知事件與這段期間交叉對照。`;
+ return `依問題主題可先看${palaceName(p.name)}，主星${p.major_stars.map(s=>s.name).join("、")||"未入本宮"}。${currentDecade(r.horoscope)}`;
  }
  const p=r.pillars.month;return `月柱為${p.ganzhi}，${p.zhi}中藏${p.hide_gan.map(x=>x.gan+"（"+x.shishen+"）").join("、")}。判斷日主強弱還須合看通根與全盤生剋，單靠五行數量不足以定喜忌。`;
 }

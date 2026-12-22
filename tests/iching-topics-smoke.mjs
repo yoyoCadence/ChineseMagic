@@ -30,7 +30,7 @@ assert.match(chart, /健康結果[\s\S]*用藥清單[\s\S]*系統選出的卦爻
 assert.match(chart, /&lt;我的問題&gt;/);
 assert.match(ichingChart(castHexagram([7, 7, 7, 7, 7, 7]), false), /主讀<\/strong>\s+本卦 · 乾 · 卦辭/);
 const form = ichingForm();
-assert.match(form, /id="instant-cast"[\s\S]*id="cast-question"[\s\S]*id="cast-settings"/);
+assert.match(form, /id="question"[\s\S]*id="cast-topic"[\s\S]*id="instant-cast"[\s\S]*id="cast-settings"/);
 assert.ok(!Object.hasOwn(observation, "topic"));
 for (const hexagram of hexagrams) {
   const refs = [

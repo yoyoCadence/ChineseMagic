@@ -89,6 +89,7 @@ const cases = {
     // service worker 會在背景預存全部檔案，所以看頁面自己載入了什麼。
     const loaded = () => page.evaluate(name => performance.getEntriesByType("resource").some(entry => entry.name.endsWith(name)), core);
     assert.equal(await loaded(), false, "易經三錢用不到排盤核心");
+    for (const id of ["#question", "#cast-topic", "#instant-cast"]) assert.ok(await page.locator(id).isVisible(), id + " 不用展開就看得到");
     for (const [kind, tiles] of [["qimen", 9], ["ziwei", 12], ["bazi", 4]]) {
       await page.click(`[data-kind="${kind}"]`);
       if (kind === "qimen") await page.fill("#question", "試排");
@@ -96,12 +97,17 @@ const cases = {
         await page.fill("#date", "1990-05-15");
         await page.fill("#time", "10:00");
         await page.selectOption("#gender", "女");
+        await page.fill("#year", "2026");
       }
       await page.click("#submit");
       await page.getByText("本次盤局").waitFor();
       assert.equal(await page.locator("#chartgrid .tile").count(), tiles, kind);
       assert.equal(await page.textContent("#error"), "");
       assert.doesNotMatch(await page.textContent("#result"), /undefined|NaN/);
+      if (kind === "ziwei") {
+        const decade = (await page.textContent("#result .reading")).match(/2026 年虛歲 37，走的是虛歲 (\d+) 至 (\d+) 的大限/);
+        assert.ok(decade && decade[1] <= 37 && decade[2] >= 37, "要對照的是查詢那一年走到的大限");
+      }
     }
     assert.equal(await loaded(), true);
     await page.click('[data-kind="iching"]');

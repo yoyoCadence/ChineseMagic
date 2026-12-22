@@ -59,7 +59,7 @@ function banner(worker) {
     bar = document.createElement("div");
     bar.className = "update-banner";
     bar.setAttribute("role", "status");
-    bar.innerHTML = `<p><strong>搖個籤有新版本</strong><span>更新會重新載入頁面，尚未儲存的卦象與排盤會清除。</span></p>
+    bar.innerHTML = `<p><strong>搖個籤有新版本</strong><span>更新會重新載入頁面，剛排的結果會保留。</span></p>
       <button class="primary" type="button" data-update-now>更新</button>
       <button class="linebtn" type="button" data-update-later>稍後</button>`;
     document.body.append(bar);

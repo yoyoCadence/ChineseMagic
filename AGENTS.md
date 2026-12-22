@@ -18,6 +18,7 @@
 - `dist/` 就是網站原始碼，純 HTML、CSS、JavaScript module，沒有打包步驟，也沒有 npm 套件。
 - `dist/engine/` 是排盤核心，入口是 `index.js`。`clock.js` 管時區、夏令時、真太陽時與輸入檢查，`bazi.js`、`qimen.js`、`ziwei.js`、`meihua-calendar.js` 各管一套。`lunar.js` 是曆法套件原檔，不要改；`timezones.js` 由 `scripts/build-timezones.py` 產生，不要手改。
 - `dist/app.js` 是首頁主流程，`personal.js` 管手記，`iching*.js` 是易經，`meihua.js` 是梅花，`yarrow.js` 是揲蓍，`update.js` 與 `sw.js` 是更新機制。
+- `session.js` 把還沒存的結果與表單暫存在 sessionStorage，只留到關閉分頁。
 - 手記存在使用者瀏覽器的 localStorage，鍵以 `xuanguan` 開頭。舊手記必須一直讀得出來，改資料格式時要處理沒有新欄位的紀錄。`tests/legacy-notes.json` 是舊版實際產生的手記，不要更新它來配合新程式。匯入備份在 `note-backup.js`，只新增，不覆寫。Safari 會清除 7 天沒有互動的網站資料（[WebKit](https://webkit.org/tracking-prevention/)），主畫面版例外，但資料與 Safari 分開。
 
 合併到 `main` 不會自動上線，部署與驗收見 [docs/deployment.md](docs/deployment.md)。

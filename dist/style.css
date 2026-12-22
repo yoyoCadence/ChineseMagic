@@ -394,3 +394,5 @@
 .qimen-answer blockquote a { font-size:.875rem; }
 .qimen-answer .more { margin-top:10px; }
 @media (max-width:690px) { .answer-line { grid-template-columns:1fr; } }
+.detailrow > span { min-width:0; }
+.termnote { display:block; margin-top:2px; color:var(--muted); font-size:.875rem; line-height:1.6; }

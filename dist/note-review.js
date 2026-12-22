@@ -3,7 +3,7 @@ import { dataFor } from "./charts.js";
 import { systems } from "./forms.js";
 import { readingVerdict } from "./iching-interpretations.js";
 import { referenceLabel, selectIChingReading } from "./iching-reading.js";
-import { topicFocus, topicLabel } from "./iching-topics.js";
+import { seasonText, topicFocus, topicLabel } from "./iching-topics.js";
 import { qimenAnswer, qimenAnswerLines } from "./qimen-answers.js";
 import { trad } from "./text.js";
 
@@ -56,7 +56,7 @@ export const noteReading = safely(note => {
   if (note.kind !== "iching") return (note.kind === "qimen" && qimenAnswerLines(note.result, note.theme)) || [trad(dataFor(note.kind, note.result).reading)];
   const reading = selectIChingReading(note.result), ref = reading.references[0], focus = topicFocus(reading, note.topic);
   const answer = reading.tiyong
-    ? `所問之事${reading.tiyong.stages[0].relation}（${reading.tiyong.stages[0].note}），結果${reading.tiyong.stages.at(-1).relation}（${reading.tiyong.stages.at(-1).note}）。`
+    ? `所問之事${reading.tiyong.stages[0].relation}（${reading.tiyong.stages[0].note}），結果${reading.tiyong.stages.at(-1).relation}（${reading.tiyong.stages.at(-1).note}）。${seasonText(reading, note.topic)}`
     : focus?.outcome ?? readingVerdict(ref).meaning;
   return [answer, focus && "可以先做：" + focus.interpretation, trad(referenceLabel(ref)) + "：" + ref.text.replace(/^(?:[初上六九二三四五]{2}|用[六九])：/, "")].filter(Boolean);
 }, () => []);

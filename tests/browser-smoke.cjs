@@ -119,6 +119,7 @@ const cases = {
     await page.click("#skip-reveal");
     await page.locator("#result .cast-answer, #result .topic-focus").first().waitFor();
     assert.equal(await page.textContent("#error"), "");
+    assert.match(await page.textContent("#result"), /月令　[子丑寅卯辰巳午未申酉戌亥]月（依節氣）[木火土金水]旺/);
   },
 
   async "重新整理後結果與生辰還在，關掉分頁就清除"(page, site) {

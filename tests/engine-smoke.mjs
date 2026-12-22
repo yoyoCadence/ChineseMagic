@@ -64,6 +64,12 @@ const late = meihua("2026-02-16T23:30");
 assert.deepEqual([late.day, late.hour], [29, 23]);
 assert.deepEqual(lunar(late.nextDay), [2026, "午", 1, 1, false]);
 assert.ok(!("nextDay" in meihua("2026-02-17T00:00")));
+// 看盛衰用的月支依交節的實際瞬間。2026 年立春是 UTC+8 的 2 月 4 日 4 時 2 分，早於農曆正月。
+for (const [civil, timezone, month] of [
+  ["2026-02-04T04:00", "Asia/Taipei", "丑"], ["2026-02-04T04:04", "Asia/Taipei", "寅"],
+  ["2026-02-03T15:00", "America/New_York", "丑"], ["2026-02-03T15:04", "America/New_York", "寅"],
+  ["2025-08-06T12:00", "Asia/Taipei", "未"], ["2025-08-08T12:00", "Asia/Taipei", "申"] // 同在閏六月，立秋前後不同
+]) assert.equal(meihua(civil, timezone).monthBranch, month, `${timezone} ${civil}`);
 
 // 夏令時不都是一小時。IANA：香港 1941 年 10 至 12 月是標準時間加 30 分，倫敦戰時夏季加 2 小時，新加坡 1933 至 1935 年加 20 分。
 for (const [civil, timezone, standard] of [

@@ -11,7 +11,7 @@ const qimeng = {
   source: "https://www.shidianguji.com/zh/book/SK0061/chapter/1l9qr24ok8562"
 };
 const meihua = {
-  version: "meihua-tiyong-v1",
+  version: "meihua-tiyong-v2",
   name: "《梅花易數》體用法",
   source: "https://zh.wikisource.org/zh-hant/梅花易數/卷二#體用總訣"
 };
@@ -56,6 +56,32 @@ export function tiyongTrend(stages) {
   return first === last ? "" : first === "good" ? "先吉後凶" : "先凶後吉";
 }
 
+// 體卦盛衰。月份依節氣，擁有者 2026-12-22 決定。規則與出處見 docs/meihua-season.md。
+const MONTHS = { 寅: "木", 卯: "木", 巳: "火", 午: "火", 申: "金", 酉: "金", 亥: "水", 子: "水", 辰: "土", 戌: "土", 丑: "土", 未: "土" };
+const seasonSource = "https://zh.wikisource.org/zh-hant/梅花易數/卷二#衰旺論";
+
+// others 依序是用、互下、互上、變的五行。月令不旺也不衰時原文沒有列，回傳空的 text。
+export function bodySeason(body, monthBranch, others) {
+  const month = MONTHS[monthBranch];
+  if (!month) return null;
+  const strong = month === body, weak = controls[month] === body;
+  const helped = others.some(other => generates[other] === body), pressed = others.filter(other => controls[other] === body).length;
+  const [meaning, quote] = strong && pressed > 1 ? ["底氣足，但阻力太多，不要硬撐", "氣旺而又逢生則吉，重遇克則凶。"]
+    : strong && helped ? ["底氣足，又有助力", "氣旺而又逢生則吉，重遇克則凶。"]
+    : strong ? ["底氣足", "體盛則吉，體衰則凶。"]
+    : weak && helped ? ["底氣弱，但有人幫", "體衰而有生體之卦，則衰稍解。"]
+    : weak && pressed ? ["底氣弱，又受壓，先不要硬碰", "若體衰而逢克，則其凶甚矣。"]
+    : weak ? ["底氣弱，先求穩", "體盛則吉，體衰則凶。"] : [];
+  const [use, ...rest] = others, all = element => rest.every(other => other === element);
+  // 原文的例子是「互變皆金」，所以三個都同類才算黨多。
+  const party = all(body) ? "互卦和變卦都和體卦同類，原文稱「體之黨多」，體勢更盛。"
+    : all(use) ? "互卦和變卦都和用卦同類，原文稱「用之黨多」，體勢轉衰。" : "";
+  return {
+    month: `${monthBranch}月（依節氣）${month}旺`, state: strong ? "旺" : weak ? "衰" : "", party, source: seasonSource,
+    text: meaning ? `體卦代表你，屬${body}，在${monthBranch}月正${strong ? "旺" : "衰"}：${meaning}。` : "", quote: quote ?? ""
+  };
+}
+
 function tiyong(result, position) {
   const useSide = position <= 3 ? "lower" : "upper";
   const bodySide = position <= 3 ? "upper" : "lower";
@@ -69,6 +95,8 @@ function tiyong(result, position) {
   const format = trigram => trigram + elements[trigram];
   return {
     body: (bodySide === "upper" ? "上卦" : "下卦") + " " + format(body),
+    // 2026.12.22.14 以前的手記沒有月支，不補算。
+    season: bodySeason(elements[body], result.calculation?.calendar?.monthBranch, stages.map(([, , other]) => elements[other])),
     // 互卦只列生剋，不套「諸事吉／凶」：它還會助長或削弱用卦。卷一〈觀梅占〉互巽為體所克，
     // 原書卻斷其「復起離火，則克體之卦氣盛」。
     stages: stages.map(([name, role, other]) => ({
@@ -164,12 +192,19 @@ export function readingTextHTML(ref) {
   </div>`;
 }
 
+function seasonHTML(season) {
+  if (!season) return "<p>這一卦沒有記下月份，沒有推算體卦盛衰。</p>";
+  return `<p>月令　${esc(season.month)}。${esc(season.text || "體卦不旺也不衰，原文沒有另下斷語。")}${esc(season.party)}</p>
+    ${season.quote ? `<p class="hint">《梅花易數》：「${esc(season.quote)}」　${link(season.source, "原文")}</p>` : ""}`;
+}
+
 export function readingFocusHTML(reading) {
   const context = reading.tiyong ? `<div class="reading-body"><h4>體、用與後續變化</h4>
     <p>體卦 ${esc(reading.tiyong.body)}</p>
     <ul>${reading.tiyong.stages.map(stage => `<li>${esc(stageText(stage))}</li>`).join("")}</ul>
     ${tiyongTrend(reading.tiyong.stages) ? `<p>用、變相較：${tiyongTrend(reading.tiyong.stages)}</p>` : ""}
-    <p class="hint">體卦代表問事的人或主體。用卦是所問的事，互卦是中段，變卦是結果。括號內是〈體用總訣〉的傳統判語。互卦可能助長或削弱用卦，所以只列生剋。原典還要看體卦當令盛衰，以及互變偏向體或用，本站沒有推算這兩項。</p></div>` : "";
+    ${seasonHTML(reading.tiyong.season)}
+    <p class="hint">體卦代表問事的人或主體。用卦是所問的事，互卦是中段，變卦是結果。括號內是〈體用總訣〉的傳統判語。互卦可能助長或削弱用卦，所以只列生剋。盛衰看體卦的五行在這個月旺不旺，說的是卦，不是身體狀況。</p></div>` : "";
   return `<section class="yao-focus" aria-labelledby="yao-focus-title">
     <div class="yao-focus-head"><h3 id="yao-focus-title">本次主讀與白話解析</h3>${link(reading.profile.source, reading.profile.name)}</div>
     <p class="hint">${esc(reading.guidance)}</p>
@@ -193,7 +228,8 @@ export function lineDetailHTML(hexagram, position, side, isMoving, selected) {
 export function readingFocusText(reading) {
   const context = reading.tiyong
     ? [`體卦 ${reading.tiyong.body}`, ...reading.tiyong.stages.map(stageText),
-      tiyongTrend(reading.tiyong.stages) && `用、變相較 ${tiyongTrend(reading.tiyong.stages)}`, "未推算體卦當令盛衰與體黨、用黨多寡"].filter(Boolean) : [];
+      tiyongTrend(reading.tiyong.stages) && `用、變相較 ${tiyongTrend(reading.tiyong.stages)}`,
+      reading.tiyong.season ? `月令 ${reading.tiyong.season.month}。${reading.tiyong.season.text || "體卦不旺也不衰。"}${reading.tiyong.season.party}` : "沒有記下月份，未推算體卦盛衰"].filter(Boolean) : [];
   return [
     `這次採 ${reading.profile.name}（${reading.profile.version}）。`,
     reading.guidance, ...context,

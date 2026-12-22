@@ -35,5 +35,5 @@ The browser runs Pyodide 314.0.8 (MPL-2.0, https://github.com/pyodide/pyodide/tr
 
 - [奧勒岡大學站點的三錢法說明](https://hexadecimal.uoregon.edu/ching/explain.html)用於確認六爻從下往上、6 為老陰、9 為老陽以及兩者的翻轉方式。起卦與查表使用專案原生 JavaScript。線上起卦每次使用瀏覽器 Web Crypto 取得三枚等機率的二值結果。
 - 文王卦序先依[維基文庫《周易》六十四卦表](https://zh.wikisource.org/wiki/Special:PermanentLink/7907208)及 [Unicode U+4DC0–U+4DFF](https://www.unicode.org/charts/nameslist/n_4DC0.html)核對，再把六十四組卦形逐一與 [The Hexagrams v1.0.0](https://thehexagrams.com/iching-data/) 的 CC0 二進位卦形比對。
-- `dist/hexagrams.js` 保存公版《周易》的 64 則卦辭、384 則爻辭及乾坤用九、用六。字形及標點依維基文庫各頁版本，逐筆保留頁面版本連結。取用經文區，排除現代釋文、註解及異文提示。各爻標籤與卦形的陰陽逐一核對。
+- `dist/hexagrams.js` 保存公版《周易》的 64 則卦辭、384 則爻辭及乾坤用九、用六。字形及標點依維基文庫各頁版本，逐筆保留頁面版本連結。取用經文區，排除現代釋文、註解及異文提示。各爻標籤與卦形的陰陽逐一核對。2026-12-22 與[易學網收錄的朱熹《周易本義》](https://www.eee-learning.com/book/juicy01)逐字比對，卦辭全同，27 條爻辭用字不同，列在 `dist/iching-text-variants.js` 並顯示於原文下方。純字形異體不列。經文底本沒有改動。
 - 多爻同變時並列本卦動爻、兩卦卦辭及可點開的爻辭，讓使用者自行選擇取辭口徑。

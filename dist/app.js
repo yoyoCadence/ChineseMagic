@@ -151,6 +151,14 @@ function showCastResult() {
  $("#result").scrollIntoView({block:"start"});
  $("#cast-result-title").focus({preventScroll:true});
 }
+// 從命盤帶著問題過來。已經有卦時先收起來，還找得回來。
+function askIChing(question, topic) {
+ setKind("iching");
+ resetIching(true);
+ $("#question").value = question;
+ $("#cast-topic").value = readingTopic(topic);
+ persist();
+}
 // 重複問同一件事時先提醒。已經開始擲錢或分策就不打斷。
 function warnRepeat(instant) {
  if (repeatAllowed || coinThrows.length || yarrowTurns.length) return false;
@@ -347,4 +355,4 @@ setKind(kind);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persist()});
 window.addEventListener("pagehide",persist);
 
-export {active,modal,toast,setKind,setPage,draw,runEngine,persist};
+export {active,modal,toast,setKind,setPage,draw,runEngine,persist,askIChing};

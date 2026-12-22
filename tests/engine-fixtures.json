@@ -239,9 +239,10 @@
       "dayun.start": {
         "years": 3,
         "months": 1,
-        "days": 10,
+        "days": 7,
         "hours": 0,
-        "solar_date": "1993-06-25"
+        "solar_date": "1993-06-22",
+        "precision": "minute"
       },
       "liunian": {
         "year": 2026,
@@ -679,9 +680,10 @@
       "dayun.start": {
         "years": 0,
         "months": 0,
-        "days": 10,
-        "hours": 0,
-        "solar_date": "2026-02-13"
+        "days": 4,
+        "hours": 18,
+        "solar_date": "2026-02-08",
+        "precision": "minute"
       }
     }
   },
@@ -717,6 +719,57 @@
       "warnings": [
         "2026-07-01 11:30 在 America/New_York 处于夏令时（快 1 小时），时辰已按标准时间 2026-07-01 10:30 排；若输入的已是标准时间，请改回钟表时间重排。"
       ]
+    }
+  },
+  {
+    "name": "紐約跨年出生（虛歲以當地出生年計）",
+    "kind": "bazi",
+    "input": {
+      "location": {
+        "timezone": "America/New_York"
+      },
+      "gender": "男",
+      "birth_time": "1990-12-31 20:00",
+      "query_year": 2010
+    },
+    "expected": {
+      "dayun.start": {
+        "years": 1,
+        "months": 7,
+        "days": 7,
+        "hours": 8,
+        "solar_date": "1992-08-08",
+        "precision": "minute"
+      },
+      "liunian": {
+        "year": 2010,
+        "ganzhi": "庚寅",
+        "age": 21,
+        "dayun_ganzhi": "庚寅"
+      },
+      "dayun.periods.0.start_year": 1990,
+      "dayun.periods.1.start_age": 3
+    }
+  },
+  {
+    "name": "交運計算跨過夏令時切換",
+    "kind": "bazi",
+    "input": {
+      "location": {
+        "timezone": "America/New_York"
+      },
+      "gender": "女",
+      "birth_time": "2026-03-20 12:00"
+    },
+    "expected": {
+      "dayun.start": {
+        "years": 5,
+        "months": 0,
+        "days": 10,
+        "hours": 2,
+        "solar_date": "2031-03-30",
+        "precision": "minute"
+      }
     }
   }
 ]

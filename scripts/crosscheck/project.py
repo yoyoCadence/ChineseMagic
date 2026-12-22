@@ -13,6 +13,8 @@ def bazi(output):
         "dishi": [p["dishi"] for p in pillars],
         "direction": output["dayun"]["direction"],
         "dayun": [p["ganzhi"] for p in output["dayun"]["periods"][1:9]],
+        "start": "{} {} {}".format(output["dayun"]["start"]["solar_date"], output["dayun"]["periods"][1]["start_year"],
+                                   output["dayun"]["periods"][1]["start_age"]),
     }
 
 

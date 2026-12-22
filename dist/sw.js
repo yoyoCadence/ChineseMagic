@@ -1,6 +1,6 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.10+25f5ccfc02";
+const VERSION = "2026.12.22.11+1b813028c4";
 const PYODIDE = "314.0.8";
 const PRECACHE = [
   "./",

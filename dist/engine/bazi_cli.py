@@ -6,7 +6,8 @@
 """
 from __future__ import annotations
 
-from datetime import datetime
+from calendar import monthrange
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from lunar_python import EightChar, Lunar, Solar
@@ -28,6 +29,7 @@ from calendar_core import (
 
 DEFAULT_RULESET = "bazi-ziping-v1"
 STEMS = "甲乙丙丁戊己庚辛壬癸"
+BRANCHES = "子丑寅卯辰巳午未申酉戌亥"
 STEM_WUXING = "木木火火土土金金水水"
 
 # lunar_python EightChar 的 sect：1 = 23:00 起日柱取次日；2 = 夜子时，日柱仍取当日
@@ -88,6 +90,22 @@ def to_datetime(solar: Solar) -> datetime:
     return datetime(solar.getYear(), solar.getMonth(), solar.getDay(), solar.getHour(), solar.getMinute(), solar.getSecond())
 
 
+def dayun_start(civil: datetime, minutes: int) -> tuple[dict[str, Any], datetime]:
+    """搖個籤修改：出生到节的分钟数折成起运时间，并从当地出生时刻起算交运日。
+
+    三天折一年，等于 4320 分 1 年、360 分 1 个月、12 分 1 天、1 分 2 小时。
+    """
+    years, rest = divmod(minutes, 4320)
+    months, rest = divmod(rest, 360)
+    days, rest = divmod(rest, 12)
+    month_index = civil.month - 1 + months
+    year, month = civil.year + years + month_index // 12, month_index % 12 + 1
+    day = min(civil.day, monthrange(year, month)[1])
+    at = civil.replace(year=year, month=month, day=day) + timedelta(days=days, hours=rest * 2)
+    return {"years": years, "months": months, "days": days, "hours": rest * 2,
+            "solar_date": at.date().isoformat(), "precision": "minute"}, at
+
+
 def build_pillar(eight_char: Any, key: str) -> dict[str, Any]:
     prefix = key.capitalize()
 
@@ -138,28 +156,38 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
         warnings.append(f"出生于 {birth.year} 年立春前，年柱属上一年；大运与流年的虚岁按公历年计，比按立春/农历年算的虚岁少 1 岁，向用户报年龄时请说明。")
 
     prev_jie, next_jie = physical.getPrevJie(), physical.getNextJie()
-    instant = info["civil"].replace(tzinfo=get_zone(zone_name), fold=0)
-    jie_info = {}
+    # 先换成 UTC 再相减：同一时区的两个时间直接相减会忽略夏令时，跨过切换日就差 1 小时。
+    instant = info["civil"].replace(tzinfo=get_zone(zone_name), fold=0).astimezone(timezone.utc)
+    jie_info, jie_minutes = {}, {}
     for label, jie in (("prev_jie", prev_jie), ("next_jie", next_jie)):
         jie_at = table_time_to_zone(jie.getSolar(), zone_name)
         jie_time = jie_at.replace(tzinfo=None)
         jie_info[label] = {"name": jie.getName(), "time": jie_time.isoformat(sep=" ")}
-        hours = abs((jie_at - instant).total_seconds()) / 3600
+        seconds = abs((jie_at.astimezone(timezone.utc) - instant).total_seconds())
+        jie_minutes[label] = int(seconds // 60)
+        hours = seconds / 3600
         if hours < JIE_WARNING_HOURS:
             pillar = "年柱与月柱" if jie.getName() == "立春" else "月柱"
             warnings.append(f"出生时间距节气 {jie.getName()}（{jie_time:%Y-%m-%d %H:%M}）仅 {hours:.1f} 小时，出生时间有误差时{pillar}可能改变，请向用户确认准确时间。")
 
-    yun = yun_chart.getYun(1 if info["gender"] == "男" else 0, 1)
+    # 搖個籤修改：lunar_python 只用来取大运顺逆与干支。它以 UTC+8 的年份算虚岁，海外跨年时会差一岁，
+    # 因此交运日、年份与虚岁都从当地出生日期另算。
+    yun = yun_chart.getYun(1 if info["gender"] == "男" else 0)
+    start, start_at = dayun_start(info["civil"], jie_minutes["next_jie" if yun.isForward() else "prev_jie"])
+    birth_year = info["civil"].year
     periods = []
     for da_yun in yun.getDaYun():
+        index = da_yun.getIndex()
+        first = start_at.year + (index - 1) * 10 if index else birth_year
+        last = first + 9 if index else start_at.year - 1
         periods.append({
-            "index": da_yun.getIndex(),
+            "index": index,
             # 交运前以月柱干支为大运（references/prompt-template.md 排运规则）
             "ganzhi": da_yun.getGanZhi() or pillars["month"]["ganzhi"],
-            "start_age": da_yun.getStartAge(),
-            "end_age": da_yun.getEndAge(),
-            "start_year": da_yun.getStartYear(),
-            "end_year": da_yun.getEndYear(),
+            "start_age": first - birth_year + 1,
+            "end_age": last - birth_year + 1,
+            "start_year": first,
+            "end_year": last,
         })
 
     output: dict[str, Any] = {
@@ -177,8 +205,8 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
             "year_rule": "以立春交节时刻换年。节气表为 UTC+8，按出生的实际瞬间比较（不受真太阳时与夏令时影响）。",
             "month_rule": "以十二节交节时刻换月，月干按年上起月法。节气交接按实际瞬间判断，交节时间以所选时区显示。",
             "late_zi_rule": late_zi_text,
-            "yun_rule": "阳年男、阴年女顺排，阴年男、阳年女逆排；起运岁数 = 出生至下一个（顺）或上一个（逆）节的天数 ÷ 3（3 天 1 年、1 天 4 个月、1 个时辰 10 天）。",
-            "age_rule": "虚岁 = 公历年 − 出生公历年 + 1（lunar_python 口径，立春前出生者比农历虚岁少 1）；交运前以月柱为大运；流年 query_year 为公历年，流年干支取该年立春后的干支。",
+            "yun_rule": "阳年男、阴年女顺排，阴年男、阳年女逆排；起运时间 = 出生至下一个（顺）或上一个（逆）节的实际分钟数，依三天折一年换算（6 小时 1 个月、12 分钟 1 天、1 分钟 2 小时），交运日从当地出生时刻起算。",
+            "age_rule": "虚岁 = 公历年 − 出生地公历年 + 1（立春前出生者比农历虚岁少 1）；交运前以月柱为大运；流年 query_year 为公历年，流年干支取该年立春后的干支。",
             "time_rule": "按真太阳时排盘（经度时差 + 均时差，见 normalized_input.true_solar_time）。" if info["true_solar_time"] else "按输入时区的标准时间排时辰（夏令时已扣回），未做真太阳时校正。",
         },
         "calendar": {
@@ -194,13 +222,7 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
         "pillars": pillars,
         "dayun": {
             "direction": "顺排" if yun.isForward() else "逆排",
-            "start": {
-                "years": yun.getStartYear(),
-                "months": yun.getStartMonth(),
-                "days": yun.getStartDay(),
-                "hours": yun.getStartHour(),
-                "solar_date": table_time_to_zone(yun.getStartSolar(), zone_name).date().isoformat(),
-            },
+            "start": start,
             "periods": periods,
         },
         "warnings": warnings,
@@ -209,15 +231,14 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
     query_year = payload.get("query_year")
     if query_year not in (None, ""):
         query_year = int(query_year)
-        da_yun = next((d for d in yun.getDaYun() if d.getStartYear() <= query_year <= d.getEndYear()), None)
-        if da_yun is None:
+        period = next((p for p in periods if p["start_year"] <= query_year <= p["end_year"]), None)
+        if period is None:
             raise ValueError(f"query_year {query_year} 不在大运范围 {periods[0]['start_year']}-{periods[-1]['end_year']} 内")
-        liu_nian = next(n for n in da_yun.getLiuNian() if n.getYear() == query_year)
         output["liunian"] = {
             "year": query_year,
-            "ganzhi": liu_nian.getGanZhi(),
-            "age": liu_nian.getAge(),
-            "dayun_ganzhi": da_yun.getGanZhi() or pillars["month"]["ganzhi"],
+            "ganzhi": STEMS[(query_year - 4) % 10] + BRANCHES[(query_year - 4) % 12],
+            "age": query_year - birth_year + 1,
+            "dayun_ganzhi": period["ganzhi"],
         }
     return output
 

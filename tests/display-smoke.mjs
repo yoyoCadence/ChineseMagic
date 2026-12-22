@@ -22,4 +22,17 @@ assert.match(patterns, /整盤<\/b><span>伏吟・凶（九星與天盤干都留
 assert.match(patterns, /震宮<\/b><span>熒入太白・凶（天盤丙加地盤庚）/);
 assert.match(trad(dataFor('qimen', board).reading), /整盤格局有伏吟、五不遇時。/);
 assert.doesNotMatch(trad(dataFor('qimen', examples.qimen).reading), /整盤格局/);
+
+// 交運說明：新盤寫分鐘換算，舊手記沒有 precision，註明當時的算法；出生當年交運時不列倒過來的年份。
+const luck = data => chartHTML('bazi', data, false).split('各步大運</summary>')[1].split('</details>')[0];
+assert.match(luck(examples.bazi), /交運日<\/b><span>約 1993-06-22<\/span>.*距離出生<\/b><span>3 年 1 個月 7 天</);
+assert.match(luck(examples.bazi), /出生時間每差 1 小時，交運日約差 5 天/);
+const older = structuredClone(examples.bazi);
+delete older.dayun.start.precision;
+assert.match(luck(older), /這張盤以整個時辰換算/);
+const early = structuredClone(examples.bazi);
+Object.assign(early.dayun.start, {years:0, months:0, days:0});
+Object.assign(early.dayun.periods[0], {start_year:1990, end_year:1989});
+assert.match(luck(early), /距離出生<\/b><span>不到 1 天</);
+assert.doesNotMatch(luck(early), /1990–1989/);
 console.log('Three example layouts and Traditional Chinese calendar terms passed.');

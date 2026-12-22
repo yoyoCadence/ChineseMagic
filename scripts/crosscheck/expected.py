@@ -81,6 +81,33 @@ def relation(master, stem):
     return (("比肩", "劫财"), ("食神", "伤官"), ("偏财", "正财"), ("七杀", "正官"), ("偏印", "正印"))[group][not same]
 
 
+def later(moment, months):
+    """往後數幾個月。該月沒有這一天時取月底。"""
+    year, month = divmod(moment.year * 12 + moment.month - 1 + months, 12)
+    for day in range(moment.day, 0, -1):
+        try:
+            return moment.replace(year=year, month=month + 1, day=day)
+        except ValueError:
+            pass
+
+
+def dayun_starts(local, beijing, forward):
+    """可接受的「交運日 年份 虛歲」。三天折一年，即 6 小時折一個月，餘下每分鐘折 2 小時。
+
+    兩套曆法的節氣可能差到 1 分鐘，折算後差 2 小時，所以前後 1 分鐘的結果都收。
+    """
+    jie = [t for t, index in terms(beijing.year) if index % 2 == 1]
+    after = bisect_right(jie, beijing)
+    gap = (jie[after] - beijing) if forward else (beijing - jie[after - 1])
+    found = []
+    for minutes in range(int(gap.total_seconds() // 60) - 1, int(gap.total_seconds() // 60) + 2):
+        day = (later(local, max(minutes, 0) // 360) + timedelta(hours=max(minutes, 0) % 360 * 2)).date()
+        text = f"{day} {day.year} {day.year - local.year + 1}"
+        if text not in found:
+            found.append(text)
+    return found
+
+
 def bazi(local, zone, gender):
     beijing, standard = clocks(local, zone)
     year, month, _ = year_month(beijing)
@@ -100,6 +127,7 @@ def bazi(local, zone, gender):
         "dishi": [STAGES[(ZHI.index(p[1]) - ZHI.index(BIRTHPLACE[master])) * turn % 12] for p in pillars],
         "direction": "顺排" if forward else "逆排",
         "dayun": [ganzhi(number(month) + (step if forward else -step)) for step in range(1, 9)],
+        "start": dayun_starts(local, beijing, forward),
     }
 
 

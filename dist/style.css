@@ -309,3 +309,39 @@
   .desk-page .update-banner { bottom:calc(68px + env(safe-area-inset-bottom)); }
   .library-page .update-banner { bottom:calc(72px + env(safe-area-inset-bottom)); }
 }
+
+.review-due {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 16px;
+  margin-top:16px;
+  padding:12px 14px;
+  border:1px solid var(--gold);
+  border-left-width:4px;
+  border-radius:6px;
+  background:var(--panel);
+}
+.review-due p { flex:1 1 14rem; margin:0; font-size:14px; line-height:1.5; color:var(--muted); overflow-wrap:anywhere; }
+.review-due strong { display:block; color:var(--ink); font-size:16px; }
+.review-due .actions { margin:0; }
+.review-due button,.after-save button { min-height:44px; }
+.review-due .linebtn { font-size:14px; padding-inline:8px; }
+.review-now { color:var(--red); font-weight:700; }
+.nav-count {
+  display:inline-block;
+  min-width:20px;
+  margin-left:4px;
+  padding:0 5px;
+  border-radius:10px;
+  background:var(--red);
+  color:#fff;
+  font-size:12px;
+  line-height:20px;
+  text-align:center;
+}
+.after-save { margin-top:12px; padding:12px 14px; border:1px solid var(--line); border-radius:8px; }
+.after-save .hint { margin:6px 0 10px; }
+.journalitem .metrics { margin:6px 0 0; }
+.note > p { margin:0; }
+.note > p + p { margin-top:6px; }

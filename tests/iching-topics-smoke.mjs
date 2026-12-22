@@ -84,6 +84,24 @@ for (const [key, label] of [["27/3", "凶"], ["28/6", "凶"], ["32/5", "吉凶�
   assert.equal(comparisonHTML(key).match(/href="https:\/\/www\.eee-learning\.com\//g).length, 2, key);
 }
 assert.match(readingVerdict(line(28, 6)).meaning, /不是平安無事/);
+// 每一卦至少有一條各家讀法的對照，附的連結要能指回那一卦的朱熹與今解。
+for (const { number, name } of hexagrams) {
+  const found = [0, 1, 2, 3, 4, 5, 6].map(position => comparisonHTML(`${number}/${position}`)).filter(Boolean);
+  assert.ok(found.length, name);
+  for (const html of found.filter(html => html.includes("朱熹《周易本義》"))) {
+    assert.ok(html.includes(`朱熹《周易本義》${name}卦`) && html.includes(`易學網今解 ${name}卦`), name);
+    assert.ok(html.includes(`/book/juicy${String(number).padStart(2, "0")}"`), name);
+  }
+}
+// 改寫白話不能順便改判向。朱熹對比六三的判斷比本站重，要照實寫出來。
+for (const [key, label] of [["8/3", "宜慎"], ["11/2", "有利"], ["19/0", "吉凶有條件"], ["37/3", "吉凶有條件"], ["39/4", "宜慎"], ["44/5", "平"], ["49/0", "有利"]]) {
+  const [number, position] = key.split("/").map(Number);
+  const ref = position ? line(number, position) : { hexagram: hexagrams[number - 1], kind: "judgment" };
+  assert.equal(readingVerdict(ref).label, label, key);
+}
+assert.match(comparisonHTML("8/3"), /其占大凶，不言可知/);
+assert.match(comparisonHTML("19/0"), /不要當成今年八月會出事/);
+
 // 梅花問點引用卷二分類占原文；健康不引〈疾病占〉，三錢與揲蓍不引梅花。
 const plumReading = selectIChingReading(castMeihua("meihua-time", { yearBranch:"辰", month:12, day:17, hour:15 }));
 assert.deepEqual(["wealth", "promotion", "project", "relationship", "people"].map(topic => topicFocus(plumReading, topic).classic.text),

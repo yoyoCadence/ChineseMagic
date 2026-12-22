@@ -34,7 +34,7 @@ export const themeCodes = [
   "llplsll", // 29 坎
   "tttlltl", // 30 離
   "ttplttl", // 31 咸
-  "tltlctl", // 32 恒
+  "tltlctl", // 32 恆
   "tltlttt", // 33 遯
   "tltlttp", // 34 大壯
   "spssltc", // 35 晉

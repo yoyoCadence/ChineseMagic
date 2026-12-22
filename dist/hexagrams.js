@@ -531,7 +531,7 @@ export const hexagrams = [
   },
   {
     "number": 32,
-    "name": "恒",
+    "name": "恆",
     "pattern": "011100",
     "lower": "巽",
     "upper": "震",

@@ -1,6 +1,6 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+8e6e9ff5ef";
+const VERSION = "2026.12.22.15+43affecd77";
 const PRECACHE = [
   "./",
   "app.js",
@@ -35,10 +35,7 @@ const PRECACHE = [
   "iching-topic-results.js",
   "iching-topics.js",
   "iching.js",
-  "icons/apple-touch-icon.png",
   "icons/brand-icon.png",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
   "icons/topic-neon.webp",
   "index.html",
   "instant-cast.js",
@@ -73,9 +70,10 @@ self.addEventListener("install", event => {
 });
 
 // 全部下載成功才寫入。少一個檔案就讓安裝失敗，使用者留在原本可用的版本。
+// no-cache 會逐一向伺服器確認，沒變的檔案只回 304，更新時不必重抓整份。
 async function precache() {
   const entries = await Promise.all(PRECACHE.map(async url => {
-    const response = await fetch(new Request(url, { cache: "reload" }));
+    const response = await fetch(new Request(url, { cache: "no-cache" }));
     if (!response.ok) throw new Error(`${url} ${response.status}`);
     return [url, await withoutRedirect(response)];
   }));

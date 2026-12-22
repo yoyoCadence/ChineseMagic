@@ -12,8 +12,10 @@ const swPath = join(dist, "sw.js");
 // 本機產物（.DS_Store 等隱藏檔）不進版本庫，計入會讓每台機器算出不同版本。
 export const skipped = path => path === "sw.js"
   || path.split("/").some(name => name.startsWith("."));
-const precached = path => path.endsWith(".html") || path.endsWith(".js") || path.endsWith(".css")
-  || path === "manifest.webmanifest" || path.startsWith("icons/") || /^[^/]+\.webp$/.test(path);
+// 只有「加入主畫面」時作業系統才會取用的圖示，共 430 KB。頁面不會顯示，不必讓每個人每次更新都下載。
+const installOnly = /^icons\/(?:icon-\d+|apple-touch-icon)\.png$/;
+const precached = path => !installOnly.test(path) && (path.endsWith(".html") || path.endsWith(".js") || path.endsWith(".css")
+  || path === "manifest.webmanifest" || path.startsWith("icons/") || /^[^/]+\.webp$/.test(path));
 
 function files(dir = dist) {
   return readdirSync(dir).flatMap(name => {

@@ -26,6 +26,7 @@ async function openSite({ plainHost = false } = {}) {
   fs.cpSync(path.join(root, "dist"), dist, { recursive: true });
   fs.cpSync(path.join(root, "scripts"), path.join(dir, "scripts"), { recursive: true });
   const requests = [];
+  const delivered = [];   // 真的送出內容的檔案，不含 304
   const broken = new Set();
   const server = http.createServer((request, response) => {
     let name = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
@@ -45,6 +46,7 @@ async function openSite({ plainHost = false } = {}) {
       headers.ETag = `"${createHash("sha256").update(fs.readFileSync(file)).digest("hex")}"`;
       if (request.headers["if-none-match"] === headers.ETag) { response.writeHead(304, headers).end(); return; }
     }
+    delivered.push(path.relative(dist, file));
     response.writeHead(200, headers);
     fs.createReadStream(file).pipe(response);
   });
@@ -53,6 +55,7 @@ async function openSite({ plainHost = false } = {}) {
     url: `http://127.0.0.1:${server.address().port}/`,
     broken,
     count: name => requests.filter(item => item === name).length,
+    delivered,
     publish(version, note) {
       const file = path.join(dist, "release.js");
       const entry = JSON.stringify({ version, date: "2099-01-01", title: "測試新版", items: [note] });
@@ -473,8 +476,10 @@ const cases = {
     assert.equal(await page.locator(".update-banner").count(), 0, "no banner without a new version");
 
     site.publish("2099.01.01", "第一則測試公告");
+    site.delivered.length = 0;
     await foreground(page);
     await page.click("[data-update-later]");
+    assert.deepEqual([...new Set(site.delivered)].sort(), ["release.js", "sw.js"], "只下載改過的檔案");
     assert.equal(await page.locator(".update-banner").count(), 0);
     await foreground(page);
     await page.click("[data-update-now]");

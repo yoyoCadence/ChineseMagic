@@ -4,15 +4,23 @@ import {systems} from "./forms.js";
 
 const tx=v=>esc(trad(v));
 const row=(label,value)=>`<div class="detailrow"><b>${esc(label)}</b><span>${tx(value||"—")}</span></div>`;
+// 奇門整盤格局的核心輸出：前三種只標在值符所落之宮，後四種八宮各標一次。
+const wholeChart={"时干入墓":"","五不遇时":"","六仪击刑":"","伏吟":"九星與天盤干都留在本宮","反吟":"九星都落到對宮","门伏吟":"八門都留在本宮","门反吟":"八門都落到對宮"};
+const patternText=p=>`${p.name}・${p.nature==="中"?"平":p.nature}（${wholeChart[p.name]||p.detail}）`;
+function qimenPatterns(c){
+ const whole=[...new Map(c.detected_patterns.filter(p=>p.name in wholeChart).map(p=>[p.name,p])).values()];
+ const local=c.palaces.map(p=>[p.name,c.detected_patterns.filter(x=>x.palace===p.palace&&!(x.name in wholeChart))]).filter(([,list])=>list.length);
+ return {whole,local};
+}
 const labels={year:"年柱",month:"月柱",day:"日柱",time:"時柱"};
 function dataFor(kind,d){
  if(kind==="iching")return ichingDetails(d);
  if(kind==="qimen"){
   const c=d.chart;
   return {tiles:c.grid_order.map(n=>{const p=c.palaces.find(p=>p.palace===n);return {top:p.name+" · "+p.direction,el:p.element,main:p.is_center?"中五寄坤":p.door,sub:p.is_center?"地盤 "+p.earth_stem:p.star+" · "+p.god,center:p.is_center,detail:[
-   ["方位",p.direction],["九星／寄星",[p.star,p.hosted_star].filter(Boolean).join("、")],["八門／八神",[p.door,p.god].filter(Boolean).join("、")],["天盤／地盤",(p.sky_stems?.join("、")||"—")+" ／ "+p.earth_stem],["宮內格局",c.detected_patterns.filter(x=>x.palace===n).map(x=>x.name+"（"+x.detail+"）").join("、")],["寄宮",p.hosting_note]]}}),
+   ["方位",p.direction],["九星／寄星",[p.star,p.hosted_star].filter(Boolean).join("、")],["八門／八神",[p.door,p.god].filter(Boolean).join("、")],["天盤／地盤",(p.sky_stems?.join("、")||"—")+" ／ "+p.earth_stem],["宮內格局",c.detected_patterns.filter(x=>x.palace===n).map(x=>`${x.name}・${x.nature==="中"?"平":x.nature}（${x.detail}）`).join("、")],["寄宮",p.hosting_note]]}}),
   metrics:[`${c.dun_type}${c.ju_number}局`,c.yuan,"值符 "+c.zhifu.star,"值使 "+c.zhishi.door],grid:"qgrid",summary:`${d.calendar.jieqi.active_jie} · ${d.ganzhi.year}年 ${d.ganzhi.month}月 ${d.ganzhi.day}日 ${d.ganzhi.time}時`,
-  reading:`本局值使為${c.zhishi.door}，落在第${c.zhishi.palace}宮。值使是傳統問事時觀察事情如何推進的入口。點開該宮，對照同宮的星、神與地盤。`,question:"回到這件事，哪個條件已經確認？哪個仍需要找人核實？"};
+  reading:`本局值使為${c.zhishi.door}，落在第${c.zhishi.palace}宮。值使是傳統問事時觀察事情如何推進的入口。點開該宮，對照同宮的星、神與地盤。${qimenPatterns(c).whole.length?`整盤格局有${qimenPatterns(c).whole.map(p=>p.name).join("、")}。`:""}`,question:"回到這件事，哪個條件已經確認？哪個仍需要找人核實？"};
  }
  if(kind==="ziwei"){
  const c=d.chart,h=d.horoscope,ordered="巳午未申辰酉卯戌寅丑子亥";
@@ -28,6 +36,12 @@ function extra(kind,d){
  const h=d.horoscope,hs=a=>(a||[]).map(x=>[x.type,x.star,x.palace||x.natal_palace||x.branch].filter(Boolean).join(" ")).join("、");
  return row("生年四化",hs(d.chart.year_sihua))+(h?row("流年四化",hs(h.yearly.sihua))+(h.decadal?row("大限",`${h.decadal.ganzhi} · ${h.decadal.start_age}–${h.decadal.end_age} 虛歲`)+row("大限四化",hs(h.decadal.sihua)):""):"");
 }
+function patternsHTML(c){
+ const {whole,local}=qimenPatterns(c),line=list=>list.map(patternText).join("、");
+ return `<details class="more" id="qimen-patterns"><summary>本局格局</summary>
+ <p class="hint">名稱與條件依《煙波釣叟歌》與《遁甲演義》。吉凶是原典對行軍、出行等事的評語，用來對照盤面，不代表這件事的結果。</p>
+ ${row("整盤",line(whole)||"無")}${local.map(([name,list])=>row(trad(name),line(list))).join("")}</details>`;
+}
 function chartHTML(kind,d,demo){
  const v=dataFor(kind,d);
  const when=kind==="qimen"?d.calendar.solar.ymd_hms:d.normalized_input.civil_solar_datetime;
@@ -35,7 +49,7 @@ function chartHTML(kind,d,demo){
  <p class="chartintro">${demo?"範例資料 · ":""}${esc(when)} · ${tx(v.summary)}　／　點選格位查看細節</p><div class="${v.grid}" id="chartgrid">${v.tiles.map((p,i)=>`<button class="tile ${p.center?"center":""}" data-tile="${i}"><span class="tiletop">${tx(p.top)}${p.el?`<span class="element">${tx(p.el)}</span>`:""}</span><strong>${tx(p.main)}</strong><small>${tx(p.sub)}</small></button>`).join("")}${kind==="ziwei"?'<div class="zwcenter"><small>紫微斗數</small><b>本命十二宮</b></div>':""}</div>
  <div class="metrics">${v.metrics.map(m=>`<span class="metric">${tx(m)}</span>`).join("")}</div>
  <div class="reading"><h3>盤面怎麼讀</h3><p>${tx(v.reading)}</p></div>
- <details class="more"><summary>${kind==="qimen"?"旬首、旬空與時馬":kind==="ziwei"?"大限、流年與四化":"各步大運"}</summary>${extra(kind,d)}</details>
+ ${kind==="qimen"?patternsHTML(d.chart):""}<details class="more"><summary>${kind==="qimen"?"旬首、旬空與時馬":kind==="ziwei"?"大限、流年與四化":"各步大運"}</summary>${extra(kind,d)}</details>
  <details class="more"><summary>本盤口徑與提醒</summary><p>${tx(systems[kind].rule)}</p>${Object.entries(d.ruleset).filter(([k])=>k.endsWith("_rule")).map(([,x])=>`<p class="hint">${tx(typeof x==="object"?x.description:x)}</p>`).join("")}${(d.warnings||[]).map(w=>`<p class="note">${tx(w)}</p>`).join("")}</details>
  <div class="actions" id="chartactions"><button class="secondarybtn" id="ai">複製 AI 解讀稿</button><button class="linebtn" id="raw">完整排盤 JSON</button></div>`;
 }

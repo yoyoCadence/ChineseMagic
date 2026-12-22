@@ -16,8 +16,18 @@ async function main() {
   const independent = JSON.parse(fs.readFileSync(path.join(__dirname, 'engine-crosscheck.json'), 'utf8'));
   py.FS.writeFile('/engine/project.py', fs.readFileSync(path.resolve(__dirname, '../scripts/crosscheck/project.py'), 'utf8'));
   py.globals.set('crosscheck_inputs', JSON.stringify(independent.map(({kind, input}) => ({kind, input}))));
+  // 《遁甲演義》逐格例題，節氣、局數、時辰與落宮都照原書。見 docs/qimen-patterns.md。
+  const classical = JSON.parse(fs.readFileSync(path.join(__dirname, 'qimen-classical-examples.json'), 'utf8'));
+  // 首頁示範盤由核心產生。核心改變時執行 node tests/engine-smoke.cjs --write-examples。
+  const birth = { calendar_type: 'solar', birth_time: '1990-05-15 10:00', gender: '女', query_year: 2026, location: { timezone: 'Asia/Taipei' } };
+  const demos = {
+    qimen: { calendar_type: 'solar', time_input: '2026-11-30 10:00', question_goal: '如何準備專案提案？', location: { timezone: 'Asia/Taipei' } },
+    ziwei: birth, bazi: birth
+  };
+  py.globals.set('classical_inputs', JSON.stringify(classical.map(({input}) => input)));
+  py.globals.set('demo_inputs', JSON.stringify(demos));
   py.globals.set('fixture_inputs', JSON.stringify(fixtures.map(({kind, input}) => ({kind, input}))));
-  const [actual, projected] = JSON.parse(py.runPython(`
+  const [actual, projected, classics, demoCharts] = JSON.parse(py.runPython(`
 import json, sys, zoneinfo
 sys.path.insert(0, '/engine')
 zoneinfo.reset_tzpath(['/engine/zones'])
@@ -55,7 +65,9 @@ assert lunar_fields(late['nextDay']) == (2026, '午', 1, 1, False)
 assert 'nextDay' not in meihua_date('2026-02-17T00:00')
 projected = [project.project(case['kind'], engines[case['kind']].build_output(case['input']))
     for case in json.loads(crosscheck_inputs)]
-json.dumps([outputs, projected], ensure_ascii=False)
+classics = [qimen_cli.build_output(case) for case in json.loads(classical_inputs)]
+demo_charts = {kind: engines[kind].build_output(case) for kind, case in json.loads(demo_inputs).items()}
+json.dumps([outputs, projected, classics, demo_charts], ensure_ascii=False)
 `));
   for (const [i, fixture] of fixtures.entries()) {
     for (const [key, expected] of Object.entries(fixture.expected)) {
@@ -64,6 +76,21 @@ json.dumps([outputs, projected], ensure_ascii=False)
   }
   for (const [i, { kind, input, expected }] of independent.entries()) {
     assert.deepEqual(projected[i], expected, `${kind} 與獨立來源不一致：${JSON.stringify(input)}`);
+  }
+  for (const [i, { pattern, palace, chart, input }] of classical.entries()) {
+    const { calendar, ganzhi, chart: board } = classics[i], found = board.detected_patterns;
+    assert.equal(`${calendar.jieqi.active_jie} ${board.dun_type}${board.ju_number} ${ganzhi.day} ${ganzhi.time}`, chart, input.time_input);
+    assert(found.some(p => p.name === pattern && (palace === null || p.palace === palace)), `${pattern} 應在 ${palace} 宮：${chart}`);
+    if (found.some(p => ['伏吟', '反吟', '五不遇时'].includes(p.name))) {
+      assert(!found.some(p => ['三奇配吉门', '天遁', '地遁', '人遁'].includes(p.name) && p.nature === '吉'), `${chart} 奇門不可用時不得標吉`);
+    }
+  }
+  console.log(`${classical.length} worked examples from 遁甲演義 match.`);
+  const examplesFile = path.resolve(__dirname, '../dist/examples.js');
+  if (process.argv.includes('--write-examples')) {
+    fs.writeFileSync(examplesFile, `export const examples = ${JSON.stringify(demoCharts)};\n`);
+  } else {
+    assert.deepEqual((await import(examplesFile)).examples, demoCharts, '示範盤已過時，執行 node tests/engine-smoke.cjs --write-examples');
   }
   console.log(`${independent.length} charts match independent sources.`);
   console.log(`${fixtures.length} CPython reference cases match WebAssembly. Meihua lunar, DST and late-zi fixtures passed.`);

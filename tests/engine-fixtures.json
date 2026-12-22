@@ -42,9 +42,21 @@
       ],
       "chart.detected_patterns": [
         {
+          "name": "三奇得使",
+          "palace": 1,
+          "detail": "天盘乙加地盘己",
+          "nature": "吉"
+        },
+        {
           "name": "门迫",
           "palace": 1,
           "detail": "死门(土)克坎宫(水)",
+          "nature": "凶"
+        },
+        {
+          "name": "螣蛇夭矫",
+          "palace": 2,
+          "detail": "天盘癸加地盘丁",
           "nature": "凶"
         },
         {
@@ -63,6 +75,12 @@
           "name": "三奇配吉门",
           "palace": 4,
           "detail": "丁+休门",
+          "nature": "吉"
+        },
+        {
+          "name": "人遁",
+          "palace": 4,
+          "detail": "休门、天盘丁、太阴同宫",
           "nature": "吉"
         },
         {

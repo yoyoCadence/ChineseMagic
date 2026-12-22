@@ -92,8 +92,8 @@ assert.equal(topicFocus(plumReading, "health").classic, null);
 assert.equal(topicFocus(reading, "wealth").classic, null);
 assert.match(topicFocusHTML(plumReading, "wealth"), /先凶後吉[\s\S]*求財占[\s\S]*「無財」[\s\S]*供文化參考/);
 
-// 經文直接提到疾病、死亡或生育時，健康問點要有這一條專屬的說明，不能只給通用文字。
-const alarming = /貞疾|有疾|其疾|介疾|之疾|疑疾|无疾|勿藥|死|孕|輿尸/;
+// 經文直接提到疾病、死亡、生育、流血或身體受傷時，健康問點要有這一條專屬的說明，不能只給通用文字。
+const alarming = /貞疾|有疾|其疾|介疾|之疾|疑疾|无疾|勿藥|死|孕|輿尸|血|膚|滅/;
 const lineReading = (hexagram, position, extra = {}) => ({
   references: [{ hexagram, kind: position ? "line" : "judgment", position: position || undefined,
     side: "primary", text: position ? hexagram.lines[position - 1] : hexagram.judgment }], ...extra
@@ -108,8 +108,9 @@ for (const hexagram of hexagrams) {
     assert.match(topicFocus(own, "health").outcome, /醫/, `${hexagram.name} ${own.references[0].text}`);
   }
 }
-assert.deepEqual(flagged, ["7/3", "7/5", "16/5", "24/0", "25/5", "30/4", "33/3", "41/4", "50/2", "53/3", "53/5", "55/2", "58/4"]);
-for (const key of ["7/3", "16/5", "30/4", "33/3", "41/4", "53/3", "53/5", "55/2", "58/4"]) {
+assert.deepEqual(flagged, ["2/6", "3/6", "5/4", "7/3", "7/5", "9/4", "16/5", "21/1", "21/2", "21/6", "23/4", "24/0", "25/5", "28/6", "30/4",
+  "33/3", "38/5", "41/4", "43/4", "44/3", "50/2", "53/3", "53/5", "54/6", "55/2", "58/4", "59/6"]);
+for (const key of ["2/6", "21/1", "21/2", "21/6", "23/1", "23/2", "23/4", "56/3", "56/6", "7/3", "16/5", "30/4", "33/3", "41/4", "53/3", "53/5", "55/2", "58/4"]) {
   assert.match(comparisonHTML(key), /朱熹《周易本義》[\s\S]*易學網今解/);
 }
 // 梅花不列爻辭結果，但動爻是「勿藥有喜」時仍要說明不是停藥。

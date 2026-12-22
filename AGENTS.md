@@ -20,6 +20,8 @@
 - `dist/app.js` 是首頁主流程，`personal.js` 管手記，`iching*.js` 是易經，`meihua.js` 是梅花，`yarrow.js` 是揲蓍，`update.js` 與 `sw.js` 是更新機制。
 - 手記存在使用者瀏覽器的 localStorage，鍵以 `xuanguan` 開頭。舊手記必須一直讀得出來，改資料格式時要處理沒有新欄位的紀錄。`tests/legacy-notes.json` 是舊版實際產生的手記，不要更新它來配合新程式。
 
+合併到 `main` 不會自動上線，部署與驗收見 [docs/deployment.md](docs/deployment.md)。
+
 ## 改網站檔案後一定要做
 
 ```sh

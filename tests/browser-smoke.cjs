@@ -16,7 +16,8 @@ const noticeKey = "xuanguan.usage-notice.v1";
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 // 每個案例各用一份網站複本，發布新版時互不影響，也不碰專案檔案。
-async function openSite() {
+// cleanUrls 模擬會把 settings.html 轉址到 settings 的主機。
+async function openSite({ cleanUrls = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "yaogeqian-"));
   const dist = path.join(dir, "dist");
   const runtime = path.join(root, "dist", "runtime");
@@ -24,7 +25,13 @@ async function openSite() {
   fs.symlinkSync(runtime, path.join(dist, "runtime"));
   fs.cpSync(path.join(root, "scripts"), path.join(dir, "scripts"), { recursive: true });
   const server = http.createServer((request, response) => {
-    const name = decodeURIComponent(new URL(request.url, "http://localhost").pathname).replace(/\/$/, "/index.html");
+    let name = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    if (cleanUrls && name.endsWith(".html")) {
+      response.writeHead(307, { Location: name.replace(/(index)?\.html$/, "") }).end();
+      return;
+    }
+    name = name.replace(/\/$/, "/index.html");
+    if (cleanUrls && !path.extname(name)) name += ".html";
     const file = path.join(dist, name);
     if (!file.startsWith(dist) || !fs.existsSync(file)) { response.writeHead(404).end(); return; }
     response.writeHead(200, { "Content-Type": types[path.extname(file).slice(1)] ?? "application/octet-stream" });
@@ -145,14 +152,33 @@ const cases = {
       assert.doesNotMatch(await dialog.locator(".metrics").textContent(), /undefined|NaN/);
       await page.keyboard.press("Escape");
     }
+  },
+
+  async "主機會轉址網頁時，設定與卡片庫仍可開啟"(page, site) {
+    await page.addInitScript(keys => keys.forEach(([key, value]) => localStorage.setItem(key, value)), [[noticeKey, "read"], [seenKey, "2099.12.31"]]);
+    await page.goto(site.url);
+    await underWorker(page);
+    for (const offline of [false, true]) {
+      await page.context().setOffline(offline);
+      for (const [file, title] of [["settings.html", /設定/], ["hexagram-library.html", /卡片庫/]]) {
+        await page.goto(site.url);
+        if (await openDialogs(page)) await page.click("dialog[open] button");
+        await page.locator(`a[href="${file}"]:visible`).first().click();
+        await page.waitForURL(/settings|hexagram-library/);
+        assert.match(await page.title(), title, `${file} offline=${offline}`);
+      }
+      await page.goto(site.url + "index.html");
+      assert.match(await page.title(), /搖個籤/);
+    }
   }
 };
+const siteOptions = { "主機會轉址網頁時，設定與卡片庫仍可開啟": { cleanUrls: true } };
 
 async function main() {
   assert.ok(fs.existsSync(path.join(root, "dist/runtime/engine.zip")), "run python scripts/build.py first");
   const browser = await chromium.launch();
   const results = await Promise.all(Object.entries(cases).map(async ([name, run]) => {
-    const site = await openSite();
+    const site = await openSite(siteOptions[name]);
     const context = await browser.newContext(phone);
     context.setDefaultTimeout(20000);
     const page = await context.newPage();

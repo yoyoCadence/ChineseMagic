@@ -53,9 +53,26 @@ const PREFIX = "yaogeqian-";
 const CACHE = PREFIX + VERSION;
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache =>
-    cache.addAll(PRECACHE.map(url => new Request(url, { cache: "reload" })))));
+  event.waitUntil(precache());
 });
+
+// 全部下載成功才寫入。少一個檔案就讓安裝失敗，使用者留在原本可用的版本。
+async function precache() {
+  const entries = await Promise.all(PRECACHE.map(async url => {
+    const response = await fetch(new Request(url, { cache: "reload" }));
+    if (!response.ok) throw new Error(`${url} ${response.status}`);
+    return [url, await withoutRedirect(response)];
+  }));
+  const cache = await caches.open(CACHE);
+  await Promise.all(entries.map(([url, response]) => cache.put(url, response)));
+}
+
+// 有些主機會把 settings.html 轉址到 settings。瀏覽器不接受用「轉址過的回應」開啟頁面，
+// 直接存下來會讓該頁打不開，所以只留內容，去掉轉址紀錄。
+async function withoutRedirect(response) {
+  if (!response.redirected) return response;
+  return new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers: response.headers });
+}
 
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
@@ -80,7 +97,7 @@ async function respond(request) {
   try {
     // 未預存的檔案（卦卡插畫、排盤執行環境）第一次使用時向伺服器確認後存入本版快取。
     const response = await fetch(request, { cache: "no-cache" });
-    if (response.ok && response.type === "basic") await cache.put(request, response.clone());
+    if (response.ok && response.type === "basic") await cache.put(request, await withoutRedirect(response.clone()));
     return response;
   } catch (error) {
     const shell = request.mode === "navigate" && await cache.match("index.html");

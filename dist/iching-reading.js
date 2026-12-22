@@ -1,6 +1,7 @@
 import { lineNotes } from "./iching-line-notes.js";
 import { hexagramResearch } from "./hexagram-research.js";
 import { readingKey, readingVerdict, verdictBadge } from "./iching-interpretations.js";
+import { textVariant } from "./iching-text-variants.js";
 import { comparisonHTML } from "./iching-source-comparisons.js";
 import { esc } from "./text.js";
 
@@ -153,11 +154,12 @@ export function referenceLabel(ref) {
 }
 
 export function readingTextHTML(ref) {
-  const verdict = readingVerdict(ref);
+  const verdict = readingVerdict(ref), variant = textVariant(readingKey(ref));
   return `<div class="reading-explanation">
     <p>${verdictBadge(verdict)} <strong>白話解讀</strong></p>
     <p>${esc(verdict.meaning)}</p>
     <p class="hex-text"><span class="meta">原文</span>　${esc(ref.text)}</p>
+    ${variant ? `<p class="hint">異文　${esc(variant)}</p>` : ""}
     ${comparisonHTML(readingKey(ref))}
   </div>`;
 }
@@ -195,7 +197,10 @@ export function readingFocusText(reading) {
   return [
     `這次採 ${reading.profile.name}（${reading.profile.version}）。`,
     reading.guidance, ...context,
-    ...reading.references.map(ref => `${referenceLabel(ref)}　${ref.text}`),
+    ...reading.references.map(ref => {
+      const variant = textVariant(readingKey(ref));
+      return `${referenceLabel(ref)}　${ref.text}${variant && `（異文：${variant}）`}`;
+    }),
     `取辭依據 ${reading.profile.source}`
   ].join("\n");
 }

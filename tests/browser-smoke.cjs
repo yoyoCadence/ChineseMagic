@@ -601,6 +601,24 @@ const cases = {
     }
   },
 
+  async "一則手記壞掉不影響其他手記，也還能匯出"(page, site) {
+    const notes = JSON.parse(fs.readFileSync(path.join(__dirname, "legacy-notes.json"), "utf8"));
+    const broken = '{"id":"broken","kin';
+    await quiet(page);
+    await page.addInitScript(([saved, text]) => {
+      for (const note of saved) localStorage.setItem("xuanguan.note.v1." + note.id, JSON.stringify(note));
+      localStorage.setItem("xuanguan.note.v1.broken", text);
+    }, [notes, broken]);
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.click('[data-page="journal"]');
+    assert.equal(await page.locator(".journalitem").count(), notes.length);
+    assert.match(await page.locator("#journal").innerText(), /有 1 則手記的資料不完整，無法顯示/);
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#exportall")]);
+    assert.equal(JSON.parse(fs.readFileSync(await download.path(), "utf8")).length, notes.length);
+    assert.equal(await page.evaluate(() => localStorage.getItem("xuanguan.note.v1.broken")), broken, "壞掉的資料留在原處");
+  },
+
   async "主機會轉址網頁時，設定與卡片庫仍可開啟"(page, site) {
     await page.addInitScript(keys => keys.forEach(([key, value]) => localStorage.setItem(key, value)), [[noticeKey, "read"], [seenKey, "2099.12.31"]]);
     await page.goto(site.url);

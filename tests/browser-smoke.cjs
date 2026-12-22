@@ -2,6 +2,7 @@
 // 先執行 python scripts/build.py，並安裝 playwright 與 chromium。
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
+const { createHash } = require("node:crypto");
 const fs = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
@@ -16,8 +17,10 @@ const noticeKey = "xuanguan.usage-notice.v1";
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 
 // 每個案例各用一份網站複本，發布新版時互不影響，也不碰專案檔案。
-// cleanUrls 模擬會把 settings.html 轉址到 settings 的主機。
-async function openSite({ cleanUrls = false } = {}) {
+// 預設照正式站（Cloudflare）的行為：settings.html 轉址到 settings，每次使用前以 ETag 確認有沒有新版。
+// plainHost 是不轉址、不帶快取標頭的一般伺服器。見 docs/deployment.md。
+async function openSite({ plainHost = false } = {}) {
+  const cleanUrls = !plainHost;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "yaogeqian-"));
   const dist = path.join(dir, "dist");
   const runtime = path.join(root, "dist", "runtime");
@@ -38,7 +41,13 @@ async function openSite({ cleanUrls = false } = {}) {
     if (cleanUrls && !path.extname(name)) name += ".html";
     const file = path.join(dist, name);
     if (!file.startsWith(dist) || !fs.existsSync(file)) { response.writeHead(404).end(); return; }
-    response.writeHead(200, { "Content-Type": types[path.extname(file).slice(1)] ?? "application/octet-stream" });
+    const headers = { "Content-Type": types[path.extname(file).slice(1)] ?? "application/octet-stream" };
+    if (!plainHost) {
+      headers["Cache-Control"] = "public, max-age=0, must-revalidate";
+      headers.ETag = `"${createHash("sha256").update(fs.readFileSync(file)).digest("hex")}"`;
+      if (request.headers["if-none-match"] === headers.ETag) { response.writeHead(304, headers).end(); return; }
+    }
+    response.writeHead(200, headers);
     fs.createReadStream(file).pipe(response);
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
@@ -256,7 +265,7 @@ const cases = {
     }
   }
 };
-const siteOptions = { "主機會轉址網頁時，設定與卡片庫仍可開啟": { cleanUrls: true } };
+const siteOptions = { "設定頁可換主題、檢查更新": { plainHost: true } };
 
 async function main() {
   assert.ok(fs.existsSync(path.join(root, "dist/runtime/engine.zip")), "run python scripts/build.py first");

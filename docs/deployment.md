@@ -14,10 +14,16 @@
 
 - **不要換網址。** 手記存在使用者瀏覽器，綁定網址。換網址等於讓舊使用者的手記消失，目前只能匯出，不能匯入。
 - **不要改寫、打包或轉成其他框架。** `sw.js` 的版本依 `dist/` 內容算出，部署時改檔案會讓手機偵測不到更新，也會和專案內容分岔。要改就改專案，再重新部署。
-- **不要長時間快取 `sw.js`。** 設成 `Cache-Control: no-cache`，否則手機收不到新版。
+- **不要長時間快取 `sw.js`。** 正式站預設的 `Cache-Control: public, max-age=0, must-revalidate` 就可以，**不必另外設定，也不必加 `_headers`**。只有 `max-age` 是很大的數字時才需要處理。
 - 不要用內容安全政策擋掉 WebAssembly 或同源 Worker，排盤需要它們。
 
-主機把 `settings.html` 轉址成 `settings` 沒有關係，「瀏覽器流程」有測。
+## 正式站的主機
+
+由 ChatGPT 部署時的回報得知，網站放在 Cloudflare 的靜態檔案服務。以下是它的預設行為，「瀏覽器流程」的測試伺服器照著模擬：
+
+- 每個檔案都帶 `max-age=0, must-revalidate` 與 `ETag`，瀏覽器每次使用前會確認有沒有新版。見 [Cloudflare：Headers](https://developers.cloudflare.com/workers/static-assets/headers/)。
+- `settings.html` 會轉址到 `settings`。見 [Cloudflare：HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)。`2026.12.22.7` 在這種主機上，第二次開站後「設定」與「卡片庫」會打不開，`.8` 起修正。
+- 瀏覽器檢查 `sw.js` 更新時本來就不看快取。見 [Chrome：Fresher service workers](https://developer.chrome.com/blog/fresher-sw)。
 
 ## 上線後驗收
 

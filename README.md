@@ -49,6 +49,8 @@ node tests/update-smoke.mjs
 
 `engine-smoke.cjs` 需要先執行 `python scripts/build.py` 產生 runtime。
 
+每次推送時，GitHub Actions（`.github/workflows/test.yml`）會檢查 `sw.js` 版本並執行以上全部測試。放在 `tests/` 的新 `.mjs` 測試會自動納入。
+
 固定計算、口徑與授權見 [THIRD_PARTY.md](THIRD_PARTY.md)。固定盤面與傳統詮釋分開呈現，使用者可檢視完整計算結果。
 
 易經各起卦方式的古籍、App 對照、設計取捨與後續驗證方式見 [易經起卦研究與實作沿革](docs/iching-casting-research.md)。

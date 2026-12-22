@@ -1,7 +1,7 @@
 import { referenceLabel, tiyongTrend } from "./iching-reading.js";
 import { readingKey, readingVerdict, verdictBadge } from "./iching-interpretations.js";
 import { readingTheme } from "./iching-themes.js";
-import { topicOutcome } from "./iching-topic-results.js";
+import { topicCase, topicOutcome } from "./iching-topic-results.js";
 import { esc } from "./text.js";
 
 // 《梅花易數》卷二分類占對「用」與體的斷語，逐字引用（維基文庫修訂版 1441921）。
@@ -102,10 +102,12 @@ export function topicFocus(reading, value) {
   const verdict = readingVerdict(ref);
   const [interpretation, check] = readings[readingTheme(ref)];
   const outcome = reading.tiyong ? null : topicOutcome(topic, verdict.tone, readingKey(ref));
+  // 梅花以體用為主，不列爻辭結果；爻辭提到疾病、生死或生育時仍要提醒。
+  const caution = reading.tiyong && topic === "health" ? topicCase(topic, readingKey(ref)) : null;
   const rule = meihuaTopics[topic];
   const use = reading.tiyong?.stages[0];
   const classic = use && rule ? { name: rule.name, relation: use.relation, text: rule[use.kind], source: meihuaVolume + rule.section } : null;
-  return { label, scope, basis: referenceLabel(ref), source: ref.text, verdict, outcome, classic, interpretation, check };
+  return { label, scope, basis: referenceLabel(ref), source: ref.text, verdict, outcome, caution, classic, interpretation, check };
 }
 
 export function topicFocusHTML(reading, value) {
@@ -124,6 +126,8 @@ export function topicFocusHTML(reading, value) {
     ${focus && !profile ? `<p class="cast-basis"><strong>原文</strong>　${esc(focus.source)}</p>
     <p class="cast-basis"><strong>判讀依據</strong>　${esc(verdict.meaning)}</p>
     <p class="hint">判向與問點建議是站內依原文整理的現代應用，不是原典斷語。</p>` : ""}
+    ${focus?.caution ? `<p class="cast-basis"><strong>動爻爻辭</strong>　${esc(focus.source)}</p>
+    <p class="hint">${esc(focus.caution)}</p>` : ""}
     ${classic ? `<p class="cast-basis"><strong>${esc(classic.name)}</strong>　${esc(classic.relation)}：「${esc(classic.text)}」　<a href="${esc(classic.source)}" target="_blank" rel="noopener">原文 ↗</a></p>
     <p class="hint">這是古籍斷語，供文化參考，不代表事情一定如此。</p>` : ""}
     ${focus ? `<p class="cast-check"><strong>可以先做</strong>　${esc(focus.interpretation)}</p>
@@ -135,5 +139,5 @@ export function topicFocusHTML(reading, value) {
 export function topicFocusText(reading, value) {
   const focus = topicFocus(reading, value);
   if (!focus) return "";
-  return ["問點 " + focus.label, "參照 " + focus.basis, "原文 " + focus.source, "站內判向 " + focus.verdict.label, focus.classic && `《梅花易數》${focus.classic.name} ${focus.classic.relation}：「${focus.classic.text}」`, focus.outcome, focus.interpretation, focus.check, focus.scope].filter(Boolean).join("\n");
+  return ["問點 " + focus.label, "參照 " + focus.basis, "原文 " + focus.source, "站內判向 " + focus.verdict.label, focus.classic && `《梅花易數》${focus.classic.name} ${focus.classic.relation}：「${focus.classic.text}」`, focus.outcome, focus.caution, focus.interpretation, focus.check, focus.scope].filter(Boolean).join("\n");
 }

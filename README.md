@@ -44,6 +44,7 @@ node tests/hexagram-research-smoke.mjs
 node tests/iching-smoke.mjs
 node tests/iching-reading-smoke.mjs
 node tests/iching-topics-smoke.mjs
+node tests/iching-verdict-smoke.mjs
 node tests/meihua-smoke.mjs
 node tests/yarrow-smoke.mjs
 node tests/instant-cast-smoke.mjs

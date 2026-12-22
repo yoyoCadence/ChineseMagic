@@ -79,4 +79,4 @@ node tests/browser-smoke.cjs
 1. 在 `dist/release.js` 的 `releases` 最前面加一筆版本（`YYYY.MM.DD`）、日期、標題與給使用者看的更新項目。只修小錯不想跳公告時可以不加，但仍要做第 2 步。
 2. 執行 `node scripts/stamp-release.mjs`，依網站檔案內容寫入 `sw.js` 的快取版本與預存清單。沒有這一步，手機偵測不到更新；`tests/update-smoke.mjs` 會檢查。
 
-伺服器不要讓 `sw.js` 被長時間快取（瀏覽器最多快取 24 小時）。
+伺服器不要讓 `sw.js` 被長時間快取。正式站的預設值已符合，見 [docs/deployment.md](docs/deployment.md)。

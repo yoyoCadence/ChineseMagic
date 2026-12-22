@@ -4,6 +4,7 @@ import { systems } from "./forms.js";
 import { readingVerdict } from "./iching-interpretations.js";
 import { referenceLabel, selectIChingReading } from "./iching-reading.js";
 import { topicFocus, topicLabel } from "./iching-topics.js";
+import { qimenAnswer, qimenAnswerLines } from "./qimen-answers.js";
 import { trad } from "./text.js";
 
 export const reviewChoices = [[7, "一週後"], [30, "一個月後"], [90, "三個月後"], [0, "不用提醒"]];
@@ -43,13 +44,16 @@ export const noteFacts = safely(note => {
     const reading = selectIChingReading(note.result);
     facts.push(reading.tiyong ? reading.tiyong.stages[0].relation : readingVerdict(reading.references[0]).label);
     if (note.topic && topicLabel(note.topic) !== topicLabel("general")) facts.push(topicLabel(note.topic));
+  } else if (note.kind === "qimen") {
+    const answer = qimenAnswer(note.result, note.theme);
+    if (answer) return [`${note.theme} ${answer.matter.label}`, answer.hour.label];
   } else if (note.question && birthTime(note)) facts.unshift(birthTime(note) + " 生");
   return facts.map(trad);
 }, () => []);
 
 // 回來對照時先看得到當時得到什麼，不必翻完整盤面。
 export const noteReading = safely(note => {
-  if (note.kind !== "iching") return [trad(dataFor(note.kind, note.result).reading)];
+  if (note.kind !== "iching") return (note.kind === "qimen" && qimenAnswerLines(note.result, note.theme)) || [trad(dataFor(note.kind, note.result).reading)];
   const reading = selectIChingReading(note.result), ref = reading.references[0], focus = topicFocus(reading, note.topic);
   const answer = reading.tiyong
     ? `所問之事${reading.tiyong.stages[0].relation}（${reading.tiyong.stages[0].note}），結果${reading.tiyong.stages.at(-1).relation}（${reading.tiyong.stages.at(-1).note}）。`

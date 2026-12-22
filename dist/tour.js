@@ -21,7 +21,7 @@ function showIChingGuide(revealed = false){
 
 function installGuide({buildNote,storeNote}){
  let step=0,k="iching",session=0,busy=false,chart,chosen=null,judgment="",criterion="";
- const topics={qimen:["專案推進","提案前，我要確認哪個條件？"],ziwei:["職涯選擇","怎麼用官祿宮回顧職涯選擇？"],bazi:["年度回顧","如何用大運與流年對照我的年度筆記？"]};
+ const topics={qimen:["其他事情","這次提案，現在適合送出去嗎？"],ziwei:["職涯選擇","怎麼用官祿宮回顧職涯選擇？"],bazi:["年度回顧","如何用大運與流年對照我的年度筆記？"]};
  const button=(id,label,primary=true)=>`<button type="button" id="${id}" class="${primary?"primary":"secondarybtn"}">${label}</button>`;
  const sample=()=>{const [theme,question]=topics[k],input={calendar_type:"solar",location:{timezone:"Asia/Taipei"}};
  if(k==="qimen")Object.assign(input,{time_input:"2026-11-30 10:00",question_type:theme,question_goal:question});

@@ -1,10 +1,11 @@
 import {topicLabel} from "./iching-topics.js";
-import {active,modal,toast,setPage,persist,askIChing} from "./app.js";
+import {active,modal,toast,setPage,persist,askIChing,askQimen} from "./app.js";
 import {systems,$} from "./forms.js";
 import {dataFor} from "./charts.js";
 import {esc,trad} from "./text.js";
 import {installGuide} from "./tour.js";
 import {dateAfter,defaultReviewDays,noteFacts,noteReading,noteTitle,reviewChoices,reviewStatus} from "./note-review.js";
+import {qimenTopics} from "./qimen-answers.js";
 import {listNotes,notePrefix} from "./note-store.js";
 import {maxBackupBytes,parseBackup,planImport} from "./note-backup.js";
 
@@ -72,6 +73,7 @@ function focusText(c){
  const r=c.result,t=c.theme;
  if(c.kind==="iching")return "";
  if(c.kind==="qimen"){
+ if(t in qimenTopics)return "";
  const door={"專案推進":"开门","職涯選擇":"开门","投資紀律":"生门"}[t];if(!door)return `日干${r.chart.day_stem.stem}落第${r.chart.day_stem.palace}宮。傳統上以日干觀察提問者，以時干${r.chart.time_stem_visible}觀察所問之事。`;
  const p=r.chart.palaces.find(x=>x.door===door);return `這次以「${t}」提問，依用神表先看${p.door}。它在${p.name}，同宮有${p.star}、${p.god}。日干${r.chart.day_stem.stem}在第${r.chart.day_stem.palace}宮，可對照自己與事情所在的位置。`;
  }
@@ -84,10 +86,13 @@ function focusText(c){
 // 「要不要」「會不會」「是否」「……嗎」這類問法，問的多半是眼前的一件事。
 const decision=/(.)不\1|是否|嗎[\s？?！!。]*$/u;
 const askTopics={"專案推進":"project","職涯選擇":"promotion","投資紀律":"wealth","人際溝通":"people"};
+// 投資不對應到「求財收款」，那一類只看收款與談價。
+const qimenTopicOf={"職涯選擇":"升遷職位","人際溝通":"見人談事"};
 function suggestIChing(c){
  if(c.demo||!["ziwei","bazi"].includes(c.kind)||!decision.test(c.question))return;
- $("#result .reading").insertAdjacentHTML("beforebegin",`<div class="note ask-iching"><p>你問的是「${esc(c.question)}」。如果這是眼前的一個決定，命盤看的是長期傾向，不會直接給答案。</p><button class="secondarybtn" type="button" id="ask-iching">改用易經問這件事</button></div>`);
+ $("#result .reading").insertAdjacentHTML("beforebegin",`<div class="note ask-iching"><p>你問的是「${esc(c.question)}」。如果這是眼前的一個決定，命盤看的是長期傾向，不會直接給答案。想知道該怎麼做，用易經；想知道現在適不適合動手，用奇門。</p><div class="actions"><button class="secondarybtn" type="button" id="ask-iching">改用易經</button><button class="secondarybtn" type="button" id="ask-qimen">改用奇門</button></div></div>`);
  $("#ask-iching").onclick=()=>askIChing(c.question,askTopics[c.theme]);
+ $("#ask-qimen").onclick=()=>askQimen(c.question,qimenTopicOf[c.theme]??"其他事情");
 }
 let refreshCast=()=>{};
 function attachCastNote(c){
@@ -130,7 +135,7 @@ function attach(){
  $("#chartactions").insertAdjacentHTML("afterbegin",'<button class="primary" id="writenote">寫入手記</button>');
  $("#writenote").onclick=editNew;
  suggestIChing(c);
- $("#result .reading")?.insertAdjacentHTML("beforeend",`<p>${esc(trad(focusText(c)))}</p>`);
+ if(focusText(c))$("#result .reading")?.insertAdjacentHTML("beforeend",`<p>${esc(trad(focusText(c)))}</p>`);
 }
 // 到期的手記：選單上顯示則數，首頁給一則提醒。
 function dueNotes(){try{return listNotes().filter(n=>reviewStatus(n).due)}catch{return []}}

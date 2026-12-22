@@ -67,9 +67,10 @@ export const releases = [
 export const APP_VERSION = releases[0].version;
 
 // 回訪使用者看到上次之後的所有公告；第一次使用的人只看使用聲明，不看更新公告。
+// 回訪卻沒有紀錄，表示公告機制上線前就用過，每一則都還沒看過。
 export function pendingReleases(seenVersion, returning) {
   if (seenVersion === APP_VERSION) return [];
-  if (!seenVersion) return returning ? [releases[0]] : [];
+  if (!seenVersion) return returning ? releases : [];
   const index = releases.findIndex(release => release.version === seenVersion);
   return index === -1 ? [releases[0]] : releases.slice(0, index);
 }

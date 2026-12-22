@@ -13,12 +13,12 @@ function storage(action) {
   try { return action(localStorage); } catch { return null; }
 }
 
+// 只展開最新一則，其餘收合但看得到標題，累積多則時不會把最新的擠出畫面。
 export function releaseNotesHTML(list) {
-  return list.map(release => `<section class="release-entry">
-    <h3>${esc(release.title)}</h3>
-    <p class="meta">版本 ${esc(release.version)} · ${esc(release.date)}</p>
+  return list.map((release, index) => `<details class="release-entry"${index ? "" : " open"}>
+    <summary><strong>${esc(release.title)}</strong><span class="meta">版本 ${esc(release.version)} · ${esc(release.date)}</span></summary>
     <ul>${release.items.map(item => `<li>${esc(item)}</li>`).join("")}</ul>
-  </section>`).join("");
+  </details>`).join("");
 }
 
 // ── 更新公告：回訪使用者在新版第一次開啟時看到一次 ──

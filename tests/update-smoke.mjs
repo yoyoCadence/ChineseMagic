@@ -18,7 +18,7 @@ for (const [index, release] of releases.entries()) {
 
 // 公告：新使用者不跳、回訪使用者看上次之後的全部、看過就不再跳。
 assert.deepEqual(pendingReleases(null, false), []);
-assert.deepEqual(pendingReleases(null, true), [releases[0]]);
+assert.deepEqual(pendingReleases(null, true), releases); // 公告機制上線前的使用者，每則都沒看過
 assert.deepEqual(pendingReleases(APP_VERSION, true), []);
 assert.deepEqual(pendingReleases("1999.01.01", true), [releases[0]]);
 if (releases.length > 1) assert.deepEqual(pendingReleases(releases[1].version, true), [releases[0]]);

@@ -177,7 +177,7 @@ export function qimenAnswer(result, topic) {
 }
 
 const badge = ({ label, tone }) => `<span class="reading-verdict" data-tone="${tone}">${esc(label)}</span>`;
-const line = (name, answer) => `<div class="answer-line"><h4>${esc(name)}</h4><div><p>${badge(answer)}</p><p>${esc(answer.text)}</p></div></div>`;
+const line = (name, answer) => `<div class="answer-line"><h3>${esc(name)}</h3><div><p>${badge(answer)}</p><p>${esc(answer.text)}</p></div></div>`;
 
 export function qimenAnswerHTML({ result, theme: topic, question, demo }) {
   const answer = qimenAnswer(result, topic);

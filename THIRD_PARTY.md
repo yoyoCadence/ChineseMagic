@@ -1,8 +1,12 @@
 # Sources and calculation conventions
 
-The four Python calculation modules for Qimen, Bazi, Ziwei, and shared calendar calculations come from FANzR-arch/Numerologist_skills at commit e99443b6e04cef45b19db9091265b44562eb7b55. The Ziwei module is unmodified. `calendar_core.py`, `bazi_cli.py` and `qimen_cli.py` carry the local changes listed under "2026-12-09 本地修改" below; `meihua_calendar.py` is this project's own module. They are checked into `dist/engine` and built into a same-origin archive. The build and the site do not fetch the upstream repository or track its branch. The upstream MIT copyright and permission notice are retained in `dist/engine/LICENSE-upstream.txt` and included in the downloadable `dist/runtime/engine.zip` alongside the modules.
+| 來源 | 用途 | 授權 |
+| --- | --- | --- |
+| [Numerologist_skills](https://github.com/FANzR-arch/Numerologist_skills) commit `e99443b6e04cef45b19db9091265b44562eb7b55` | `dist/engine/` 的 `clock.js`、`bazi.js`、`qimen.js`、`ziwei.js` 由它的 Python 模組改寫成 JavaScript | MIT，`dist/engine/LICENSE-upstream.txt` |
+| [lunar-javascript](https://github.com/6tail/lunar-javascript) 1.7.9 | `dist/engine/lunar.js`：公農曆、干支、節氣、四柱。原檔不改，只在前後加上匯出 | MIT，`dist/engine/LICENSE-lunar.txt` |
+| IANA 時區資料 2026e | `dist/engine/timezones.js`，由 `scripts/build-timezones.py` 產生 | 公有領域 |
 
-The browser runs Pyodide 314.0.8 (MPL-2.0, https://github.com/pyodide/pyodide/tree/314.0.8) with lunar_python 1.4.8 (MIT). The build verifies both archive hashes, includes the lunar license and packages time zone data from the build host. No external runtime CDN or model API is needed.
+`meihua-calendar.js` 是本站自己的程式。網站執行時不連到任何外部來源。`lunar.js` 取自 npm 發行檔 `lunar-javascript-1.7.9.tgz`（integrity `sha512-WAD1fC0ksKXcdf69gNQwyLPacYP5XFZMvgESgRptihngUDFfsgIOXPSReYQjWNHxcdNWRyXBBXTOuZ3ARCNnug==`），`tests/engine-smoke.mjs` 會核對內容的 SHA-256。檢視過原始碼，沒有連網、讀寫儲存空間或動態執行程式碼。
 
 奇門使用時家轉盤、拆補法與中五寄坤。紫微採三合派，保留生年四化、大限與流年。八字按節氣排四柱與大運。紫微預設 23 時換日，八字預設夜子時保留當日日柱。三者共用真太陽時換算。各系統的固定計算與詮釋層分開。
 
@@ -14,6 +18,12 @@ The browser runs Pyodide 314.0.8 (MPL-2.0, https://github.com/pyodide/pyodide/tr
 | 夏令時 | 只提示，時辰仍用鐘錶時間。 | 未開真太陽時時，奇門、八字、紫微與梅花一律扣回夏令時差，以標準時間取時辰，並在結果標示扣回多少。重疊時段取第一次（夏令時）。 |
 | 奇門年干、月干遇甲 | 甲直接找不到地盤位置。 | 與日干、時干相同，依該干支所在旬首遁入的六儀落宮，並在格局說明列出例如「甲辰旬首遁壬」。 |
 | 梅花 23 時 | 午夜換日，沒有提示。 | 仍以午夜換日。標準時間 23 時起另算子初換日的卦並提示兩派口徑，要求起卦前先定口徑。 |
+
+## 2026-12-22 改寫成 JavaScript
+
+排盤核心原本是 Python，由 Pyodide 在瀏覽器執行。現在全部改寫成 JavaScript，新舊輸出逐字比對過，方法與差異見[獨立驗證](docs/engine-verification.md)。`tests/engine-fixtures.json` 的期望值沒有改變。以下 2026-12-22 以前的紀錄保留當時的檔名與套件。
+
+夏令時扣除量改由 IANA 規則的標準時差推算，修正香港 1941 年 10 至 12 月與倫敦雙重夏令時的時辰。`tests/engine-crosscheck.json` 重新抽樣，加入 1933 至 1949 年的案例。
 
 ## 2026-12-22 八字交運日
 

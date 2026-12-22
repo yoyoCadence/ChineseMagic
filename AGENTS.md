@@ -16,7 +16,7 @@
 ## 結構
 
 - `dist/` 就是網站原始碼，純 HTML、CSS、JavaScript module，沒有打包步驟，也沒有 npm 套件。
-- `dist/engine/*.py` 是排盤核心。`python scripts/build.py` 把它們和 Pyodide 打包到 `dist/runtime/`（不進版本庫，部署時要產生）。
+- `dist/engine/` 是排盤核心，入口是 `index.js`。`clock.js` 管時區、夏令時、真太陽時與輸入檢查，`bazi.js`、`qimen.js`、`ziwei.js`、`meihua-calendar.js` 各管一套。`lunar.js` 是曆法套件原檔，不要改；`timezones.js` 由 `scripts/build-timezones.py` 產生，不要手改。
 - `dist/app.js` 是首頁主流程，`personal.js` 管手記，`iching*.js` 是易經，`meihua.js` 是梅花，`yarrow.js` 是揲蓍，`update.js` 與 `sw.js` 是更新機制。
 - 手記存在使用者瀏覽器的 localStorage，鍵以 `xuanguan` 開頭。舊手記必須一直讀得出來，改資料格式時要處理沒有新欄位的紀錄。`tests/legacy-notes.json` 是舊版實際產生的手記，不要更新它來配合新程式。匯入備份在 `note-backup.js`，只新增，不覆寫。Safari 會清除 7 天沒有互動的網站資料（[WebKit](https://webkit.org/tracking-prevention/)），主畫面版例外，但資料與 Safari 分開。
 
@@ -30,7 +30,7 @@ node scripts/stamp-release.mjs
 
 它依 `dist/` 內容改寫 `sw.js` 的版本。沒做的話手機偵測不到更新，CI 也會失敗。使用者看得到的改變，另外在 `dist/release.js` 最前面加一筆，日期用上線日，內容寫給一般使用者看。
 
-改了 `dist/engine/*.py` 要先重跑 `build.py` 再跑 `engine-smoke.cjs`。`tests/engine-fixtures.json` 的期望值只在確認新行為正確後更新，並在 `THIRD_PARTY.md` 記下原因。`tests/engine-crosscheck.json` 的期望值來自獨立來源，不能為了配合本站核心而改，重跑方法見 `docs/engine-verification.md`。
+改了 `dist/engine/` 要跑 `node tests/engine-smoke.mjs`；示範盤過時時加 `--write-examples`。`tests/engine-fixtures.json` 的期望值只在確認新行為正確後更新，並在 `THIRD_PARTY.md` 記下原因。`tests/engine-crosscheck.json` 的期望值來自獨立來源，不能為了配合本站核心而改，重跑方法見 `docs/engine-verification.md`。
 
 ## 已定的口徑
 
@@ -39,7 +39,7 @@ node scripts/stamp-release.mjs
 | 項目 | 口徑 |
 | --- | --- |
 | 節氣 | 依實際瞬間換到 UTC+8 查表。日柱、時柱用當地時間。 |
-| 夏令時 | 時辰一律扣回標準時間，結果標示扣了多少。 |
+| 夏令時 | 時辰一律扣回標準時間，結果標示扣了多少。扣多少依 IANA 規則，不都是一小時。 |
 | 八字交運 | 依出生到節的分鐘數，三天折一年，交運日從當地出生時刻起算。擁有者 2026-12-22 決定。虛歲以當地公曆出生年計。 |
 | 奇門遇甲 | 年、月、日、時干都依旬首遁儀。 |
 | 梅花換日 | 午夜換日。23 時後只提醒子初換日的結果，不改用。 |

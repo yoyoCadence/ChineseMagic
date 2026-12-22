@@ -1,6 +1,6 @@
 # 奇門格局的條件與出處
 
-依據 [《煙波釣叟歌》](https://zh.wikisource.org/wiki/煙波釣叟歌) 與明代程道生 [《遁甲演義》](https://zh.wikisource.org/wiki/遁甲演義)，2026-12-22 逐條核對。兩書條件一致才收。程式在 `dist/engine/qimen_cli.py` 的 `detect_patterns()`。
+依據 [《煙波釣叟歌》](https://zh.wikisource.org/wiki/煙波釣叟歌) 與明代程道生 [《遁甲演義》](https://zh.wikisource.org/wiki/遁甲演義)，2026-12-22 逐條核對。兩書條件一致才收。程式在 `dist/engine/qimen.js` 的 `detectPatterns()`。
 
 中五宮的地盤干寄坤二，天盤干隨天芮。這與《遁甲演義》例題相同，例如陰遁三局戊寅時「六庚下臨六丙於二宮」，丙在中五。
 

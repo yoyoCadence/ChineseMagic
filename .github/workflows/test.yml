@@ -51,15 +51,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      # build.py 會核對 SHA-256，快取內容不對時會直接失敗。
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache
-          key: runtime-${{ hashFiles('scripts/build.py') }}
-      - name: 建置執行環境
-        run: python scripts/build.py
       - name: 比對固定盤例
-        run: node tests/engine-smoke.cjs
+        run: node tests/engine-smoke.mjs
+      # 期望值由 sxtwl、iztro 與另寫的公式現場算出，不是讀本站核心的舊結果。
+      - name: 安裝獨立來源
+        run: |
+          python -m pip install --disable-pip-version-check sxtwl==2.0.7
+          npm install --no-save --no-package-lock --no-audit --no-fund iztro@2.7.1
+      - name: 與獨立來源比對
+        run: python scripts/crosscheck/run.py --count 500
 
   browser:
     name: 瀏覽器流程
@@ -72,15 +72,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.13"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache
-          key: runtime-${{ hashFiles('scripts/build.py') }}
-      - name: 建置執行環境
-        run: python scripts/build.py
       - name: 安裝瀏覽器
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0

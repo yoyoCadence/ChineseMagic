@@ -71,8 +71,8 @@
 ## 梅花易數實作
 
 - `dist/meihua.js` 以專案原生 JavaScript 實作原典算式，直接使用原有卦形資料，再用既有變爻功能核對本卦與變卦。畫面保留兩數來源、上卦、下卦、取爻算式、互卦及原典鏈結。手記保存原始當地時間與時區、原始數值、曆法口徑、計算結果和起卦方法版本。
-- `dist/engine/meihua_calendar.py` 是玄觀新增的程式，重用現有的 `lunar_python` 與同源 Worker。民用時間選擇與農曆轉換可重現。夏令時跳過的鐘錶時間會被拒絕，重複的鐘錶時刻會提示，並取第一次（夏令時）扣回標準時間。
-- `tests/meihua-smoke.mjs` 驗證觀梅、牡丹與叩門三個古例、整除餘零、子時邊界與輸入錯誤。WebAssembly 驗證跨農曆年、閏六月及夏令時重疊和空檔。公農曆對照採[香港天文台 2025 年曆表](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2025e.pdf)及[2026 年曆表](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2026e.pdf)。
+- `dist/engine/meihua-calendar.js` 是本站自己的程式，農曆換算使用 `lunar-javascript`。民用時間選擇與農曆轉換可重現。夏令時跳過的鐘錶時間會被拒絕，重複的鐘錶時刻會提示，並取第一次（夏令時）扣回標準時間。
+- `tests/meihua-smoke.mjs` 驗證觀梅、牡丹與叩門三個古例、整除餘零、子時邊界與輸入錯誤。`tests/engine-smoke.mjs` 驗證跨農曆年、閏六月及夏令時重疊和空檔。公農曆對照採[香港天文台 2025 年曆表](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2025e.pdf)及[2026 年曆表](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2026e.pdf)。
 
 ## 大衍揲蓍實作
 

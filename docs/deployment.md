@@ -7,15 +7,16 @@
 ## 步驟
 
 1. 取得 `main` 最新的 commit。
-2. 在 Linux、Python 3.10 以上執行 `python scripts/build.py`。它會從 `registry.npmjs.org` 與 `files.pythonhosted.org` 下載兩個套件並核對 SHA-256，產生 `dist/runtime/`。
-3. 把整個 `dist/`（含 `dist/runtime/`）原樣發布到**原本的網址**。
+2. 把整個 `dist/` 原樣發布到**原本的網址**。
+
+`2026.12.22.12` 起**不需要建置**，沒有 `build.py`，也沒有 `dist/runtime/`。工作目錄若還留著以前產生的 `dist/runtime/`，請刪掉，不必發布。
 
 ## 不要做
 
 - **不要換網址。** 手記存在使用者瀏覽器，綁定網址。換網址等於讓舊使用者的手記消失，除非他們先匯出、再到新網址匯入。
 - **不要改寫、打包或轉成其他框架。** `sw.js` 的版本依 `dist/` 內容算出，部署時改檔案會讓手機偵測不到更新，也會和專案內容分岔。要改就改專案，再重新部署。
 - **不要長時間快取 `sw.js`。** 正式站預設的 `Cache-Control: public, max-age=0, must-revalidate` 就可以，**不必另外設定，也不必加 `_headers`**。只有 `max-age` 是很大的數字時才需要處理。
-- 不要用內容安全政策擋掉 WebAssembly 或同源 Worker，排盤需要它們。
+- 不要用內容安全政策擋掉同源的 JavaScript module 或 service worker。
 
 ## 正式站的主機
 
@@ -32,6 +33,6 @@
 | 檢查 | 正確結果 | 不對時代表 |
 | --- | --- | --- |
 | 設定 → 版本紀錄 | 最新一筆與 `dist/release.js` 第一筆相同 | 部署到舊的 commit |
-| 首頁排一張奇門盤 | 排得出來，並有「本局格局」 | 沒有執行 `build.py`，或 `runtime/` 沒有上傳或是舊的 |
+| 首頁排奇門、八字、紫微各一張 | 都排得出來，奇門有「本局格局」 | `dist/engine/` 沒有完整上傳 |
 | 重新整理首頁兩次，再點「設定」 | 打得開 | `sw.js` 是舊的，或部署時改過檔案 |
 | 開啟 `網址/sw.js` | 第一段的 `VERSION` 與專案的 `dist/sw.js` 相同 | 部署時改過檔案，或 `sw.js` 被快取 |

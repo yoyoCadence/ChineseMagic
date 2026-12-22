@@ -19,7 +19,8 @@ export function parseSession(text, now = Date.now()) {
   try { data = JSON.parse(text); } catch { return {}; }
   if (!data || typeof data !== "object" || !(now - data.savedAt < keepHours * 3600e3)) return {};
   const results = Object.fromEntries(Object.entries(data.results ?? {}).filter(([kind, record]) => readable(kind, record)));
-  return { ...data, results };
+  const previous = Array.isArray(data.previous) ? data.previous.filter(record => readable("iching", record)) : [];
+  return { ...data, results, previous };
 }
 
 export function readSession() {

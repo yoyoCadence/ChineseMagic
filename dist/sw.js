@@ -1,6 +1,6 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.14+2897fae7d1";
+const VERSION = "2026.12.22.14+10c290962b";
 const PRECACHE = [
   "./",
   "app.js",
@@ -46,8 +46,10 @@ const PRECACHE = [
   "meihua.js",
   "note-backup.js",
   "note-review.js",
+  "note-store.js",
   "personal.js",
   "release.js",
+  "repeat-cast.js",
   "session.js",
   "settings.html",
   "site-theme.js",

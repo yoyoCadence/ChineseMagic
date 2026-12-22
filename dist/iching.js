@@ -72,7 +72,7 @@ function castSummary(result, reading, extras) {
       <ul>${reading.references.map((ref, i) => `<li><strong>${reading.tiyong ? "參讀" : i ? "兼讀" : "主讀"}</strong>　${esc(trad(referenceLabel(ref)))}</li>`).join("")}</ul>
       ${reading.tiyong ? '<p class="hint">先到完整解析看體用與五行，再對照動爻。</p>' : ""}
     </section>
-    <div class="cast-result-actions"><button class="primary" id="writenote" type="button">儲存到我的手記</button><button class="secondarybtn" id="new-cast" type="button">再起一卦</button></div>
+    <div class="cast-result-actions"><button class="primary" id="writenote" type="button">儲存到我的手記</button><button class="secondarybtn" id="new-cast" type="button">問另一件事</button></div>
   </div>`;
 }
 

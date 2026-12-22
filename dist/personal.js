@@ -5,13 +5,12 @@ import {dataFor} from "./charts.js";
 import {esc,trad} from "./text.js";
 import {installGuide} from "./tour.js";
 import {dateAfter,defaultReviewDays,noteFacts,noteReading,noteTitle,reviewChoices,reviewStatus} from "./note-review.js";
+import {listNotes,notePrefix} from "./note-store.js";
 import {maxBackupBytes,parseBackup,planImport} from "./note-backup.js";
 
-const prefix="xuanguan.note.v1.";
-function list(){return Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>JSON.parse(localStorage.getItem(k))).sort((a,b)=>b.created.localeCompare(a.created))}
 function noteText(note){return [note.demo?"示範紀錄":"排盤手記",systems[note.kind].title,note.created,noteTitle(note),note.topic&&note.topic!=="general"?"問點 "+topicLabel(note.topic):"","", "我的判斷",note.hypothesis,"","驗證條件",note.evidence,"",...(note.reviewOn?["回來對照的日期 "+note.reviewOn,""]:[]),"事後結果",note.outcome||"尚未回顧"].join("\n")}
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-function storeNote(note){try{localStorage.setItem(prefix+note.id,JSON.stringify(note));return true}catch{toast("裝置儲存空間不足或儲存受限，請先匯出手記。");return false}}
+function storeNote(note){try{localStorage.setItem(notePrefix+note.id,JSON.stringify(note));return true}catch{toast("裝置儲存空間不足或儲存受限，請先匯出手記。");return false}}
 function buildNote({noteId,...chart},hypothesis,evidence,reviewDays=0){return {...chart,id:crypto.randomUUID(),created:new Date().toISOString(),hypothesis,evidence,outcome:"",...(reviewDays?{reviewOn:dateAfter(reviewDays)}:{})}}
 const reviewSelect=(id,selected)=>`<select id="${id}">${reviewChoices.map(([days,label])=>`<option value="${days}"${days===selected?" selected":""}>${label}</option>`).join("")}</select>`;
 const reviewHint="到時候打開搖個籤，首頁會提醒你。這裡不會發通知。";
@@ -37,9 +36,9 @@ async function importNotes(file){
   if(file.size>maxBackupBytes)throw Error("檔案太大，不是手記備份檔。");
   const backup=parseBackup(await file.text());
   unreadable=backup.unreadable;
-  plan=planImport(list(),backup.notes);
+  plan=planImport(listNotes(),backup.notes);
  }catch(e){modal(`<h2>沒有匯入手記</h2><p>${esc(e.message)}</p><p class="hint">原有的手記沒有變動。</p>`);return}
- for(const note of plan.add){try{localStorage.setItem(prefix+note.id,JSON.stringify(note));saved+=1}catch{full=true;break}}
+ for(const note of plan.add){try{localStorage.setItem(notePrefix+note.id,JSON.stringify(note));saved+=1}catch{full=true;break}}
  showJournal();refreshDue();
  const lines=[`新增 ${saved} 則。`];
  if(full)lines.push(`裝置儲存空間不足，還有 ${plan.add.length-saved} 則沒有匯入。`);
@@ -51,14 +50,14 @@ async function importNotes(file){
 // 只有 Apple 的瀏覽器有 navigator.standalone；false 表示不是從主畫面開啟。
 const safariNotice=()=>navigator.standalone===false?'<p class="note">Safari 可能清除 7 天沒有互動的網站資料，手記也包含在內。請定期匯出備份，或加入主畫面使用。主畫面版的手記與 Safari 分開存放，搬過去時要先在這裡匯出，再到主畫面版匯入。</p>':"";
 function showJournal(){
- let notes;try{notes=list();const due=n=>reviewStatus(n).due?0:1;notes.sort((a,b)=>due(a)-due(b))}catch{$("#journal").innerHTML="<h2>無法讀取手記</h2><p>請確認瀏覽器允許本機儲存。</p>";return}
+ let notes;try{notes=listNotes();const due=n=>reviewStatus(n).due?0:1;notes.sort((a,b)=>due(a)-due(b))}catch{$("#journal").innerHTML="<h2>無法讀取手記</h2><p>請確認瀏覽器允許本機儲存。</p>";return}
  $("#journal").innerHTML=`<div class="sectionhead"><h2>我的手記</h2><div class="journaltools"><button class="smallbtn" id="importall">匯入備份</button>${notes.length?'<button class="smallbtn" id="exportall">匯出全部</button>':""}</div><input type="file" id="importfile" accept=".json,application/json" hidden></div><p class="hint">保存在目前瀏覽器。換裝置或清除瀏覽資料前，可先匯出備份，之後再匯入。</p>${safariNotice()}${notes.length?notes.map((n,i)=>`<article class="journalitem"><div><p class="meta">${esc(systems[n.kind].title)} · ${localDate(n.created)} · <span class="${reviewStatus(n).due?"review-now":""}">${esc(reviewStatus(n).label)}</span>${n.demo?" · 示範":""}</p><h3>${esc(noteTitle(n))}</h3><div class="metrics">${noteFacts(n).map(x=>`<span class="metric">${esc(x)}</span>`).join("")}</div><p class="mutable">${esc(n.hypothesis.slice(0,140))}</p></div><div class="actions"><button class="secondarybtn" data-note="${i}">開啟手記</button><button class="linebtn" data-remove="${i}">刪除</button></div></article>`).join(""):`<div class="blank"><h3>還沒有手記</h3><p>排好一張盤後，按「寫入手記」，留下你當時的問題與判斷。</p><button class="secondarybtn" id="backdesk">回到排盤工作台</button></div>`}`;
  $("#journal").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id==="backdesk")setPage("desk");
  if(b.id==="importall")$("#importfile").click();
  if(b.id==="exportall")download("搖個籤-全部手記.json",JSON.stringify(notes,null,2),"application/json");
  if(b.dataset.note!==undefined)showNote(notes[Number(b.dataset.note)]);
- if(b.dataset.remove!==undefined){const n=notes[Number(b.dataset.remove)];modal(`<h2>刪除這則手記？</h2><p>${esc(noteTitle(n))}</p><button class="primary" id="confirmremove">確認刪除</button>`);$("#confirmremove").onclick=()=>{try{localStorage.removeItem(prefix+n.id);$("#dialog").close();showJournal();refreshDue();toast("已刪除手記")}catch{toast("刪除失敗，請檢查瀏覽器儲存權限")}}}
+ if(b.dataset.remove!==undefined){const n=notes[Number(b.dataset.remove)];modal(`<h2>刪除這則手記？</h2><p>${esc(noteTitle(n))}</p><button class="primary" id="confirmremove">確認刪除</button>`);$("#confirmremove").onclick=()=>{try{localStorage.removeItem(notePrefix+n.id);$("#dialog").close();showJournal();refreshDue();toast("已刪除手記")}catch{toast("刪除失敗，請檢查瀏覽器儲存權限")}}}
  };
  $("#importfile").onchange=e=>{const input=e.target;if(input.files[0])importNotes(input.files[0]).finally(()=>{input.value=""})};
 }
@@ -87,7 +86,7 @@ function attachCastNote(c){
  const save=$("#result .cast-summary #writenote");
  if(c.demo||!save)return;
  const saved=()=>{
-  try{return JSON.parse(localStorage.getItem(prefix+c.noteId))}catch{return null}
+  try{return JSON.parse(localStorage.getItem(notePrefix+c.noteId))}catch{return null}
  };
  const refresh=()=>{
   const note=saved();
@@ -125,7 +124,7 @@ function attach(){
  $("#result .reading")?.insertAdjacentHTML("beforeend",`<p>${esc(trad(focusText(c)))}</p>`);
 }
 // 到期的手記：選單上顯示則數，首頁給一則提醒。
-function dueNotes(){try{return list().filter(n=>reviewStatus(n).due)}catch{return []}}
+function dueNotes(){try{return listNotes().filter(n=>reviewStatus(n).due)}catch{return []}}
 function refreshDue(){
  const due=dueNotes(),nav=document.querySelector('[data-page="journal"]'),box=$("#review-due");
  nav.innerHTML=`我的手記${due.length?`<span class="nav-count" aria-label="${due.length} 則該回來對照">${due.length}</span>`:""}`;

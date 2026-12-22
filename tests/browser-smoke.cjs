@@ -177,6 +177,47 @@ const cases = {
     await other.close();
   },
 
+  async "同一件事再起卦會先提醒"(page, site) {
+    await quiet(page);
+    await page.goto(site.url);
+    await dismiss(page);
+    const cast = async question => { await page.fill("#question", question); await page.click("#instant-cast"); };
+    const reveal = async () => { await page.click("#skip-reveal"); return page.textContent("#cast-result-title"); };
+    await page.selectOption("#cast-topic", "project");
+    await cast("要不要換工作？");
+    const first = await reveal();
+    await page.click("#new-cast");
+    await cast("我要不要換工作");
+    assert.match(await page.textContent("#dialog[open]"), new RegExp(`已經問過了[\\s\\S]*「要不要換工作？」，得到${first}卦`));
+    await page.click("#repeat-back");
+    assert.equal(await page.textContent("#cast-result-title"), first);
+    assert.equal(await page.inputValue("#question"), "要不要換工作？");
+    assert.equal(await page.inputValue("#result-topic"), "project");
+    await page.click("#writenote");
+    await page.click("#new-cast");
+    await cast("這週要跟誰先談？");
+    await reveal();
+    assert.equal(await page.locator("#dialog[open]").count(), 0, "不同的事不提醒");
+
+    // 換一個分頁，仍認得手記裡還沒寫結果的同一件事。
+    const other = await page.context().newPage();
+    await quiet(other);
+    await other.goto(site.url);
+    await dismiss(other);
+    await other.fill("#question", "要不要換工作");
+    await other.click("#instant-cast");
+    await other.click("#repeat-back");
+    assert.equal(await other.textContent("#cast-result-title"), first);
+    assert.equal(await other.textContent("#writenote"), "已儲存到手記");
+    await other.click("#new-cast");
+    await other.fill("#question", "要不要換工作");
+    await other.click("#instant-cast");
+    await other.click("#repeat-anyway");
+    await other.click("#skip-reveal");
+    assert.equal(await other.textContent("#writenote"), "儲存到我的手記", "情況變了可以再問，算新的一卦");
+    await other.close();
+  },
+
   async "手記認得出是哪一卦，到期會在首頁提醒"(page, site) {
     await quiet(page);
     await page.clock.install({ time: new Date("2026-12-22T01:00:00Z") });

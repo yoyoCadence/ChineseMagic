@@ -75,6 +75,11 @@ json.dumps([outputs, projected, classics, demo_charts], ensure_ascii=False)
     }
   }
   for (const [i, { kind, input, expected }] of independent.entries()) {
+    // 八字的交運日列出可接受的結果，因為兩套曆法的節氣可能差到 1 分鐘。
+    if (kind === 'bazi') {
+      assert.ok(expected.start.includes(projected[i].start), `交運 ${projected[i].start} 不在 ${expected.start}：${JSON.stringify(input)}`);
+      projected[i].start = expected.start;
+    }
     assert.deepEqual(projected[i], expected, `${kind} 與獨立來源不一致：${JSON.stringify(input)}`);
   }
   for (const [i, { pattern, palace, chart, input }] of classical.entries()) {

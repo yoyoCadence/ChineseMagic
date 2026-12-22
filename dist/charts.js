@@ -30,9 +30,15 @@ function dataFor(kind,d){
  const m=d.day_master,l=d.liunian;
  return {tiles:Object.entries(d.pillars).map(([k,p])=>({top:labels[k],el:p.gan_wuxing,main:p.ganzhi,sub:p.shishen_gan,center:k==="day",detail:[["天干／地支",p.gan+" ／ "+p.zhi],["天干十神",p.shishen_gan],["藏干十神",p.hide_gan.map(s=>s.gan+" "+s.shishen).join("、")],["納音",p.nayin],["十二長生",p.dishi],["旬空",p.xunkong]]})),metrics:["日主 "+m.gan+m.wuxing,d.dayun.direction,"交運 "+d.dayun.start.solar_date],grid:"bgrid",summary:d.calendar.lunar_text,reading:`日主為${m.yinyang}${m.wuxing}（${m.gan}）。${l?`${l.year} 年立春後為${l.ganzhi}流年，大運${l.dayun_ganzhi||"未列入排運範圍"}。`:""}點開月柱，可對照月支藏干與十神。`,question:"在這段期間，你實際做了哪些選擇？哪些結果也可以由資源、時機或練習解釋？"};
 }
+function startOfLuck(s){
+ const span=[[s.years,"年"],[s.months,"個月"],[s.days,"天"]].filter(([n])=>n).map(([n,unit])=>`${n} ${unit}`).join(" ")||"不到 1 天";
+ const basis=s.precision==="minute"?"依出生到節氣的分鐘數，以三天折一年換算。出生時間每差 1 小時，交運日約差 5 天。":"這張盤以整個時辰換算，和現在以分鐘換算的結果可能差幾天，重新排盤即可更新。";
+ return row("交運日",`約 ${s.solar_date}`)+row("距離出生",span)+`<p class="hint">${basis}</p>`;
+}
 function extra(kind,d){
  if(kind==="qimen")return row("旬首／遁干",d.chart.xunshou+" ／ "+d.chart.hidden_yi)+row("時旬空",d.chart.kongwang.join("、"))+row("時馬",d.chart.hour_yima.branch+" · 第"+d.chart.hour_yima.palace+"宮");
- if(kind==="bazi")return d.dayun.periods.map(p=>row(`${p.start_year}–${p.end_year}`,`${p.ganzhi} · ${p.start_age}–${p.end_age} 虛歲`)).join("");
+ // 出生當年就交運的人沒有交運前那一段，不列出倒過來的年份。
+ if(kind==="bazi")return startOfLuck(d.dayun.start)+d.dayun.periods.filter(p=>p.start_year<=p.end_year).map(p=>row(`${p.start_year}–${p.end_year}`,`${p.ganzhi} · ${p.start_age}–${p.end_age} 虛歲`)).join("");
  const h=d.horoscope,hs=a=>(a||[]).map(x=>[x.type,x.star,x.palace||x.natal_palace||x.branch].filter(Boolean).join(" ")).join("、");
  return row("生年四化",hs(d.chart.year_sihua))+(h?row("流年四化",hs(h.yearly.sihua))+(h.decadal?row("大限",`${h.decadal.ganzhi} · ${h.decadal.start_age}–${h.decadal.end_age} 虛歲`)+row("大限四化",hs(h.decadal.sihua)):""):"");
 }

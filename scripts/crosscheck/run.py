@@ -98,7 +98,8 @@ def main():
     failures = 0
     for case in cases:
         actual = project.project(case["kind"], ENGINES[case["kind"]].build_output(case["input"]))
-        wrong = [key for key in case["expected"] if actual[key] != case["expected"][key]]
+        wrong = [key for key, value in case["expected"].items()
+                 if (actual[key] not in value if key == "start" else actual[key] != value)]  # start 是可接受的清單
         if wrong:
             failures += 1
             if failures <= 10:

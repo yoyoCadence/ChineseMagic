@@ -64,9 +64,16 @@ assert.equal(readingTheme({ hexagram: hexagrams[0], kind: "special" }), "support
 for (const hexagram of hexagrams) for (let position = 0; position <= 6; position++) {
   const ref = { ...line(hexagram.number, position), text: position ? hexagram.lines[position - 1] : hexagram.judgment, note: position ? lineNote(hexagram, position) : "" };
   const tone = readingVerdict(ref).tone, key = hexagram.number + "/" + position;
-  // 覆核後保留的例外：同人六二要擴大合作、蹇六四「來連」要回頭找人；同人九四因收手而吉。
-  if (tone === "warn" && !["13/2", "39/4"].includes(key)) assert.notEqual(readingTheme(ref), "support", key);
+  // 覆核後保留的例外：同人六二要擴大合作、蹇六四「來連」要回頭找人、蒙六四朱熹明言求剛明之德可免；同人九四因收手而吉。
+  if (tone === "warn" && !["4/4", "13/2", "39/4"].includes(key)) assert.notEqual(readingTheme(ref), "support", key);
   if (tone === "good" && key !== "13/4") assert.notEqual(readingTheme(ref), "limits", key);
+  // 相同措辭用相同主題。例外：訟卦辭重在終凶；屯卦辭勿用有攸往；屯六二十年乃字，都要先等或收斂。
+  if (/[見见]大人/.test(ref.text) && key !== "6/0") assert.equal(readingTheme(ref), "support", key);
+  if (/利建侯/.test(ref.text) && key !== "3/0") assert.equal(readingTheme(ref), "support", key);
+  if (/匪寇婚媾/.test(ref.text) && key !== "3/2") assert.equal(readingTheme(ref), "support", key);
+  if (/拯馬壯|攣如/.test(ref.text)) assert.equal(readingTheme(ref), "support", key);
+  // 判向是待時就建議等待。例外：觀卦辭重在觀察；恆九四久非其位，要換位置而不是再等。
+  if (readingVerdict(ref).label === "待時" && !["20/0", "32/4"].includes(key)) assert.equal(readingTheme(ref), "pause", key);
 }
 assert.match(topicFocusText(reading, "promotion"), /原文 六四：觀國之光/);
 assert.match(chart, /不是原典斷語/);

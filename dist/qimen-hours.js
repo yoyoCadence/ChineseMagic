@@ -36,6 +36,6 @@ const dayName = (date, today) => ["今天", "明天", "後天"][(Date.parse(date
 
 export function usableHoursHTML(list, now, place) {
   if (!list.length) return '<p class="hint">三天內的白天都沒有合適的時辰。</p>';
-  return `<h4>接下來可以動手的時辰</h4><ul>${list.map(x => `<li><b>${dayName(x.date, now.date)} ${x.date === now.date && x.start === now.time ? "現在" : x.start} 到 ${x.end}</b> <span class="reading-verdict" data-tone="${x.tone}">${x.label}</span></li>`).join("")}</ul>
+  return `<h3>接下來可以動手的時辰</h3><ul>${list.map(x => `<li><b>${dayName(x.date, now.date)} ${x.date === now.date && x.start === now.time ? "現在" : x.start} 到 ${x.end}</b> <span class="reading-verdict" data-tone="${x.tone}">${x.label}</span></li>`).join("")}</ul>
  <p class="hint">以${place}時間計算，只列早上 7 點到晚上 11 點。到時候不用重排，事情怎麼看以這張盤為準。</p>`;
 }

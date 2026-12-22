@@ -269,7 +269,7 @@ function updateIchingForm() {
  $("#instant-hint").textContent = completed ? "查看卦卡、行動提示，或儲存手記。" : {
   coins: "電腦一次模擬剩餘擲錢步驟。",
   manual: "依你填寫的實擲六爻起卦。",
-  yarrow: yarrowTurns.length ? "保留已記錄的分策，其餘由程式模擬。" : "大衍揲蓍模擬分策，可直接起卦。",
+  yarrow: yarrowTurns.length ? "保留已記錄的分策，其餘由程式模擬。" : "電腦照古法「大衍揲蓍」模擬分蓍草，按一下就好。",
   "meihua-time": "沿用已填的時刻。留白時取此刻。",
   "meihua-observation": "沿用已填的時間與數字，空白時間取此刻，空白數字由程式抽取。"
  }[method];

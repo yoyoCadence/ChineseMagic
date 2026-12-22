@@ -92,8 +92,8 @@ const cases = {
     for (const id of ["#question", "#cast-topic", "#instant-cast"]) assert.ok(await page.locator(id).isVisible(), id + " 不用展開就看得到");
     for (const [kind, tiles] of [["qimen", 9], ["ziwei", 12], ["bazi", 4]]) {
       await page.click(`[data-kind="${kind}"]`);
-      if (kind === "qimen") await page.fill("#question", "試排");
-      else {
+      assert.equal(await page.inputValue("#question"), "", "提問可以留空");
+      if (kind !== "qimen") {
         await page.fill("#date", "1990-05-15");
         await page.fill("#time", "10:00");
         await page.selectOption("#gender", "女");

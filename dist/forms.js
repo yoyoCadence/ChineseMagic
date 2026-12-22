@@ -22,7 +22,7 @@ function buildForm(kind){
  const q=kind==="qimen",z=kind==="ziwei",now=nowParts("Asia/Taipei"),themes=themesOf(kind);
  const theme=field("theme",q?"問哪一類的事":"提問主題",`<select id="theme">${opts(Object.fromEntries(Object.keys(themes).map(v=>[v,v])),systems[kind].topic)}</select>`);
  const zone=field("zone","所在地時區",`<select id="zone">${opts(zones,"Asia/Taipei")}</select>`);
- const question=`<div class="field"><div class="labelrow"><label for="question">${q?"你想問什麼？":"想從命盤瞭解什麼？"}</label><button type="button" class="linebtn" id="fillquestion">帶入範例提問</button></div><textarea id="question" rows="2" maxlength="500" ${q?"required":""} placeholder="${themes[systems[kind].topic]}"></textarea></div>`;
+ const question=`<div class="field"><div class="labelrow"><label for="question">${q?"你想問什麼？":"想從命盤瞭解什麼？"}</label><button type="button" class="linebtn" id="fillquestion">帶入範例提問</button></div><textarea id="question" rows="2" maxlength="500" placeholder="可留空，例如：${themes[systems[kind].topic]}"></textarea></div>`;
  const when=`<div class="labelrow"><label for="date">${q?"起局":"出生"}日期與時間</label>${q?'<button class="linebtn" id="now" type="button">使用現在時間</button>':""}</div>
  <div class="row field"><input id="date" aria-label="日期" type="date" ${q?`value="${now.date}"`:""} required min="1900-01-01" max="2099-12-31"><input id="time" aria-label="時間" type="time" required ${q?`value="${now.time}"`:""}></div>`;
  // 奇門先問事；紫微與八字先填生辰。送出鈕放在進階設定前，手機不用捲動就按得到。
@@ -50,7 +50,6 @@ function collect(kind){
  if(kind==="qimen"&&followsNow())fillNow();
  const q=kind==="qimen",v=id=>$("#"+id).value, lunar=v("calendar")==="lunar";
  const date=lunar?v("lunarinput"):v("date"),time=v("time"),zone=v("zone"),question=v("question").trim();
- if(q&&!question)throw Error("請寫下一件想問的事，或帶入範例提問。");
  if(lunar&&!/^(19|20)\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|30)$/.test(date))throw Error("農曆日期請使用 YYYY-MM-DD，年份範圍為 1900–2099。");
  const p={calendar_type:v("calendar"),is_leap_month:lunar&&$("#leap").checked,true_solar_time:$("#solar").checked,location:{timezone:zone}};
  if(p.true_solar_time)p.location.longitude=Number(v("longitude"));

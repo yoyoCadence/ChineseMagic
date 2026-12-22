@@ -8,6 +8,7 @@ import {setupArtStyle} from "./hexagram-art.js";
 import {castHexagram, exampleValues, ichingChart, ichingForm, linePositions, lineTypes, tossCoins} from "./iching.js";
 import {systems,$,buildForm,bindForm,collect,zones,nowParts,birthFields,fillNow,followsNow} from "./forms.js";
 import {examples} from "./examples.js";
+import {qimenAnswerHTML} from "./qimen-answers.js";
 import {chartHTML,dataFor,row} from "./charts.js";
 import {esc,trad} from "./text.js";
 import {readSession,writeSession} from "./session.js";
@@ -24,7 +25,7 @@ const previousCasts = [...session.previous ?? []];
 let repeatAllowed = false;
 const persist=()=>{saveDraft();writeSession({kind,results,drafts,birth,coinThrows,yarrowTurns,previous:previousCasts})};
 const tutorialHexagram = castHexagram(exampleValues);
-const active=()=>results[kind]||{kind,result:kind==="iching"?tutorialHexagram:examples[kind],demo:true,question:kind==="qimen"?"下次提案前，我最需要先確認哪個條件？":"年度回顧有哪些值得對照的事件？",theme:systems[kind].topic,...(kind==="iching"?{topic:$("#cast-topic")?.value}:{})};
+const active=()=>results[kind]||{kind,result:kind==="iching"?tutorialHexagram:examples[kind],demo:true,question:kind==="qimen"?"這次提案，現在適合送出去嗎？":"年度回顧有哪些值得對照的事件？",theme:systems[kind].topic,...(kind==="iching"?{topic:$("#cast-topic")?.value}:{})};
 function modal(html){$("#modalbody").innerHTML=html;if(!$("#dialog").open)$("#dialog").showModal()}
 $("#closedialog").onclick=()=>$("#dialog").close();
 let timer;
@@ -43,7 +44,7 @@ function draw(){
  $("#desk").classList.toggle("has-iching-result",Boolean(reading&&!r.demo));
  $("#result").innerHTML=reading
   ? (r.demo?"":ichingChart(r.result,false,{...ichingExtras(r),reading,topic:r.topic,question:r.question}))
-  : chartHTML(kind,r.result,r.demo);
+  : chartHTML(kind,r.result,r.demo,kind==="qimen"?qimenAnswerHTML(r):"");
  if(reading&&r.demo){$("#result").onclick=null;return}
  if(!reading)$("#result").insertAdjacentHTML("afterbegin", '<a class="mobile-return" href="#cast-input">↑ 回到輸入</a>');
  if(kind==="iching"){
@@ -158,6 +159,14 @@ function askIChing(question, topic) {
  $("#question").value = question;
  $("#cast-topic").value = readingTopic(topic);
  persist();
+}
+function askQimen(question, topic) {
+ setKind("qimen");
+ $("#question").value = question;
+ $("#theme").value = topic;
+ fillNow();
+ persist();
+ $("#cast-input").scrollIntoView({block:"start"});
 }
 // 重複問同一件事時先提醒。已經開始擲錢或分策就不打斷。
 function warnRepeat(instant) {
@@ -355,4 +364,4 @@ setKind(kind);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persist()});
 window.addEventListener("pagehide",persist);
 
-export {active,modal,toast,setKind,setPage,draw,runEngine,persist,askIChing};
+export {active,modal,toast,setKind,setPage,draw,runEngine,persist,askIChing,askQimen};

@@ -206,7 +206,33 @@ const cases = {
     await check("手記");
   },
 
-  async "用命盤問眼前的決定時，可以帶著問題去易經"(page, site) {
+  async "奇門直接回答，存進手記後也看得到"(page, site) {
+    await quiet(page);
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.click('[data-kind="qimen"]');
+    await page.selectOption("#theme", "求財收款");
+    await page.click("#fillquestion");
+    await page.fill("#date", "2023-10-24");
+    await page.fill("#time", "21:22");
+    await page.click("#submit");
+    const answer = page.locator("#result .qimen-answer", { hasText: "你問的是" });
+    await answer.waitFor();
+    assert.match(await answer.textContent(), /這筆尾款，現在去談收得回來嗎？[\s\S]*會打折[\s\S]*這個時辰[\s\S]*可以公開推進[\s\S]*可以先做/);
+    await page.reload();
+    await dismiss(page);
+    assert.match(await page.textContent("#result .qimen-answer"), /會打折/, "重新整理後還在");
+    await page.click("#writenote");
+    await page.fill("#hyp", "對方會先付一半");
+    await page.click("#noteform button");
+    await page.click('[data-page="journal"]');
+    const item = page.locator(".journalitem");
+    assert.match(await item.textContent(), /求財收款 會打折/);
+    await item.getByRole("button", { name: "開啟手記" }).click();
+    assert.match(await page.textContent("#dialog[open]"), /可以先做：先想好最低能接受的數字/);
+  },
+
+  async "用命盤問眼前的決定時，可以帶著問題去易經或奇門"(page, site) {
     await quiet(page);
     await page.goto(site.url);
     await dismiss(page);
@@ -223,6 +249,9 @@ const cases = {
     await page.selectOption("#theme", "職涯選擇");
     await page.fill("#question", "要不要換工作？");
     await page.click("#submit");
+    await page.click("#ask-qimen");
+    assert.deepEqual([await page.inputValue("#question"), await page.inputValue("#theme")], ["要不要換工作？", "升遷職位"]);
+    await page.click('[data-kind="bazi"]');
     await page.click("#ask-iching");
     assert.equal(await page.inputValue("#question"), "要不要換工作？");
     assert.equal(await page.inputValue("#cast-topic"), "promotion");

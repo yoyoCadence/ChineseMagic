@@ -17,7 +17,7 @@
 
 - `dist/` 就是網站原始碼，純 HTML、CSS、JavaScript module，沒有打包步驟，也沒有 npm 套件。
 - `dist/engine/` 是排盤核心，入口是 `index.js`。`clock.js` 管時區、夏令時、真太陽時與輸入檢查，`bazi.js`、`qimen.js`、`ziwei.js`、`meihua-calendar.js` 各管一套。`lunar.js` 是曆法套件原檔，不要改；`timezones.js` 由 `scripts/build-timezones.py` 產生，不要手改。
-- `dist/app.js` 是首頁主流程，`personal.js` 管手記，`iching*.js` 是易經，`meihua.js` 是梅花，`yarrow.js` 是揲蓍，`update.js` 與 `sw.js` 是更新機制。
+- `dist/app.js` 是首頁主流程，`qimen-answers.js` 是奇門的白話結論，`personal.js` 管手記，`iching*.js` 是易經，`meihua.js` 是梅花，`yarrow.js` 是揲蓍，`update.js` 與 `sw.js` 是更新機制。
 - `session.js` 把還沒存的結果與表單暫存在 sessionStorage，只留到關閉分頁。
 - 手記存在使用者瀏覽器的 localStorage，鍵以 `xuanguan` 開頭。舊手記必須一直讀得出來，改資料格式時要處理沒有新欄位的紀錄。`tests/legacy-notes.json` 是舊版實際產生的手記，不要更新它來配合新程式。匯入備份在 `note-backup.js`，只新增，不覆寫。Safari 會清除 7 天沒有互動的網站資料（[WebKit](https://webkit.org/tracking-prevention/)），主畫面版例外，但資料與 Safari 分開。
 
@@ -46,6 +46,7 @@ node scripts/stamp-release.mjs
 | 梅花換日 | 午夜換日。23 時後只提醒子初換日的結果，不改用。 |
 | 互卦 | 只屬梅花體用。三錢與揲蓍依朱熹變占，不取互卦。 |
 | 奇門格局 | 只收《煙波釣叟歌》與《遁甲演義》條件一致的，見 `docs/qimen-patterns.md`。值符回本宮就是伏吟，不另標吉。 |
+| 奇門結論 | 事情和時辰分開講，凶格只影響時辰那一句。擁有者 2026-12-22 決定。規則與引文見 `docs/qimen-answers.md`，只收找得到原文的。 |
 | 取辭 | 依《易學啟蒙》考變占，見 `docs/iching-casting-research.md`。 |
 | 問點主題 | 用 `dist/iching-themes.js` 逐條表，不用正規表示式比對白話。 |
 

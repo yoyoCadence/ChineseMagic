@@ -4,6 +4,7 @@ import {systems,$} from "./forms.js";
 import {dataFor} from "./charts.js";
 import {esc,trad} from "./text.js";
 import {installGuide} from "./tour.js";
+import {maxBackupBytes,parseBackup,planImport} from "./note-backup.js";
 
 const prefix="xuanguan.note.v1.";
 const savedCasts = new WeakMap();
@@ -28,15 +29,36 @@ function showNote(n){
  $("#savenote").onclick=()=>{if(storeNote(updatedNote())){$("#dialog").close();showJournal();toast("回顧已儲存")}};
  $("#exportnote").onclick=()=>download("搖個籤-排盤手記.md",noteText(updatedNote())+"\n\n```json\n"+JSON.stringify(n.result,null,2)+"\n```","text/markdown;charset=utf-8");
 }
+async function importNotes(file){
+ let plan,unreadable,saved=0,full=false;
+ try{
+  if(file.size>maxBackupBytes)throw Error("檔案太大，不是手記備份檔。");
+  const backup=parseBackup(await file.text());
+  unreadable=backup.unreadable;
+  plan=planImport(list(),backup.notes);
+ }catch(e){modal(`<h2>沒有匯入手記</h2><p>${esc(e.message)}</p><p class="hint">原有的手記沒有變動。</p>`);return}
+ for(const note of plan.add){try{localStorage.setItem(prefix+note.id,JSON.stringify(note));saved+=1}catch{full=true;break}}
+ showJournal();
+ const lines=[`新增 ${saved} 則。`];
+ if(full)lines.push(`裝置儲存空間不足，還有 ${plan.add.length-saved} 則沒有匯入。`);
+ if(plan.same)lines.push(`${plan.same} 則原本就有，沒有重複加入。`);
+ if(plan.different)lines.push(`${plan.different} 則和目前的內容不同，保留目前這份。備份檔裡的版本仍在檔案中。`);
+ if(unreadable)lines.push(`${unreadable} 則無法讀取，已略過。`);
+ modal(`<h2>${full?"只匯入了一部分":"匯入完成"}</h2>${lines.map(line=>`<p>${line}</p>`).join("")}`);
+}
+// 只有 Apple 的瀏覽器有 navigator.standalone；false 表示不是從主畫面開啟。
+const safariNotice=()=>navigator.standalone===false?'<p class="note">Safari 可能清除 7 天沒有互動的網站資料，手記也包含在內。請定期匯出備份，或加入主畫面使用。主畫面版的手記與 Safari 分開存放，搬過去時要先在這裡匯出，再到主畫面版匯入。</p>':"";
 function showJournal(){
  let notes;try{notes=list()}catch{$("#journal").innerHTML="<h2>無法讀取手記</h2><p>請確認瀏覽器允許本機儲存。</p>";return}
- $("#journal").innerHTML=`<div class="sectionhead"><h2>我的手記</h2>${notes.length?'<button class="smallbtn" id="exportall">匯出全部</button>':""}</div><p class="hint">保存在目前瀏覽器。換裝置或清除瀏覽資料前，可先匯出備份。</p>${notes.length?notes.map((n,i)=>`<article class="journalitem"><div><p class="meta">${esc(systems[n.kind].title)} · ${localDate(n.created)} · ${n.outcome?"已回顧":"待回顧"}${n.demo?" · 示範":""}</p><h3>${esc(n.question||systems[n.kind].title)}</h3><p class="mutable">${esc(n.hypothesis.slice(0,140))}</p></div><div class="actions"><button class="secondarybtn" data-note="${i}">開啟手記</button><button class="linebtn" data-remove="${i}">刪除</button></div></article>`).join(""):`<div class="blank"><h3>還沒有手記</h3><p>排好一張盤後，按「寫入手記」，留下你當時的問題與判斷。</p><button class="secondarybtn" id="backdesk">回到排盤工作台</button></div>`}`;
+ $("#journal").innerHTML=`<div class="sectionhead"><h2>我的手記</h2><div class="journaltools"><button class="smallbtn" id="importall">匯入備份</button>${notes.length?'<button class="smallbtn" id="exportall">匯出全部</button>':""}</div><input type="file" id="importfile" accept=".json,application/json" hidden></div><p class="hint">保存在目前瀏覽器。換裝置或清除瀏覽資料前，可先匯出備份，之後再匯入。</p>${safariNotice()}${notes.length?notes.map((n,i)=>`<article class="journalitem"><div><p class="meta">${esc(systems[n.kind].title)} · ${localDate(n.created)} · ${n.outcome?"已回顧":"待回顧"}${n.demo?" · 示範":""}</p><h3>${esc(n.question||systems[n.kind].title)}</h3><p class="mutable">${esc(n.hypothesis.slice(0,140))}</p></div><div class="actions"><button class="secondarybtn" data-note="${i}">開啟手記</button><button class="linebtn" data-remove="${i}">刪除</button></div></article>`).join(""):`<div class="blank"><h3>還沒有手記</h3><p>排好一張盤後，按「寫入手記」，留下你當時的問題與判斷。</p><button class="secondarybtn" id="backdesk">回到排盤工作台</button></div>`}`;
  $("#journal").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id==="backdesk")setPage("desk");
+ if(b.id==="importall")$("#importfile").click();
  if(b.id==="exportall")download("搖個籤-全部手記.json",JSON.stringify(notes,null,2),"application/json");
  if(b.dataset.note!==undefined)showNote(notes[Number(b.dataset.note)]);
  if(b.dataset.remove!==undefined){const n=notes[Number(b.dataset.remove)];modal(`<h2>刪除這則手記？</h2><p>${esc(n.question||systems[n.kind].title)}</p><button class="primary" id="confirmremove">確認刪除</button>`);$("#confirmremove").onclick=()=>{try{localStorage.removeItem(prefix+n.id);$("#dialog").close();showJournal();toast("已刪除手記")}catch{toast("刪除失敗，請檢查瀏覽器儲存權限")}}}
  };
+ $("#importfile").onchange=e=>{const input=e.target;if(input.files[0])importNotes(input.files[0]).finally(()=>{input.value=""})};
 }
 function focusText(c){
  const r=c.result,t=c.theme;

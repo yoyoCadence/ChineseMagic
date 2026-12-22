@@ -227,6 +227,50 @@ const cases = {
     await cast("離線時起局");
   },
 
+  async "手記可以匯出，再匯入另一個瀏覽器"(page, site) {
+    const notes = JSON.parse(fs.readFileSync(path.join(__dirname, "legacy-notes.json"), "utf8"));
+    notes[0].question = '<img src=x onerror="window.injected=1">';
+    await quiet(page);
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.evaluate(saved => { for (const note of saved) localStorage.setItem("xuanguan.note.v1." + note.id, JSON.stringify(note)); }, notes);
+    await page.click('[data-page="journal"]');
+    const [download] = await Promise.all([page.waitForEvent("download"), page.click("#exportall")]);
+    const backup = await download.path();
+
+    const other = await page.context().browser().newContext(phone);
+    try {
+      const target = await other.newPage();
+      await target.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: false }));
+      await quiet(target);
+      await target.goto(site.url);
+      await dismiss(target);
+      await target.click('[data-page="journal"]');
+      assert.match(await target.textContent("#journal .note"), /Safari 可能清除 7 天/);
+      const pick = async (file, expected) => {
+        const [chooser] = await Promise.all([target.waitForEvent("filechooser"), target.click("#importall")]);
+        await chooser.setFiles(file);
+        await target.locator("#dialog[open]", { hasText: expected }).waitFor({ timeout: 5000 });
+        await target.click("#closedialog");
+      };
+      await pick({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("不是備份") }, "這不是手記備份檔");
+      assert.equal(await target.locator(".journalitem").count(), 0);
+      await pick(backup, `新增 ${notes.length} 則`);
+      assert.equal(await target.locator(".journalitem").count(), notes.length);
+      await pick(backup, `${notes.length} 則原本就有`);
+      assert.equal(await target.locator(".journalitem").count(), notes.length, "重複匯入不會變多");
+      for (let index = 0; index < notes.length; index += 1) {
+        await target.locator("[data-note]").nth(index).click();
+        assert.ok(await target.locator("#dialog[open] .metric").count() > 0);
+        await target.click("#closedialog");
+      }
+      const saved = await target.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith("xuanguan.note.v1.")).map(key => JSON.parse(localStorage.getItem(key))));
+      const byId = list => [...list].sort((a, b) => a.id.localeCompare(b.id));
+      assert.deepEqual(byId(saved), byId(notes), "內容完整搬過去");
+      assert.equal(await target.evaluate(() => window.injected), undefined, "檔案內的文字只當文字");
+    } finally { await other.close(); }
+  },
+
   async "舊版存下的手記仍可開啟"(page, site) {
     const notes = JSON.parse(fs.readFileSync(path.join(__dirname, "legacy-notes.json"), "utf8"));
     await page.addInitScript(([key, saved]) => {

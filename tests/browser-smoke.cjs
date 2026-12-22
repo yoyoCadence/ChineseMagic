@@ -24,8 +24,12 @@ async function openSite({ cleanUrls = false } = {}) {
   fs.cpSync(path.join(root, "dist"), dist, { recursive: true, filter: source => source !== runtime });
   fs.symlinkSync(runtime, path.join(dist, "runtime"));
   fs.cpSync(path.join(root, "scripts"), path.join(dir, "scripts"), { recursive: true });
+  const requests = [];
+  const broken = new Set();
   const server = http.createServer((request, response) => {
     let name = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    requests.push(name);
+    if (broken.has(name)) { response.writeHead(503).end(); return; }
     if (cleanUrls && name.endsWith(".html")) {
       response.writeHead(307, { Location: name.replace(/(index)?\.html$/, "") }).end();
       return;
@@ -40,6 +44,8 @@ async function openSite({ cleanUrls = false } = {}) {
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   return {
     url: `http://127.0.0.1:${server.address().port}/`,
+    broken,
+    count: name => requests.filter(item => item === name).length,
     publish(version, note) {
       const file = path.join(dist, "release.js");
       const entry = JSON.stringify({ version, date: "2099-01-01", title: "測試新版", items: [note] });
@@ -59,7 +65,85 @@ const underWorker = async page => {
   assert.ok(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)), "page is served by the worker");
 };
 
+const quiet = page => page.addInitScript(keys => keys.forEach(([key, value]) => localStorage.setItem(key, value)), [[noticeKey, "read"], [seenKey, "2099.12.31"]]);
+const dismiss = async page => { if (await openDialogs(page)) await page.click("dialog[open] button"); };
+const castQimen = async (page, question) => {
+  await page.fill("#question", question);
+  await page.click("#submit");
+  await page.getByText("本次盤局").waitFor({ timeout: 45000 });
+};
+const cachedFile = (page, file) => page.waitForFunction(async name => Boolean(await caches.match(name)), file, { timeout: 45000 });
+
 const cases = {
+  async "選好術數就先準備排盤程式，網站更新後不重新下載"(page, site) {
+    const wasm = "/runtime/pyodide.asm.wasm", bundle = "/runtime/engine.zip";
+    await quiet(page);
+    await page.goto(site.url);
+    await underWorker(page);
+    await dismiss(page);
+    assert.equal(site.count(wasm), 0, "易經使用者不必下載排盤程式");
+    await page.click('[data-kind="qimen"]');
+    for (const file of [wasm, bundle, "/runtime/python_stdlib.zip"]) await cachedFile(page, file);
+    assert.equal(await page.locator("#submit").isEnabled(), true, "準備期間仍可填表");
+    await castQimen(page, "更新前");
+    const before = { wasm: site.count(wasm), bundle: site.count(bundle) };
+
+    site.publish("2099.01.01", "更新測試");
+    await foreground(page);
+    await page.click("[data-update-now]");
+    await page.locator("dialog.release-notes[open] button, #systems:visible").first().waitFor();
+    await page.waitForFunction(async () => (await caches.keys()).some(key => key.includes("2099.01.01")));
+    await page.waitForFunction(() => navigator.serviceWorker.controller?.state === "activated");
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.click('[data-kind="qimen"]');
+    await castQimen(page, "更新後");
+    assert.equal(site.count(wasm), before.wasm, "Pyodide 沿用已下載的");
+    assert.ok(site.count(bundle) > before.bundle, "排盤核心要換成新版");
+    assert.equal((await page.evaluate(() => caches.keys())).length, 2, "舊版快取已清除");
+  },
+
+  async "梅花選好起卦方式就先準備，按鈕字不會跑掉"(page, site) {
+    await quiet(page);
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.evaluate(() => {
+      document.querySelector("#cast-settings").open = true;
+      window.labels = [];
+      new MutationObserver(() => window.labels.push(document.querySelector("#submit").textContent, document.querySelector("#instant-cast").textContent))
+        .observe(document.querySelector("#form"), { subtree: true, childList: true, characterData: true });
+    });
+    const bundle = page.waitForResponse(response => response.url().endsWith("/runtime/engine.zip"));
+    await page.selectOption("#castmethod", "meihua-time");
+    await bundle;
+    await page.click("#meihua-now");
+    await page.click("#submit");
+    await page.locator("#skip-reveal:visible").waitFor({ timeout: 45000 });
+    await page.click("#skip-reveal");
+    await page.locator("#result .cast-answer, #result .topic-focus").first().waitFor();
+    const labels = await page.evaluate(() => window.labels);
+    assert.ok(labels.includes("正在啟動排盤程式，請稍候…"), "還沒準備好時說明在等什麼");
+    assert.ok(!labels.includes("正在本機排盤…"), "易經表單不該出現命盤的按鈕字");
+    assert.equal(await page.textContent("#error"), "");
+  },
+
+  async "背景準備失敗後，仍可重新排盤"(page, site) {
+    await quiet(page);
+    for (const file of ["/runtime/pyodide.mjs", "/runtime/engine.zip"]) {
+      site.broken.add(file);
+      const failed = page.waitForResponse(response => response.url().endsWith(file) && response.status() === 503);
+      await page.goto(site.url);
+      await dismiss(page);
+      await page.click('[data-kind="qimen"]');
+      await failed;
+      await page.waitForTimeout(300);
+      assert.equal(await page.textContent("#error"), "", "還沒按排盤，不必報錯");
+      site.broken.clear();
+      await castQimen(page, "恢復連線");
+      assert.equal(await page.textContent("#error"), "");
+    }
+  },
+
   async "新使用者只看使用聲明，之後能收到更新並看到一次公告"(page, site) {
     await page.goto(site.url);
     await page.click("dialog.usage-notice[open] button");

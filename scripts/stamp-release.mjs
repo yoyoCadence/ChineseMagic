@@ -25,6 +25,8 @@ function files(dir = dist) {
   }).sort();
 }
 
+// Pyodide 的固定版本以 build.py 為準。
+const pyodideVersion = readFileSync(buildScript, "utf8").match(/"pyodide-([\d.]+)\.tgz"/)[1];
 const releaseBlock = /\/\/ release:start[\s\S]*?\/\/ release:end/;
 
 export async function stamp() {
@@ -39,7 +41,7 @@ export async function stamp() {
   hash.update(current.replace(releaseBlock, ""));
   const version = `${APP_VERSION}+${hash.digest("hex").slice(0, 10)}`;
   const precache = ["./", ...all.filter(precached)];
-  const block = `// release:start（由 scripts/stamp-release.mjs 產生，請勿手改）\nconst VERSION = ${JSON.stringify(version)};\nconst PRECACHE = ${JSON.stringify(precache, null, 2)};\n// release:end`;
+  const block = `// release:start（由 scripts/stamp-release.mjs 產生，請勿手改）\nconst VERSION = ${JSON.stringify(version)};\nconst PYODIDE = ${JSON.stringify(pyodideVersion)};\nconst PRECACHE = ${JSON.stringify(precache, null, 2)};\n// release:end`;
   const next = current.replace(releaseBlock, block);
   return { version, precache, current, next };
 }

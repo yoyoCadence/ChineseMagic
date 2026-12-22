@@ -1,6 +1,7 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.8+7dfd6547cd";
+const VERSION = "2026.12.22.9+8f763aae91";
+const PYODIDE = "314.0.8";
 const PRECACHE = [
   "./",
   "app.js",
@@ -51,6 +52,9 @@ const PRECACHE = [
 // release:end
 const PREFIX = "yaogeqian-";
 const CACHE = PREFIX + VERSION;
+// Pyodide 有十多 MB，內容只隨它自己的版本改變。另外存放，網站更新時不必重新下載。
+const RUNTIME_CACHE = `${PREFIX}pyodide-${PYODIDE}`;
+const isPyodide = url => /\/runtime\/(pyodide[^/]*|python_stdlib\.zip)$/.test(url.pathname);
 
 self.addEventListener("install", event => {
   event.waitUntil(precache());
@@ -76,7 +80,7 @@ async function withoutRedirect(response) {
 
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith(PREFIX) && key !== CACHE)
+    .filter(key => key.startsWith(PREFIX) && key !== CACHE && key !== RUNTIME_CACHE)
     .map(key => caches.delete(key)))));
 });
 
@@ -87,17 +91,21 @@ self.addEventListener("message", event => {
 self.addEventListener("fetch", event => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(respond(request));
+  event.respondWith(respond(event));
 });
 
-async function respond(request) {
-  const cache = await caches.open(CACHE);
+async function respond(event) {
+  const { request } = event;
+  const cache = await caches.open(isPyodide(new URL(request.url)) ? RUNTIME_CACHE : CACHE);
   const cached = await cache.match(request, { ignoreSearch: true });
   if (cached) return cached;
   try {
     // 未預存的檔案（卦卡插畫、排盤執行環境）第一次使用時向伺服器確認後存入本版快取。
     const response = await fetch(request, { cache: "no-cache" });
-    if (response.ok && response.type === "basic") await cache.put(request, await withoutRedirect(response.clone()));
+    // 邊下載邊交給頁面，存檔在背景完成。等存完才交出去，瀏覽器就不能邊下載邊編譯。
+    if (response.ok && response.type === "basic") {
+      event.waitUntil(withoutRedirect(response.clone()).then(copy => cache.put(request, copy)));
+    }
     return response;
   } catch (error) {
     const shell = request.mode === "navigate" && await cache.match("index.html");

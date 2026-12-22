@@ -4,10 +4,11 @@ import { loadPyodide } from "./runtime/pyodide.mjs";
 let ready;
 async function boot() {
   const base = new URL("./runtime/", self.location.href).href;
-  const py = await loadPyodide({ indexURL: base });
-  const res = await fetch(base + "engine.zip");
-  if (!res.ok) throw new Error("排盤資料載入失敗");
-  py.unpackArchive(await res.arrayBuffer(), "zip", { extractDir: "/engine" });
+  const [py, bundle] = await Promise.all([loadPyodide({ indexURL: base }), fetch(base + "engine.zip").then(res => {
+    if (!res.ok) throw new Error("排盤資料載入失敗");
+    return res.arrayBuffer();
+  })]);
+  py.unpackArchive(bundle, "zip", { extractDir: "/engine" });
   py.runPython(`
 import sys, json, zoneinfo
 sys.path.insert(0, "/engine")
@@ -19,11 +20,17 @@ def chart(kind, payload):
 `);
   return py;
 }
+const prepare = () => ready ||= boot().then(py => {
+  self.postMessage({ ready: true });
+  return py;
+}, error => { ready = null; throw error; });
+
 self.onmessage = async ({ data }) => {
   const { id, kind, input } = data;
+  // 只是先準備，失敗不打擾使用者；真的排盤時會重試並顯示原因。
+  if (kind === "prepare") { prepare().catch(() => {}); return; }
   try {
-    ready ||= boot().catch(error => { ready = null; throw error; });
-    const py = await ready;
+    const py = await prepare();
     const calculate = py.globals.get("chart");
     try {
       const result = JSON.parse(calculate(kind, JSON.stringify(input)));

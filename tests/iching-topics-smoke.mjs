@@ -5,6 +5,7 @@ import { lineNote, selectIChingReading } from "../dist/iching-reading.js";
 import { hexagrams } from "../dist/hexagrams.js";
 import { readingVerdict } from "../dist/iching-interpretations.js";
 import { readingTopic, topicFocus, topicFocusHTML, topicFocusText } from "../dist/iching-topics.js";
+import { comparisonHTML } from "../dist/iching-source-comparisons.js";
 import { readingTheme, themeCodes } from "../dist/iching-themes.js";
 
 const observation = castHexagram([8, 8, 8, 6, 7, 7]);
@@ -69,6 +70,13 @@ for (const hexagram of hexagrams) for (let position = 0; position <= 6; position
 }
 assert.match(topicFocusText(reading, "promotion"), /原文 六四：觀國之光/);
 assert.match(chart, /不是原典斷語/);
+// 有異讀的五條要列出朱熹與今解兩個出處；判向不因白話改寫而變。
+for (const [key, label] of [["27/3", "凶"], ["28/6", "凶"], ["32/5", "吉凶有條件"], ["47/3", "凶"], ["48/0", "吉凶有條件"]]) {
+  const [number, position] = key.split("/").map(Number);
+  assert.equal(readingVerdict(line(number, position)).label, label, key);
+  assert.equal(comparisonHTML(key).match(/href="https:\/\/www\.eee-learning\.com\//g).length, 2, key);
+}
+assert.match(readingVerdict(line(28, 6)).meaning, /不是平安無事/);
 // 梅花問點引用卷二分類占原文；健康不引〈疾病占〉，三錢與揲蓍不引梅花。
 const plumReading = selectIChingReading(castMeihua("meihua-time", { yearBranch:"辰", month:12, day:17, hour:15 }));
 assert.deepEqual(["wealth", "promotion", "project", "relationship", "people"].map(topic => topicFocus(plumReading, topic).classic.text),

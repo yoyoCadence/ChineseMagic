@@ -345,3 +345,31 @@
 .journalitem .metrics { margin:6px 0 0; }
 .note > p { margin:0; }
 .note > p + p { margin-top:6px; }
+
+/* 手機：字不小於 14px，按得到的東西不矮於 44px。盤面格子太窄，只到 12px。 */
+@media (max-width:690px) {
+  .desk-page .hero { min-height:84px; padding-block:8px; }
+  .desk-page .hero h1 { font-size:1.625rem; }
+  .desk-page .hero p { display:none; }
+  .desk-page .guidebutton { min-height:44px; margin-top:4px; font-size:14px; }
+  .desk-page .brand { min-height:44px; }
+  .desk-page #cast-input .sectionhead { display:none; }
+  .workspace { margin-top:10px; }
+  label,.hint,.linebtn,.smallbtn,.tag,.meta,.metric,.chartintro,.primary,.secondarybtn,.theme-picker,
+  .desk-jumps a,.mobile-return,.secondary article a,.release-status,.update-banner p { font-size:14px; }
+  .labelrow { min-height:30px; margin-bottom:5px; }
+  .labelrow label { margin:0; }
+  .labelrow .linebtn { margin-block:-7px; }
+  .smallbtn { min-height:44px; padding-inline:12px; }
+  label.check { min-height:44px; margin:0; }
+  input[type=checkbox] { width:20px; height:20px; }
+  summary { padding-block:11px; }
+  .advanced,details.more { margin-top:6px; padding-top:0; }
+  .advanced[open]>summary,details.more[open]>summary { margin-bottom:4px; }
+  #chartactions button,.hex-empty,.source-readings dt { font-size:14px; }
+  .yao-focus-head a { font-size:14px; }
+  .tile small { font-size:13px; }
+  .tiletop,.zgrid .tile small,.zwcenter small { font-size:12px; }
+  .hex-line :is(span,small),.hex-figure figcaption span { font-size:13px; }
+  #form .field { margin-bottom:10px; }
+}

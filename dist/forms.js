@@ -18,19 +18,21 @@ const followsNow=()=>$("#time").dataset.now==="1";
 function fillNow(){const n=nowParts($("#zone").value);$("#calendar").value="solar";$("#calendar").onchange();$("#date").value=n.date;$("#time").value=n.time;$("#time").dataset.now="1"}
 function buildForm(kind){
  const q=kind==="qimen",z=kind==="ziwei",now=nowParts("Asia/Taipei");
- return `${field("theme","提問主題",`<select id="theme">${opts(Object.fromEntries(Object.keys(themes).map(v=>[v,v])),systems[kind].topic)}</select>`)}
- ${field("question",q?"你想問什麼？":"想從命盤瞭解什麼？",`<textarea id="question" maxlength="500" ${q?"required":""} placeholder="${themes[systems[kind].topic]}"></textarea><button type="button" class="linebtn" id="fillquestion">帶入範例提問</button>`)}
- <div class="labelrow"><label for="date">${q?"起局":"出生"}日期與時間</label>${q?'<button class="linebtn" id="now" type="button">使用現在時間</button>':""}</div>
- <div class="row field"><input id="date" aria-label="日期" type="date" ${q?`value="${now.date}"`:""} required min="1900-01-01" max="2099-12-31"><input id="time" aria-label="時間" type="time" required ${q?`value="${now.time}"`:""}></div>
- ${field("zone","所在地時區",`<select id="zone">${opts(zones,"Asia/Taipei")}</select>`)}
- ${q?"":`<div class="row">${field("gender","排運性別",`<select id="gender" required><option value="">請選擇</option><option>女</option><option>男</option></select>`)}${field("year",z?"流年（農曆年）":"流年（西元年）",`<input type="number" id="year" min="1900" max="2199" value="${now.year}" required>`)}</div>`}
+ const theme=field("theme","提問主題",`<select id="theme">${opts(Object.fromEntries(Object.keys(themes).map(v=>[v,v])),systems[kind].topic)}</select>`);
+ const zone=field("zone","所在地時區",`<select id="zone">${opts(zones,"Asia/Taipei")}</select>`);
+ const question=`<div class="field"><div class="labelrow"><label for="question">${q?"你想問什麼？":"想從命盤瞭解什麼？"}</label><button type="button" class="linebtn" id="fillquestion">帶入範例提問</button></div><textarea id="question" rows="2" maxlength="500" ${q?"required":""} placeholder="${themes[systems[kind].topic]}"></textarea></div>`;
+ const when=`<div class="labelrow"><label for="date">${q?"起局":"出生"}日期與時間</label>${q?'<button class="linebtn" id="now" type="button">使用現在時間</button>':""}</div>
+ <div class="row field"><input id="date" aria-label="日期" type="date" ${q?`value="${now.date}"`:""} required min="1900-01-01" max="2099-12-31"><input id="time" aria-label="時間" type="time" required ${q?`value="${now.time}"`:""}></div>`;
+ // 奇門先問事；紫微與八字先填生辰。送出鈕放在進階設定前，手機不用捲動就按得到。
+ return `${q?`${question}<div class="row">${theme}${zone}</div>${when}`
+  :`${when}<div class="row">${field("gender","排運性別",`<select id="gender" required><option value="">請選擇</option><option>女</option><option>男</option></select>`)}${zone}</div><div class="row">${field("year",z?"流年（農曆年）":"流年（西元年）",`<input type="number" id="year" min="1900" max="2199" value="${now.year}" required>`)}${theme}</div>${question}`}
+ <p id="error" role="alert" class="err"></p><button class="primary full" id="submit" type="submit">${q?"起局排盤":"建立命盤"}　→</button>
  <details class="advanced"><summary>曆法與進階設定</summary>
  ${field("calendar","輸入曆法",`<select id="calendar"><option value="solar">國曆</option><option value="lunar">農曆（以數字輸入年月日）</option></select>`)}
  <div id="lunardate" hidden>${field("lunarinput","農曆年月日",`<input id="lunarinput" placeholder="例 1990-04-21" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}">`)}<label class="check"><input type="checkbox" id="leap"> 閏月</label></div>
  ${q?"":field("latezi","子時換日",`<select id="latezi">${opts({same_day:"夜子時，日柱／日期仍取當日",next_day:"23:00 起換日"},z?"next_day":"same_day")}</select>`)}
  ${z?field("leaprule","閏月歸屬",`<select id="leaprule">${opts({split_15:"十五以前本月，十六起下月",current:"整月按本月",next:"整月按下月"},"split_15")}</select>`):""}
- <label class="check"><input type="checkbox" id="solar"> 真太陽時校正</label><div id="lonwrap" hidden>${field("longitude","所在地經度（東經為正）",`<input id="longitude" type="number" step="any" min="-180" max="180" placeholder="例 121.5654">`)}</div><p class="hint">${systems[kind].rule}${q?" · 23 時換日":""}</p></details>
- <p id="error" role="alert" class="err"></p><button class="primary full" id="submit" type="submit">${q?"起局排盤":"建立命盤"}　→</button>`;
+ <label class="check"><input type="checkbox" id="solar"> 真太陽時校正</label><div id="lonwrap" hidden>${field("longitude","所在地經度（東經為正）",`<input id="longitude" type="number" step="any" min="-180" max="180" placeholder="例 121.5654">`)}</div><p class="hint">${systems[kind].rule}${q?" · 23 時換日":""}</p></details>`;
 }
 function bindForm(kind){
  $("#fillquestion").onclick=()=>{$("#question").value=themes[$("#theme").value]||"";$("#question").focus()};

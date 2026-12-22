@@ -41,6 +41,7 @@ node scripts/stamp-release.mjs
 | 奇門遇甲 | 年、月、日、時干都依旬首遁儀。 |
 | 梅花換日 | 午夜換日。23 時後只提醒子初換日的結果，不改用。 |
 | 互卦 | 只屬梅花體用。三錢與揲蓍依朱熹變占，不取互卦。 |
+| 奇門格局 | 只收《煙波釣叟歌》與《遁甲演義》條件一致的，見 `docs/qimen-patterns.md`。值符回本宮就是伏吟，不另標吉。 |
 | 取辭 | 依《易學啟蒙》考變占，見 `docs/iching-casting-research.md`。 |
 | 問點主題 | 用 `dist/iching-themes.js` 逐條表，不用正規表示式比對白話。 |
 

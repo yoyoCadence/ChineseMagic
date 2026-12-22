@@ -117,6 +117,8 @@ const cases = {
       await page.click("#submit");
       await page.getByText("本次盤局").waitFor({ timeout: 45000 });
       assert.equal(await page.locator(".qgrid .tile").count(), 9);
+      await page.click("#qimen-patterns summary");
+      assert.equal(await page.locator("#qimen-patterns .detailrow b").first().textContent(), "整盤");
       assert.equal(await page.textContent("#error"), "");
     };
     await cast("連線時起局");

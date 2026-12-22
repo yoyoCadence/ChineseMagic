@@ -101,6 +101,33 @@ SHIGAN_RUMU_TONGZONG_ONLY = {
     "乙未": "乙木随甲墓在未",
     "辛丑": "辛金随庚墓在丑",
 }
+# 搖個籤修改：《遁甲演义》另列己丑，「己丑时己属阴土，土墓在丑」
+SHIGAN_RUMU_YANYI_ONLY = {"己丑": "己土墓在丑"}
+
+# 搖個籤修改：以下格局的条件在《烟波钓叟歌》与《遁甲演义》一致才收，见 docs/qimen-patterns.md
+# 时干克日干且阴阳相同（《遁甲演义》五不遇时逐日列出）
+WU_BU_YU_SHI = {"甲": "庚午", "乙": "辛巳", "丙": "壬辰", "丁": "癸卯", "戊": "甲寅",
+                "己": "乙丑", "庚": "丙子", "辛": "丁酉", "壬": "戊申", "癸": "己未"}
+# 值符加所刑之地：「甲子值符愁向东，戌刑未上申刑虎，寅巳辰辰午刑午」
+JI_XING_PALACE = {"甲子": 3, "甲戌": 2, "甲申": 8, "甲午": 9, "甲辰": 4, "甲寅": 4}
+# 「六乙日奇下临二宫，六丙月奇到六宫，六丁星奇下临八宫」
+SAN_QI_TOMB = {"乙": (2, "未"), "丙": (6, "戌"), "丁": (8, "丑")}
+# (天盘干, 地盘干) → (格名, 吉凶)
+STEM_PAIR_PATTERNS = {
+    ("乙", "辛"): ("青龙逃走", "凶"),
+    ("辛", "乙"): ("白虎猖狂", "凶"),
+    ("丁", "癸"): ("朱雀投江", "凶"),
+    ("癸", "丁"): ("螣蛇夭矫", "凶"),
+    ("庚", "丙"): ("太白入荧", "凶"),
+    ("丙", "庚"): ("荧入太白", "凶"),
+    ("庚", "癸"): ("大格", "凶"),
+    ("庚", "壬"): ("小格", "凶"),
+    ("庚", "己"): ("刑格", "凶"),
+    # 三奇得使另有乙加辛、丙加庚、丁加癸，《遁甲演义》说「尚有微疵不吉」，只列为上面的凶格
+    ("乙", "己"): ("三奇得使", "吉"),
+    ("丙", "戊"): ("三奇得使", "吉"),
+    ("丁", "壬"): ("三奇得使", "吉"),
+}
 
 # 八神：阳遁顺布，阴遁逆布；值符始终为第一位
 # 两个序列都按顺时针（ROTATION_RING 方向）列出：阴遁逆布时，值符顺时针方向的下一位是九天
@@ -467,9 +494,13 @@ def compute_element_relation(a_element: str | None, b_element: str | None) -> st
 
 def detect_patterns(palaces: list[dict[str, Any]], zhifu: dict, xunshou_palace: int,
                     earth_plate: dict[int, str], sky_map: dict[int, str],
-                    time_ganzhi: str | None = None) -> list[dict[str, Any]]:
-    """检测盘面常见格局"""
+                    time_ganzhi: str | None = None, xunshou: str | None = None,
+                    pillar_stems: dict[str, str] | None = None, day_gan: str | None = None) -> list[dict[str, Any]]:
+    """检测盘面常见格局。pillar_stems 为年、日、时干入盘后的干（甲已换成所遁之仪）。"""
     patterns: list[dict[str, Any]] = []
+    pillar_stems = pillar_stems or {}
+    hidden_yi = XUNSHOU_TO_HIDDEN_YI.get(xunshou)
+    center_stem = earth_plate.get(5)
 
     # 0. 时干入墓：整盘格局，标在时干（随值符）所落之宫
     if time_ganzhi in SHIGAN_RUMU:
@@ -486,6 +517,33 @@ def detect_patterns(palaces: list[dict[str, Any]], zhifu: dict, xunshou_palace: 
             "detail": f"{time_ganzhi}时，{SHIGAN_RUMU_TONGZONG_ONLY[time_ganzhi]}；仅《奇门遁甲统宗》列入，《烟波钓叟歌》未列",
             "nature": "凶",
         })
+    elif time_ganzhi in SHIGAN_RUMU_YANYI_ONLY:
+        patterns.append({
+            "name": "时干入墓",
+            "palace": zhifu["palace"],
+            "detail": f"{time_ganzhi}时，{SHIGAN_RUMU_YANYI_ONLY[time_ganzhi]}；仅《遁甲演义》列入，《烟波钓叟歌》未列",
+            "nature": "凶",
+        })
+    if day_gan and WU_BU_YU_SHI.get(day_gan) == time_ganzhi:
+        patterns.append({
+            "name": "五不遇时",
+            "palace": zhifu["palace"],
+            "detail": f"{day_gan}日{time_ganzhi}时，时干克日干",
+            "nature": "凶",
+        })
+    if xunshou and JI_XING_PALACE.get(xunshou) == zhifu["palace"]:
+        patterns.append({
+            "name": "六仪击刑",
+            "palace": zhifu["palace"],
+            "detail": f"{xunshou}值符加{zhifu['palace']}宫，临所刑之地",
+            "nature": "凶",
+        })
+
+    # 「反吟伏吟，门若遇此，虽得奇不可用」；五不遇时「纵有奇门不可行百事」（《遁甲演义》）
+    fuyin = any(p.get("sky_stem") and p["sky_stem"] == p.get("earth_stem") for p in palaces)
+    fanyin = any(OPPOSITE_PALACE.get(STAR_HOME.get(p.get("star"))) == p["palace"] for p in palaces)
+    chart_blocks = [name for name, present in (
+        ("伏吟", fuyin), ("反吟", fanyin), ("五不遇时", any(x["name"] == "五不遇时" for x in patterns))) if present]
 
     for p in palaces:
         if p["is_center"]:
@@ -498,15 +556,56 @@ def detect_patterns(palaces: list[dict[str, Any]], zhifu: dict, xunshou_palace: 
         door = p.get("door")
         star = p.get("star")
 
+        # 中五地盘干寄坤：《遁甲演义》「六庚下临六丙于二宫」，丙在中五
+        earth_stems = [earth_stem] + ([center_stem] if palace_no == 2 and center_stem else [])
+
+        def add(name: str, detail: str, nature: str) -> None:
+            patterns.append({"name": name, "palace": palace_no, "detail": detail, "nature": nature})
+
+        def add_qimen(name: str, detail: str, stem: str) -> None:
+            """奇与吉门相合的格局。遇原典说「纵有奇门」也不可用的情形，不再标为吉。"""
+            blocks = chart_blocks + (["三奇入墓"] if SAN_QI_TOMB[stem][0] == palace_no else [])
+            note = f"；遇{'、'.join(blocks)}，《遁甲演义》说虽得奇门也不可用" if blocks else ""
+            add(name, detail + note, "中" if blocks else "吉")
+
         # 1. 三奇配吉门：天盘干（含随天芮转来的中宫干）为乙/丙/丁 且 门为开/休/生
         for stem in sky_stems:
             if stem in SAN_QI and door in JI_MEN:
-                patterns.append({
-                    "name": "三奇配吉门",
-                    "palace": palace_no,
-                    "detail": f"{stem}+{door}",
-                    "nature": "吉",
-                })
+                add_qimen("三奇配吉门", f"{stem}+{door}", stem)
+            if stem in SAN_QI_TOMB and SAN_QI_TOMB[stem][0] == palace_no:
+                add("三奇入墓", f"{stem}奇临{p['name']}，墓在{SAN_QI_TOMB[stem][1]}", "凶")
+        # 三遁：「生门六丙合六丁」「开门六乙合六己」「休门六丁共太阴」
+        if door == "生门" and "丙" in sky_stems and "丁" in earth_stems:
+            add_qimen("天遁", "生门、天盘丙加地盘丁", "丙")
+        if door == "开门" and "乙" in sky_stems and "己" in earth_stems:
+            add_qimen("地遁", "开门、天盘乙加地盘己", "乙")
+        if door == "休门" and "丁" in sky_stems and p.get("god") == "太阴":
+            add_qimen("人遁", "休门、天盘丁、太阴同宫", "丁")
+
+        # 天盘干加地盘干。同干相加就是伏吟，不重复列格
+        for sky in sky_stems:
+            for earth in earth_stems:
+                if sky == earth or fuyin:
+                    continue
+                pair = f"天盘{sky}加地盘{earth}"
+                if (sky, earth) in STEM_PAIR_PATTERNS:
+                    add(STEM_PAIR_PATTERNS[sky, earth][0], pair, STEM_PAIR_PATTERNS[sky, earth][1])
+                if hidden_yi:
+                    head = f"{xunshou}旬首{hidden_yi}"
+                    if sky == hidden_yi and earth == "丙":
+                        add("青龙返首", f"{head}加地盘丙", "吉")
+                    if sky == "丙" and earth == hidden_yi:
+                        add("飞鸟跌穴", f"天盘丙加{head}", "吉")
+                    if sky == "庚" and earth == hidden_yi:
+                        add("伏宫格", f"天盘庚加{head}", "凶")
+                    if sky == hidden_yi and earth == "庚":
+                        add("飞宫格", f"{head}加地盘庚", "凶")
+                if sky == "庚":
+                    for label, name in (("年", "岁格"), ("日", "伏干格"), ("时", "时格")):
+                        if earth == pillar_stems.get(label):
+                            add(name, f"天盘庚加{label}干{earth}", "凶")
+                if earth == "庚" and sky == pillar_stems.get("日"):
+                    add("飞干格", f"日干{sky}加地盘庚", "凶")
 
         # 2. 伏吟：星（连同天盘干）回到本宫，天地盘干相同，「天蓬加著地天蓬」（《烟波钓叟歌》）
         if sky_stem and earth_stem and sky_stem == earth_stem:
@@ -560,17 +659,6 @@ def detect_patterns(palaces: list[dict[str, Any]], zhifu: dict, xunshou_palace: 
                     "detail": f"{door}({door_elem})受{p['name']}({palace_elem})克",
                     "nature": "凶" if door in JI_MEN else "中",
                 })
-
-    # 5. 值符得位：值符星落回其原始归属宫
-    zhifu_star = zhifu["star"]
-    zhifu_palace = zhifu["palace"]
-    if zhifu_star in STAR_HOME and STAR_HOME[zhifu_star] == zhifu_palace:
-        patterns.append({
-            "name": "值符得位",
-            "palace": zhifu_palace,
-            "detail": f"{zhifu_star}回归本宫",
-            "nature": "吉",
-        })
 
     return patterns
 
@@ -749,7 +837,9 @@ def build_chart(normalized: NormalizedInput, solar: Solar, lunar: Any, physical:
     star_index["天禽"] = tianrui_palace
 
     # 格局自动检测
-    detected_patterns = detect_patterns(palaces, zhifu, xunshou_palace, earth_plate, sky_map, time_ganzhi)
+    detected_patterns = detect_patterns(
+        palaces, zhifu, xunshou_palace, earth_plate, sky_map, time_ganzhi, time_xun,
+        {"年": year_gan_info["stem"], "日": day_gan_info["stem"], "时": visible_time_gan}, day_gan)
 
     return {
         "dun_type": dun_type,
@@ -842,6 +932,7 @@ def build_output(payload: dict[str, Any]) -> dict[str, Any]:
             "ju_rule": "拆补法：按起局时刻所处节气和三元，从固定定局表（《奇门遁甲统宗》阴阳二遁顺逆起例）取局数。《统宗》《遁甲演义》用超神接气置闰，符头与节气错开的日子局数可能不同。",
             "zhifu_zhishi_rule": "值符随时干落宫；值使从旬首地盘宫起逐时沿九宫数序移宫（阳顺阴逆，中五寄坤），二者分别移宫。",
             "center_hosting_rule": "中宫地盘干寄坤；天禽与中干随天芮转到天芮所落之宫。",
+            "pattern_rule": "格局名称与条件取《烟波钓叟歌》与《遁甲演义》一致者；两书条件不一致的（勃格、月格、天网四张等）不列。时干入墓另列《统宗》《遁甲演义》各自多出的时辰并注明。",
             "yima_rule": "hour_yima 取时支三合局驿马，day_yima 取日支三合局驿马，分别输出。",
         },
         "chart": {

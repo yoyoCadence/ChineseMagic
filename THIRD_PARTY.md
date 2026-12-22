@@ -29,6 +29,7 @@ The browser runs Pyodide 314.0.8 (MPL-2.0, https://github.com/pyodide/pyodide/tr
 - GitHub Advisory Database 與 OSV 對 `pyodide@0.27.7`、`lunar-python@1.4.8` 的套件版本查詢未回傳紀錄。這些查詢的範圍是套件公告；CPython 內含元件的安全修補進度由 Pyodide 發行版本決定。
 - 在原作提交執行 `pytest -q`，共 437 項通過。涵蓋原作的獨立算式、紫微比對資料、曆法與奇門規則案例。
 - 當時 `tests/engine-fixtures.json` 的期望值由上述原版核心在原生 CPython 產出（2026-12-09 起改由修改後的核心產出，見上節）。以 `node tests/engine-smoke.cjs` 比對瀏覽器同款 WebAssembly 核心，涵蓋三套盤、冬至、夜子時、真太陽時、夏令時重疊及有效／無效閏月。
+- `tests/engine-crosscheck.json` 的期望值由 iztro 2.7.1（MIT）、sxtwl（BSD）與 `scripts/crosscheck/expected.py` 的獨立公式產生，網站不含這兩個套件。做法與結果見[獨立驗證](docs/engine-verification.md)。
 - 網頁使用同源資源政策，使用者輸入交給頁面建立的 Worker。這份審查涵蓋可見來源、打包與計算路徑，未對第三方 WebAssembly 二進位做完整逆向稽核。通過的測試範圍是曆法與傳統規則的實作。
 
 ## 易經卜卦

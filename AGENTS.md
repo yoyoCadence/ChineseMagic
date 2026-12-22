@@ -28,7 +28,7 @@ node scripts/stamp-release.mjs
 
 它依 `dist/` 內容改寫 `sw.js` 的版本。沒做的話手機偵測不到更新，CI 也會失敗。使用者看得到的改變，另外在 `dist/release.js` 最前面加一筆，日期用上線日，內容寫給一般使用者看。
 
-改了 `dist/engine/*.py` 要先重跑 `build.py` 再跑 `engine-smoke.cjs`。`tests/engine-fixtures.json` 的期望值只在確認新行為正確後更新，並在 `THIRD_PARTY.md` 記下原因。
+改了 `dist/engine/*.py` 要先重跑 `build.py` 再跑 `engine-smoke.cjs`。`tests/engine-fixtures.json` 的期望值只在確認新行為正確後更新，並在 `THIRD_PARTY.md` 記下原因。`tests/engine-crosscheck.json` 的期望值來自獨立來源，不能為了配合本站核心而改，重跑方法見 `docs/engine-verification.md`。
 
 ## 已定的口徑
 

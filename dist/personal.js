@@ -1,5 +1,5 @@
 import {topicLabel} from "./iching-topics.js";
-import {active,modal,toast,setPage} from "./app.js";
+import {active,modal,toast,setPage,persist} from "./app.js";
 import {systems,$} from "./forms.js";
 import {dataFor} from "./charts.js";
 import {esc,trad} from "./text.js";
@@ -7,12 +7,11 @@ import {installGuide} from "./tour.js";
 import {maxBackupBytes,parseBackup,planImport} from "./note-backup.js";
 
 const prefix="xuanguan.note.v1.";
-const savedCasts = new WeakMap();
 function list(){return Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>JSON.parse(localStorage.getItem(k))).sort((a,b)=>b.created.localeCompare(a.created))}
 function noteText(note){return [note.demo?"示範紀錄":"排盤手記",systems[note.kind].title,note.created,note.question,note.topic&&note.topic!=="general"?"問點 "+topicLabel(note.topic):"","", "我的判斷",note.hypothesis,"","驗證條件",note.evidence,"","事後結果",note.outcome||"尚未回顧"].join("\n")}
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function storeNote(note){try{localStorage.setItem(prefix+note.id,JSON.stringify(note));return true}catch{toast("裝置儲存空間不足或儲存受限，請先匯出手記。");return false}}
-function buildNote(chart,hypothesis,evidence){return {...chart,id:crypto.randomUUID(),created:new Date().toISOString(),hypothesis,evidence,outcome:""}}
+function buildNote({noteId,...chart},hypothesis,evidence){return {...chart,id:crypto.randomUUID(),created:new Date().toISOString(),hypothesis,evidence,outcome:""}}
 function localDate(s){return new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",dateStyle:"medium",timeStyle:"short"}).format(new Date(s))}
 function editNew(){
  const c=active(),v=dataFor(c.kind,c.result);modal(`<h2>寫入手記</h2><p class="hint">${esc(c.question||systems[c.kind].title)}${c.demo?"（示範盤局）":""}</p><form id="noteform" class="journalfields"><label for="hyp">我現在怎麼判斷？</label><textarea id="hyp" required maxlength="3000" placeholder="記下你現在的判斷，事後可以回來核對。"></textarea><label for="evidence">什麼觀察會讓我改變判斷？</label><textarea id="evidence" maxlength="3000" placeholder="${esc(v.question)}"></textarea><button class="primary full">儲存到此裝置</button></form>`);
@@ -84,8 +83,7 @@ function attachCastNote(c){
  const save=$("#result .cast-summary #writenote");
  if(c.demo||!save)return;
  const isSaved=()=>{
-  const id=savedCasts.get(c);
-  try{return Boolean(id&&localStorage.getItem(prefix+id))}catch{return false}
+  try{return Boolean(c.noteId&&localStorage.getItem(prefix+c.noteId))}catch{return false}
  };
  const refresh=()=>{
   const saved=isSaved();
@@ -97,7 +95,8 @@ function attachCastNote(c){
   if(isSaved())return;
   const note=buildNote(c,"","");
   if(!storeNote(note))return;
-  savedCasts.set(c,note.id);
+  c.noteId=note.id;
+  persist();
   refresh();
   toast("已存入我的手記");
  };

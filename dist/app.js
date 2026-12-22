@@ -6,23 +6,29 @@ import {lineDetailHTML,readingFocusText,selectIChingReading} from "./iching-read
 import {revealIChingCard} from "./iching-reveal.js";
 import {setupArtStyle} from "./hexagram-art.js";
 import {castHexagram, exampleValues, ichingChart, ichingForm, linePositions, lineTypes, tossCoins} from "./iching.js";
-import {systems,$,buildForm,bindForm,collect,zones,nowParts} from "./forms.js";
+import {systems,$,buildForm,bindForm,collect,zones,nowParts,birthFields,fillNow,followsNow} from "./forms.js";
 import {examples} from "./examples.js";
 import {chartHTML,dataFor,row} from "./charts.js";
 import {esc,trad} from "./text.js";
+import {readSession,writeSession} from "./session.js";
 
-let kind="iching",page="desk",working=false;
-const results={},drafts={};
-const coinThrows = [];
-const yarrowTurns = [];
+const session=readSession();
+let kind=Object.hasOwn(systems,session.kind??"")?session.kind:"iching",page="desk",working=false;
+const results={...session.results},drafts={...session.drafts},birth={...session.birth};
+const coinThrows = [...session.coinThrows ?? []];
+const yarrowTurns = [...session.yarrowTurns ?? []];
+const persist=()=>{saveDraft();writeSession({kind,results,drafts,birth,coinThrows,yarrowTurns})};
 const tutorialHexagram = castHexagram(exampleValues);
 const active=()=>results[kind]||{kind,result:kind==="iching"?tutorialHexagram:examples[kind],demo:true,question:kind==="qimen"?"下次提案前，我最需要先確認哪個條件？":"年度回顧有哪些值得對照的事件？",theme:systems[kind].topic,...(kind==="iching"?{topic:$("#cast-topic")?.value}:{})};
 function modal(html){$("#modalbody").innerHTML=html;if(!$("#dialog").open)$("#dialog").showModal()}
 $("#closedialog").onclick=()=>$("#dialog").close();
 let timer;
 function toast(s){$("#toast").textContent=s;clearTimeout(timer);timer=setTimeout(()=>$("#toast").textContent="",3000)}
-function saveDraft(){const fields=[...$("#form").elements].filter(el=>el.id&&["INPUT","SELECT","TEXTAREA"].includes(el.tagName));if(fields.length)drafts[kind]=Object.fromEntries(fields.map(el=>[el.id,el.type==="checkbox"?el.checked:el.value]))}
-function setKind(k){if(working)return;saveDraft();kind=k;$("#systems").innerHTML=Object.entries(systems).map(([id,s])=>`<button class="system ${id===kind?"selected":""}" aria-pressed="${id===kind}" data-kind="${id}">${s.title}</button>`).join("");$("#formtitle").textContent=systems[k].form;$("#form").innerHTML=k==="iching"?ichingForm(meihuaForm()+yarrowForm()):buildForm(k);if(k!=="iching"){bindForm(k);prepareEngine()}if(k==="iching")populateMeihuaZones();if(drafts[k]){for(const [id,v] of Object.entries(drafts[k])){const el=document.getElementById(id);if(el){if(el.type==="checkbox")el.checked=v;else el.value=v}}if(k!=="iching"){$("#solar").onchange();$("#calendar").onchange()}}if(k==="iching")bindIching();setPage("desk");draw()}
+function saveDraft(){const fields=[...$("#form").elements].filter(el=>el.id&&["INPUT","SELECT","TEXTAREA"].includes(el.tagName));if(!fields.length)return;const values=Object.fromEntries(fields.map(el=>[el.id,el.type==="checkbox"?el.checked:el.value]));drafts[kind]=values;if(isBirth(kind))for(const id of birthFields)birth[id]=values[id];if(kind==="qimen")values.followsNow=followsNow()}
+// 紫微與八字用同一份生辰，換過去不必重填。
+const isBirth=k=>k==="ziwei"||k==="bazi";
+function fillForm(values){for(const [id,v] of Object.entries(values)){const el=document.getElementById(id);if(el){if(el.type==="checkbox")el.checked=v;else el.value=v}}}
+function setKind(k){if(working)return;saveDraft();kind=k;$("#systems").innerHTML=Object.entries(systems).map(([id,s])=>`<button class="system ${id===kind?"selected":""}" aria-pressed="${id===kind}" data-kind="${id}">${s.title}</button>`).join("");$("#formtitle").textContent=systems[k].form;$("#form").innerHTML=k==="iching"?ichingForm(meihuaForm()+yarrowForm()):buildForm(k);if(k!=="iching"){bindForm(k);prepareEngine()}if(k==="iching")populateMeihuaZones();if(drafts[k])fillForm(drafts[k]);if(isBirth(k))fillForm(birth);if(k!=="iching"){$("#solar").onchange();$("#calendar").onchange()}if(k==="qimen"&&drafts[k]?.followsNow!==false)fillNow();if(k==="iching")bindIching();setPage("desk");draw();persist()}
 function setPage(next){page=next;document.body.classList.toggle("iching-desk",next==="desk"&&kind==="iching");for(const id of ["desk","index","journal"])$("#"+id).hidden=next!==id;document.querySelectorAll(".nav").forEach(b=>{b.classList.toggle("active",b.dataset.page===next);if(b.dataset.page===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("h1").textContent=next==="desk"?systems[kind].title:next==="index"?"術數索引":"我的手記";$("#tagline").textContent=next==="desk"?systems[kind].tag:next==="index"?"先選問題，再選排盤方法。":"留住當時的判斷，回來對照事情的發展。";document.dispatchEvent(new CustomEvent("pagechange",{detail:next}))}
 function draw(){
  const r=active();
@@ -77,7 +83,7 @@ async function runEngine(type,input){
 }
 $("#form").onsubmit=async e=>{e.preventDefault();if(working)return;const k=kind;
  if(k==="iching"){await submitIching();return}
- try{const f=collect(k);working=true;$("#submit").disabled=true;$("#submit").textContent="正在排盤…";$("#error").textContent="";const result=await runEngine(k,f.input);results[k]={kind:k,...f,result,demo:false};draw();toast("排盤完成");document.dispatchEvent(new Event("chartready"));if(matchMedia("(max-width:690px)").matches&&page==="desk")$("#result").scrollIntoView({block:"start"})}
+ try{const f=collect(k);working=true;$("#submit").disabled=true;$("#submit").textContent="正在排盤…";$("#error").textContent="";const result=await runEngine(k,f.input);results[k]={kind:k,...f,result,demo:false};draw();persist();toast("排盤完成");document.dispatchEvent(new Event("chartready"));if(matchMedia("(max-width:690px)").matches&&page==="desk")$("#result").scrollIntoView({block:"start"})}
  catch(e){$("#error").textContent=e.message}finally{working=false;$("#submit").disabled=false;$("#submit").textContent=k==="qimen"?"起局排盤　→":"建立命盤　→"}};
 $("#systems").onclick=e=>{const b=e.target.closest("[data-kind]");if(b)setKind(b.dataset.kind)};
 $("nav").onclick = event => {
@@ -126,6 +132,7 @@ function bindIching() {
  $("#undo-yarrow").onclick = () => {
   if (results.iching || !yarrowTurns.length) return;
   $("#yarrow-left").value = yarrowTurns.pop().left;
+  persist();
   $("#error").textContent = "";
   updateIchingForm();
   $("#yarrow-left").focus();
@@ -152,6 +159,7 @@ function resetIching(newQuestion = false) {
  }
  updateIchingForm();
  draw();
+ persist();
  $("#cast-input").scrollIntoView({block:"start"});
  $("#instant-cast").focus({preventScroll:true});
 }
@@ -295,9 +303,13 @@ async function submitIching(instant = false) {
  } finally {
   working = false;
   updateIchingForm();
+  persist();
  }
 }
 setupArtStyle();
 setKind(kind);
+// 手機切走 App 時可能直接結束頁面，所以一離開畫面就存。
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persist()});
+window.addEventListener("pagehide",persist);
 
-export {active,modal,toast,setKind,setPage,draw,runEngine};
+export {active,modal,toast,setKind,setPage,draw,runEngine,persist};

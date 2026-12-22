@@ -121,6 +121,82 @@ const cases = {
     assert.equal(await page.textContent("#error"), "");
   },
 
+  async "重新整理後結果與生辰還在，關掉分頁就清除"(page, site) {
+    await quiet(page);
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.fill("#question", "要不要接新專案？");
+    await page.selectOption("#cast-topic", "project");
+    await page.click("#instant-cast");
+    await page.click("#skip-reveal");
+    const cast = await page.textContent("#cast-result-title");
+    await page.click("#writenote");
+    await page.goto(site.url + "settings");
+    await page.goto(site.url);
+    await dismiss(page);
+    assert.equal(await page.textContent("#cast-result-title"), cast);
+    assert.match(await page.textContent("#result"), /要不要接新專案？[\s\S]*工作／專案結果/);
+    assert.equal(await page.textContent("#writenote"), "已儲存到手記", "不會重複存");
+    await page.click("#new-cast");
+    await page.reload();
+    await dismiss(page);
+    assert.equal(await page.locator("#cast-result-title").count(), 0, "再起一卦後不會跑回上一卦");
+    assert.equal(await page.inputValue("#question"), "");
+
+    // 手動揲蓍記到一半也留著。
+    await page.click("#cast-settings > summary");
+    for (const left of ["20", "18"]) { await page.fill("#yarrow-left", left); await page.click("#submit"); }
+    const progress = await page.textContent("#yarrow-progress");
+    await page.reload();
+    await dismiss(page);
+    assert.equal(await page.textContent("#yarrow-progress"), progress);
+
+    await page.click('[data-kind="ziwei"]');
+    await page.fill("#date", "1990-05-15");
+    await page.fill("#time", "10:00");
+    await page.selectOption("#gender", "女");
+    await page.click("#submit");
+    await page.getByText("本次盤局").waitFor();
+    await page.click('[data-kind="bazi"]');
+    assert.deepEqual([await page.inputValue("#date"), await page.inputValue("#time"), await page.inputValue("#gender")], ["1990-05-15", "10:00", "女"]);
+    assert.equal(await page.inputValue("#latezi"), "same_day", "兩套各自的換日口徑不互相影響");
+    await page.fill("#date", "1991-06-16");
+    await page.reload();
+    await dismiss(page);
+    assert.equal(await page.inputValue("#date"), "1991-06-16");
+    await page.click('[data-kind="ziwei"]');
+    assert.equal(await page.inputValue("#date"), "1991-06-16");
+    assert.match(await page.textContent("#result"), /1990-05-15/, "已排的盤不變");
+
+    const other = await page.context().newPage();
+    await quiet(other);
+    await other.goto(site.url);
+    await dismiss(other);
+    await other.click('[data-kind="ziwei"]');
+    assert.equal(await other.inputValue("#date"), "", "生辰不留在裝置上");
+    await other.close();
+  },
+
+  async "奇門沒改過時間就用送出的那一刻"(page, site) {
+    await quiet(page);
+    await page.clock.install({ time: new Date("2026-12-22T01:00:00Z") });
+    await page.goto(site.url);
+    await page.clock.runFor(1000);
+    if (await openDialogs(page)) await page.click("dialog[open] button");
+    await page.click('[data-kind="qimen"]');
+    assert.equal(await page.inputValue("#time"), "09:00");
+    await page.clock.setSystemTime(new Date("2026-12-22T07:30:00Z"));
+    await castQimen(page, "放了一陣子才問");
+    assert.match(await page.textContent("#result .chartintro"), /2026-12-22 15:30/);
+    await page.selectOption("#zone", "America/New_York");
+    assert.deepEqual([await page.inputValue("#date"), await page.inputValue("#time")], ["2026-12-22", "02:30"], "換時區仍是同一刻");
+    await page.fill("#time", "05:00");
+    await page.clock.setSystemTime(new Date("2026-12-22T09:00:00Z"));
+    await page.click("#submit");
+    await page.getByText(/2026-12-22 05:00/).waitFor();
+    assert.equal(await page.inputValue("#time"), "05:00", "自己填的時間不會被改掉");
+  },
+
   async "輸入不存在的農曆日期會說明原因"(page, site) {
     await quiet(page);
     await page.goto(site.url);
@@ -167,10 +243,15 @@ const cases = {
     await page.evaluate(async () => {
       for (const name of ["yaogeqian-pyodide-314.0.8", "yaogeqian-2026.12.22.11+1b813028c4"]) await (await caches.open(name)).put("/runtime/x", new Response("舊"));
     });
+    await page.click('[data-kind="qimen"]');
+    await castQimen(page, "更新前剛排的盤");
     site.publish("2099.01.01", "更新測試");
     await foreground(page);
     await page.click("[data-update-now]");
     await page.waitForFunction(async () => { const keys = await caches.keys(); return keys.length === 1 && keys[0].includes("2099.01.01"); });
+    await page.waitForLoadState();
+    await page.locator("#result", { hasText: "本次盤局" }).waitFor();
+    assert.equal(await page.inputValue("#question"), "更新前剛排的盤", "更新後結果還在");
   },
 
   async "新使用者只看使用聲明，之後能收到更新並看到一次公告"(page, site) {

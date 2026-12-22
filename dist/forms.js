@@ -12,6 +12,10 @@ const $=s=>document.querySelector(s);
 const field=(id,label,body)=>`<div class="field"><label for="${id}">${label}</label>${body}</div>`;
 const opts=(items,selected)=>Object.entries(items).map(([val,label])=>`<option value="${esc(val)}" ${selected===val?"selected":""}>${esc(label)}</option>`).join("");
 function nowParts(tz){const a=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return {date:`${a.year}-${a.month}-${a.day}`,time:`${a.hour}:${a.minute}`,year:a.year}}
+const birthFields=["calendar","date","lunarinput","leap","time","zone","gender","solar","longitude"];
+// 奇門以此刻起局。沒有自己改過日期時間，就在送出時取當下，頁面開著多久都不會拿到舊時辰。
+const followsNow=()=>$("#time").dataset.now==="1";
+function fillNow(){const n=nowParts($("#zone").value);$("#calendar").value="solar";$("#calendar").onchange();$("#date").value=n.date;$("#time").value=n.time;$("#time").dataset.now="1"}
 function buildForm(kind){
  const q=kind==="qimen",z=kind==="ziwei",now=nowParts("Asia/Taipei");
  return `${field("theme","提問主題",`<select id="theme">${opts(Object.fromEntries(Object.keys(themes).map(v=>[v,v])),systems[kind].topic)}</select>`)}
@@ -30,11 +34,16 @@ function buildForm(kind){
 }
 function bindForm(kind){
  $("#fillquestion").onclick=()=>{$("#question").value=themes[$("#theme").value]||"";$("#question").focus()};
- if($("#now"))$("#now").onclick=()=>{const n=nowParts($("#zone").value);$("#calendar").value="solar";$("#calendar").onchange();$("#date").value=n.date;$("#time").value=n.time};
+ if(kind==="qimen"){
+  $("#now").onclick=fillNow;
+  for(const id of ["date","time","lunarinput","calendar"])$("#"+id).addEventListener("input",()=>{delete $("#time").dataset.now});
+  $("#zone").onchange=()=>{if(followsNow())fillNow()};
+ }
  $("#solar").onchange=()=>{const active=$("#solar").checked;$("#lonwrap").hidden=!active;$("#longitude").required=active};
  $("#calendar").onchange=()=>{const lunar=$("#calendar").value==="lunar";$("#lunardate").hidden=!lunar;$("#date").disabled=lunar;$("#lunarinput").required=lunar;$("#date").title=lunar?"請在進階設定輸入農曆日期":""};
 }
 function collect(kind){
+ if(kind==="qimen"&&followsNow())fillNow();
  const q=kind==="qimen",v=id=>$("#"+id).value, lunar=v("calendar")==="lunar";
  const date=lunar?v("lunarinput"):v("date"),time=v("time"),zone=v("zone"),question=v("question").trim();
  if(q&&!question)throw Error("請寫下一件想問的事，或帶入範例提問。");
@@ -47,4 +56,4 @@ function collect(kind){
  return {input:p,question,theme:v("theme")};
 }
 
-export {systems,zones,themes,$,nowParts,buildForm,bindForm,collect};
+export {systems,zones,themes,$,nowParts,buildForm,bindForm,collect,birthFields,fillNow,followsNow};

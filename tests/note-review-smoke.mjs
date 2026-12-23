@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { castHexagram } from "../dist/iching.js";
 import { parseBackup } from "../dist/note-backup.js";
-import { dateAfter, judgementSummary, noteFacts, noteReading, noteTitle, reviewStatus } from "../dist/note-review.js";
+import { dateAfter, judgementSummary, matchesNote, noteFacts, noteReading, noteTitle, reviewStatus } from "../dist/note-review.js";
 
 assert.equal(dateAfter(0, new Date(2026, 11, 22, 23, 59)), "2026-12-22");
 assert.equal(dateAfter(30, new Date(2026, 11, 22)), "2027-01-21");
@@ -47,3 +47,11 @@ assert.match(judgementSummary(many, today).at(-1), /不是卦或盤準不準/);
 assert.match(judgementSummary([...many, { ...note, reviewOn: "2026-12-29" }], today)[1], /還有 1 則到期.*高估自己/);
 assert.match(judgementSummary(Array(5).fill(judged("same")), today)[1], /本來就有把握/);
 assert.match(judgementSummary(["opposite", "opposite", "same", "same", "partly"].map(judged), today)[1], /同一類/);
+
+// 查找：每個字詞都要出現，全形半形不分；篩選和回顧狀態一致。
+const found = { ...note, question: "要不要換ＡＢＣ公司？", hypothesis: "先談薪水", outcome: "", reviewOn: "2026-12-29" };
+for (const query of ["", "abc", "換 薪水", "易經", "工作／專案"]) assert.ok(matchesNote(found, query), query);
+for (const query of ["搬家", "換 搬家"]) assert.ok(!matchesNote(found, query), query);
+assert.deepEqual(["all", "due", "open", "opposite"].map(filter => matchesNote(found, "", filter, today)), [true, true, true, false]);
+assert.deepEqual(["due", "open", "opposite", "same"].map(filter => matchesNote({ ...found, match: "opposite" }, "", filter, today)), [false, false, true, false]);
+for (const old of legacy) assert.ok(matchesNote(old, old.question));

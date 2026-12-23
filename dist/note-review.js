@@ -77,6 +77,22 @@ export const noteFacts = safely(note => {
   return facts.map(trad);
 }, () => []);
 
+// 手記多了之後的查找。字詞要全部出現才算，全形半形與大小寫不分。
+export const noteFilters = { all: "全部", due: "該回來對照", open: "還沒回顧", opposite: "判斷相反", partly: "一部分對", same: "大致一樣" };
+const plain = text => text.normalize("NFKC").toLowerCase();
+// 卦名與格局要重算盤面才有，每打一個字都重算會卡，所以每則只整理一次。
+const texts = new WeakMap();
+function searchText(note) {
+  if (!texts.has(note)) texts.set(note, plain([systems[note.kind].title, noteTitle(note), note.hypothesis, note.evidence, note.outcome, ...noteFacts(note)].join("\n")));
+  return texts.get(note);
+}
+export function matchesNote(note, query = "", filter = "all", today = dateAfter(0)) {
+  if (filter === "due" && !reviewStatus(note, today).due) return false;
+  if (filter === "open" && isReviewed(note)) return false;
+  if (Object.hasOwn(matchChoices, filter) && note.match !== filter) return false;
+  return plain(query).split(/\s+/).every(word => searchText(note).includes(word));
+}
+
 // 回來對照時先看得到當時得到什麼，不必翻完整盤面。
 export const noteReading = safely(note => {
   if (note.kind !== "iching") return (note.kind === "qimen" ? qimenAnswerLines(note.result, note.theme) : birthAnswerLines(note.kind, note.result, note.theme)) || [trad(dataFor(note.kind, note.result).reading)];

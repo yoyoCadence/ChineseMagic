@@ -1,6 +1,6 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+c27449bfc7";
+const VERSION = "2026.12.22.15+f737f212b3";
 const PRECACHE = {
   "./": "63a1ba3cb8ab9fd6",
   "answer-card.js": "ad7dc92ea9c2139c",
@@ -29,8 +29,8 @@ const PRECACHE = {
   "hexagram-research.js": "2ef535cc9928cac0",
   "hexagrams.js": "0949679d4a946ac7",
   "iching-flow.css": "3f0487377fd98420",
-  "iching-interpretations.js": "20b2d7d426909615",
-  "iching-line-notes.js": "ec18fb92d739bcf4",
+  "iching-interpretations.js": "bbafdc1b2c58ff59",
+  "iching-line-notes.js": "4201099ffe1650cc",
   "iching-reading.js": "9932cce40e4a87cb",
   "iching-reveal.js": "ea10f48175d8712d",
   "iching-source-comparisons.js": "3f3967891d8cdc68",
@@ -53,7 +53,7 @@ const PRECACHE = {
   "qimen-answers.js": "de10c096de857fc9",
   "qimen-hours.js": "0b22824cd0e416b2",
   "question-help.js": "01323d3d446d7e16",
-  "release.js": "b1e83c95dfbd3042",
+  "release.js": "a23bdf5388d836ff",
   "repeat-cast.js": "c1f0fa5d268ae2b3",
   "session.js": "26578787fa832dfd",
   "settings.html": "616e1b56fecb6601",

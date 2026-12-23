@@ -13,7 +13,8 @@ const lineOf = (answer, name) => answer.lines.find(([title]) => title === name)?
 
 // 用大量命盤確認：十神和排盤核心（已用 sxtwl 比對過）一致，每個主題都有完整的答案。
 const outcomes = { bazi: new Set(), ziwei: new Set() };
-for (let i = 0; i < 400; i++) {
+// 出生年到 2000 年，查詢年份都已成年。
+for (let i = 0; i < 300; i++) {
   const birth = new Date(Date.UTC(1940, 0, 1) + i * 73.19 * 86400e3).toISOString().slice(0, 16).replace("T", " ");
   const gender = i % 2 ? "女" : "男", bazi = chart("bazi", birth, gender, 2024 + i % 6), ziwei = chart("ziwei", birth, gender, 2024 + i % 6);
   for (const key of ["year", "month", "time"]) {
@@ -49,6 +50,14 @@ assert.deepEqual([topicFamily("感情婚姻", "男"), topicFamily("感情婚姻"
 assert.match(birthAnswer("bazi", bazi, "感情婚姻").lines[0][1].text, /女命用官星看丈夫。這是古代的分法，不合你的情況就只當參考/);
 // 還沒交運的幼兒沒有大運以外的錯誤，也不會壞掉。
 assert.ok(birthAnswer("bazi", chart("bazi", "2025-05-15 10:30", "女", 2026), "今年整體"));
+
+// 替孩子排盤時不談感情與工作，滿虛歲 18 才看。其他主題照常。
+for (const kind of ["bazi", "ziwei"]) for (const topic of ["工作事業", "感情婚姻"]) {
+  const at = year => birthAnswer(kind, chart(kind, "2010-06-15 10:30", "女", year), topic).lines;
+  assert.deepEqual(at(2026).map(([, item]) => item.label), ["還早，先不看"], kind + topic);
+  assert.ok(at(2027).length > 1, "2027 年虛歲 18");
+}
+assert.ok(birthAnswer("ziwei", chart("ziwei", "2023-06-15 10:30", "女", 2026), "家人長輩").lines.length > 1);
 
 // 紫微判一宮：吉多為助力，煞星為伴成敗不一，陷地或煞多才算阻力多。
 const palaces = (major, minor, opposite = []) => [
@@ -89,4 +98,4 @@ for (const note of legacy) {
 const saved = { kind: "bazi", result: bazi, theme: "工作事業", question: "" };
 assert.deepEqual(noteFacts(saved), ["工作事業 2026 年輪到", "1990-05-15 10:30 生"]);
 assert.match(noteReading(saved).at(-1), /^可以先做：/);
-console.log("Birth answers follow the documented rules in 800 charts.");
+console.log("Birth answers follow the documented rules in 600 charts.");

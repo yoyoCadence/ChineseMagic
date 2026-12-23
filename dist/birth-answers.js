@@ -32,6 +32,13 @@ const FIRST = {
   家人長輩: ["開口請家人幫一個具體的忙。", "先主動問候，把要照顧的事分工寫下來。"]
 };
 
+// 家長常替孩子排盤。未成年時不談感情與工作，這是本站的界線，不是古書的規定。
+const ADULT = 18;
+const tooYoung = (topic, year, age) => age < ADULT && ["工作事業", "感情婚姻"].includes(topic) && {
+  topic, lines: [[topic, { label: "還早，先不看", tone: "mixed", text: `${year} 年虛歲 ${age}。未成年時，這裡不談${topic === "工作事業" ? "工作" : "感情"}。可以改看「今年整體」或「家人長輩」。` }]],
+  first: "把主題改成「今年整體」再看一次。", quotes: [], basis: `虛歲未滿 ${ADULT} 不看工作與感情，是本站的界線，不是古書的規定。`
+};
+
 // ── 八字 ──
 const STEMS = "甲乙丙丁戊己庚辛壬癸", CYCLE = "木火土金水";
 const elementOf = stem => CYCLE[Math.floor(STEMS.indexOf(stem) / 2)];
@@ -74,6 +81,8 @@ function strength(result) {
 function baziAnswer(result, topic) {
   const { liunian, pillars, dayun, day_master: { gan: day } } = result;
   if (!liunian) return null;
+  const early = tooYoung(topic, liunian.year, liunian.age);
+  if (early) return early;
   const yearGod = godOf(day, liunian.ganzhi[0]), yearFamily = familyOf(day, liunian.ganzhi[0]);
   const luck = liunian.dayun_ganzhi, decadeStem = luck && BRANCH_STEM[luck[1]];
   const decadeFamily = luck ? familyOf(day, decadeStem) : -1;
@@ -146,6 +155,8 @@ function ziweiAnswer(result, topic) {
   const { chart: { palaces }, horoscope } = result;
   if (!horoscope) return null;
   const { yearly, decadal, query_lunar_year: year } = horoscope, asked = TOPIC_PALACE[topic];
+  const early = tooYoung(topic, year, horoscope.nominal_age);
+  if (early) return early;
   const where = type => yearly.sihua.find(item => item.type === type)?.palace;
   const own = judgePalace(palaces, asked), yearPalace = yearly.ming_on_natal_palace;
   const overall = topic === "今年整體";

@@ -88,9 +88,19 @@ for (const [change, message] of [
   [{ birth_time: "2023-02-20" }, /缺少時間/],
   [{ birth_time: "1850-02-20 10:00" }, /超出範圍/],
   [{ gender: "" }, /性別/],
-  [{ query_year: 1980 }, /流年 1980/],
+  [{ query_year: 1980 }, /大運排得到 1990 到 \d{4} 年，查不到 1980 年/],
   [{ true_solar_time: true }, /經度/]
 ]) assert.match(attempt("bazi", { ...birth, ...change }).error ?? "沒有報錯", message, JSON.stringify(change));
+
+// 紫微出生前沒有流年。虛歲 1 歲可以查，最後一個大限走完就查不到。
+const ziweiAt = query_year => attempt("ziwei", { ...birth, query_year });
+assert.match(ziweiAt(1989).error ?? "沒有報錯", /農曆 1990 年出生，可以查 1990 到 \d{4} 年/);
+assert.equal(ziweiAt(1990).horoscope.nominal_age, 1);
+const lastAge = Math.max(...ziweiAt(1990).chart.palaces.map(palace => palace.decadal.end_age));
+assert.equal(ziweiAt(1990 + lastAge - 1).horoscope.decadal.end_age, lastAge);
+assert.match(ziweiAt(1990 + lastAge).error ?? "沒有報錯", new RegExp(`到 ${1990 + lastAge - 1} 年`));
+// 農曆年還沒換時出生，出生的那個農曆年也查得到。
+assert.equal(attempt("ziwei", { ...birth, birth_time: "1990-01-10 10:00", query_year: 1989 }).horoscope.nominal_age, 1);
 
 // 口徑、提醒與錯誤訊息直接給使用者看，不能出現程式的欄位名稱或簡體字。節氣名稱例外，顯示時才轉換。
 const texts = [...fixtures, ...independent].flatMap(({ kind, input }) => {

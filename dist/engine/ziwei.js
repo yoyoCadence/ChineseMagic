@@ -213,6 +213,9 @@ export function ziwei(payload) {
   // 大限四化用大限宮干，流年命宮取流年地支，流年四化用流年天干。
   function horoscope(year) {
     const age = year - cal.year + 1, stem = STEMS[mod(year - 4, 10)], branch = mod(year - 4, 12);
+    // 十二個大限各十年，從五行局數起算。出生前和排不到的年份沒有盤可看。
+    const lastYear = cal.year + bureau + 118;
+    if (!(age >= 1 && year <= lastYear)) throw new Error(`農曆 ${cal.year} 年出生，可以查 ${cal.year} 到 ${lastYear} 年。請修改要看的年份。`);
     const current = Array.from({ length: 12 }, (_, step) => wrap(ming + direction * step))
       .find(index => decadalAt(index).start_age <= age && age <= decadalAt(index).end_age);
     return {

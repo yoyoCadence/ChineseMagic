@@ -82,10 +82,10 @@ jobs:
         run: node tests/browser-smoke.cjs
 
   # 使用者多半用 iPhone。這裡跑同一套流程，瀏覽器換成 WebKit，也就是 Safari 的核心。
-  # 用 macOS 是因為 WebKit 在 Linux 上要另外安裝大量系統套件。
+  # 不用 macOS：公用的機器常要排隊好幾分鐘。
   webkit:
     name: iPhone 瀏覽器核心
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -97,7 +97,7 @@ jobs:
       - name: 安裝瀏覽器
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
-          npx playwright install webkit
+          npx playwright install --with-deps webkit
       - name: 更新、離線、設定與手記流程
         run: node tests/browser-smoke.cjs
         env:

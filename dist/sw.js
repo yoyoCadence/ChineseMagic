@@ -1,6 +1,6 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+b9a7e0a734";
+const VERSION = "2026.12.22.15+9e4300b317";
 const PRECACHE = {
   "./": "38b5ecfa01fd7fc0",
   "app.js": "26b7d8c0aa0556e1",
@@ -54,7 +54,7 @@ const PRECACHE = {
   "settings.html": "d4865ef09e28c5c6",
   "share-image.js": "8fbf749a6ca9e479",
   "site-theme.js": "710a95a02d45e135",
-  "style.css": "fd7645edc60b06ec",
+  "style.css": "1f84db4916c1f9b2",
   "text.js": "e0905b2ecadba33c",
   "tour.js": "eefff2091b9fc9aa",
   "update.js": "3e0ea62bb42e609a",

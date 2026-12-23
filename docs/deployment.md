@@ -22,7 +22,7 @@
 
 由 ChatGPT 部署時的回報得知，網站放在 Cloudflare 的靜態檔案服務。以下是它的預設行為，「瀏覽器流程」的測試伺服器照著模擬：
 
-- 每個檔案都帶 `max-age=0, must-revalidate` 與 `ETag`，瀏覽器每次使用前會確認有沒有新版。見 [Cloudflare：Headers](https://developers.cloudflare.com/workers/static-assets/headers/)。 更新時也靠 `ETag` 判斷哪些檔案沒變。主機若拿掉 `ETag`，更新仍然正確，只是每次都要重抓約 530 KB。
+- 每個檔案都帶 `max-age=0, must-revalidate` 與 `ETag`，瀏覽器每次使用前會確認有沒有新版。見 [Cloudflare：Headers](https://developers.cloudflare.com/workers/static-assets/headers/)。 更新時由 `sw.js` 比對內容雜湊，和手機上舊版相同的檔案直接沿用。主機若改寫過檔案內容，會對不上而重新下載，更新仍然正確。
 - `settings.html` 會轉址到 `settings`。見 [Cloudflare：HTML handling](https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/)。`2026.12.22.7` 在這種主機上，第二次開站後「設定」與「卡片庫」會打不開，`.8` 起修正。
 - 瀏覽器檢查 `sw.js` 更新時本來就不看快取。見 [Chrome：Fresher service workers](https://developer.chrome.com/blog/fresher-sw)。
 

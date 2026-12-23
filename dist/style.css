@@ -149,6 +149,8 @@
   #cast-input,#result { scroll-margin-top:max(8px, env(safe-area-inset-top)); }
   .panel { padding:14px; }
   input:not([type=checkbox]),select,textarea { min-height:44px; font-size:16px; }
+  /* WebKit 的下拉選單比日期欄高 6px，疊起來會把送出按鈕推到選單底下。 */
+  .field input:not([type=checkbox]),.field select { height:2.8125rem; }
   #question { min-height:70px; }
   .actions button,.primary,.secondarybtn,.linebtn { min-height:44px; }
   .cast-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }

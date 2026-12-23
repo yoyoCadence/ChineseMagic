@@ -1,66 +1,66 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+4e5e05fa40";
-const PRECACHE = [
-  "./",
-  "app.js",
-  "chart-terms.js",
-  "charts.js",
-  "engine/bazi.js",
-  "engine/clock.js",
-  "engine/index.js",
-  "engine/lunar.js",
-  "engine/meihua-calendar.js",
-  "engine/qimen.js",
-  "engine/timezones.js",
-  "engine/ziwei.js",
-  "examples.js",
-  "forms.js",
-  "fortune-hero.webp",
-  "hexagram-art.css",
-  "hexagram-art.js",
-  "hexagram-library.html",
-  "hexagram-library.js",
-  "hexagram-reading.js",
-  "hexagram-research.js",
-  "hexagrams.js",
-  "iching-flow.css",
-  "iching-interpretations.js",
-  "iching-line-notes.js",
-  "iching-reading.js",
-  "iching-reveal.js",
-  "iching-source-comparisons.js",
-  "iching-text-variants.js",
-  "iching-themes.js",
-  "iching-topic-results.js",
-  "iching-topics.js",
-  "iching.js",
-  "icons/brand-icon.png",
-  "icons/topic-neon.webp",
-  "index.html",
-  "instant-cast.js",
-  "luopan.webp",
-  "manifest.webmanifest",
-  "meihua.js",
-  "note-backup.js",
-  "note-review.js",
-  "note-store.js",
-  "personal.js",
-  "qimen-answers.js",
-  "qimen-hours.js",
-  "release.js",
-  "repeat-cast.js",
-  "session.js",
-  "settings.html",
-  "share-image.js",
-  "site-theme.js",
-  "style.css",
-  "text.js",
-  "tour.js",
-  "update.js",
-  "usage-notice.js",
-  "yarrow.js"
-];
+const VERSION = "2026.12.22.15+b9a7e0a734";
+const PRECACHE = {
+  "./": "38b5ecfa01fd7fc0",
+  "app.js": "26b7d8c0aa0556e1",
+  "chart-terms.js": "f991e1d75e685b3e",
+  "charts.js": "db03fe64168d61bc",
+  "engine/bazi.js": "606cd01b8405297d",
+  "engine/clock.js": "48c107c3b3cef22c",
+  "engine/index.js": "2a7e4cd4e6f34e06",
+  "engine/lunar.js": "4719e0adc5a31a17",
+  "engine/meihua-calendar.js": "e61598957f63e1d4",
+  "engine/qimen.js": "7489e575d49c58eb",
+  "engine/timezones.js": "765ca1679740d1c4",
+  "engine/ziwei.js": "0342b2e58ec440c9",
+  "examples.js": "3c427ea77755b89e",
+  "forms.js": "abe51fd1a8251f0d",
+  "fortune-hero.webp": "ed661921c8ce4b07",
+  "hexagram-art.css": "1b54eab86599dbe3",
+  "hexagram-art.js": "7d79f55470dd97ca",
+  "hexagram-library.html": "edef026aa6ff3e3c",
+  "hexagram-library.js": "9fa6fed27bb71bea",
+  "hexagram-reading.js": "74fc5123cd2e96cb",
+  "hexagram-research.js": "2ef535cc9928cac0",
+  "hexagrams.js": "0949679d4a946ac7",
+  "iching-flow.css": "3f0487377fd98420",
+  "iching-interpretations.js": "20b2d7d426909615",
+  "iching-line-notes.js": "ec18fb92d739bcf4",
+  "iching-reading.js": "9932cce40e4a87cb",
+  "iching-reveal.js": "ea10f48175d8712d",
+  "iching-source-comparisons.js": "3f3967891d8cdc68",
+  "iching-text-variants.js": "56b1ae674101a3f0",
+  "iching-themes.js": "c418892d598d9e04",
+  "iching-topic-results.js": "8cb739824a8a3623",
+  "iching-topics.js": "4000e191f18fcee4",
+  "iching.js": "a8fc6819833be3d9",
+  "icons/brand-icon.png": "e1ae62a4cb3a2abe",
+  "icons/topic-neon.webp": "8a828b0cb71295f7",
+  "index.html": "38b5ecfa01fd7fc0",
+  "instant-cast.js": "33a341136f64444c",
+  "luopan.webp": "fc3be395e8ea8eb1",
+  "manifest.webmanifest": "c6f6ab45430c7457",
+  "meihua.js": "493536080dae8477",
+  "note-backup.js": "a41f82a65a00880e",
+  "note-review.js": "6b23be183e40dbd3",
+  "note-store.js": "f36dc7edeac98904",
+  "personal.js": "3ca5cbb3523df642",
+  "qimen-answers.js": "7377f50eb710e18a",
+  "qimen-hours.js": "0b22824cd0e416b2",
+  "release.js": "1ebb4fee0c02a35e",
+  "repeat-cast.js": "6402d8025e630aa1",
+  "session.js": "26578787fa832dfd",
+  "settings.html": "d4865ef09e28c5c6",
+  "share-image.js": "8fbf749a6ca9e479",
+  "site-theme.js": "710a95a02d45e135",
+  "style.css": "fd7645edc60b06ec",
+  "text.js": "e0905b2ecadba33c",
+  "tour.js": "eefff2091b9fc9aa",
+  "update.js": "3e0ea62bb42e609a",
+  "usage-notice.js": "b0e8fbb819215e64",
+  "yarrow.js": "6cc9eb4ba8cf119f"
+};
 // release:end
 const PREFIX = "yaogeqian-";
 const CACHE = PREFIX + VERSION;
@@ -69,16 +69,30 @@ self.addEventListener("install", event => {
   event.waitUntil(precache());
 });
 
-// 全部下載成功才寫入。少一個檔案就讓安裝失敗，使用者留在原本可用的版本。
-// no-cache 會逐一向伺服器確認，沒變的檔案只回 304，更新時不必重抓整份。
+// 全部齊了才寫入。少一個檔案就讓安裝失敗，使用者留在原本可用的版本。
+// 內容和手機上的舊版相同就直接沿用，只下載改過的。不靠瀏覽器自己的快取，WebKit 在這裡不會用它。
 async function precache() {
-  const entries = await Promise.all(PRECACHE.map(async url => {
+  const previous = (await caches.keys()).filter(key => key.startsWith(PREFIX) && key !== CACHE);
+  const entries = await Promise.all(Object.entries(PRECACHE).map(async ([url, digest]) => {
+    const kept = await unchanged(previous, url, digest);
+    if (kept) return [url, kept];
     const response = await fetch(new Request(url, { cache: "no-cache" }));
     if (!response.ok) throw new Error(`${url} ${response.status}`);
     return [url, await withoutRedirect(response)];
   }));
   const cache = await caches.open(CACHE);
   await Promise.all(entries.map(([url, response]) => cache.put(url, response)));
+}
+
+// 以內容比對，不看版本號。主機若改寫過網頁內容就對不上，會照常重新下載。
+async function unchanged(names, url, digest) {
+  for (const name of names) {
+    const response = await (await caches.open(name)).match(url);
+    if (!response) continue;
+    const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", await response.clone().arrayBuffer()));
+    if (Array.from(bytes.slice(0, 8), byte => byte.toString(16).padStart(2, "0")).join("") === digest) return response;
+  }
+  return null;
 }
 
 // 有些主機會把 settings.html 轉址到 settings。瀏覽器不接受用「轉址過的回應」開啟頁面，

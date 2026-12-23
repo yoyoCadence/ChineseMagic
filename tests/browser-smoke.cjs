@@ -28,8 +28,10 @@ async function openSite({ plainHost = false } = {}) {
   const requests = [];
   const delivered = [];   // 真的送出內容的檔案，不含 304
   const broken = new Set();
+  let down = false;
   const server = http.createServer((request, response) => {
     let name = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    if (down) { request.socket.destroy(); return; }
     requests.push(name);
     if (broken.has(name)) { response.writeHead(503).end(); return; }
     if (cleanUrls && name.endsWith(".html")) {
@@ -56,6 +58,8 @@ async function openSite({ plainHost = false } = {}) {
     broken,
     count: name => requests.filter(item => item === name).length,
     delivered,
+    // 讓伺服器斷線來代表離線。Playwright 的斷網模擬在 WebKit 上會出錯。
+    offline(value) { down = value; if (down) server.closeAllConnections(); },
     publish(version, note) {
       const file = path.join(dist, "release.js");
       const entry = JSON.stringify({ version, date: "2099-01-01", title: "測試新版", items: [note] });
@@ -203,7 +207,9 @@ const cases = {
     }, name).then(result => assert.deepEqual(result, { label: name, small: [], flat: [], wide: false }));
     const above = async id => {
       const [button, nav] = [await page.locator(id).boundingBox(), await page.locator(".bar nav").boundingBox()];
-      assert.ok(button.y + button.height <= nav.y, id + " 被擋住或在畫面外");
+      const rows = await page.locator("#form :is(input, select, textarea, button, label, summary)").evaluateAll(list => list
+        .filter(element => element.offsetParent).map(element => `${element.id || element.htmlFor || element.tagName} ${Math.round(element.getBoundingClientRect().top)}+${element.offsetHeight}`));
+      assert.ok(button.y + button.height <= nav.y, `${id} 被擋住或在畫面外：底部 ${button.y + button.height}，選單 ${nav.y}\n${rows.join("\n")}`);
     };
     await above("#instant-cast");
     await check("易經");
@@ -544,7 +550,7 @@ const cases = {
       assert.equal(await page.locator("#qimen-patterns .detailrow b").first().textContent(), "整盤");
       assert.equal(await page.textContent("#error"), "");
     };
-    await page.context().setOffline(true);
+    site.offline(true);
     await page.reload();
     await cast("離線時起局");
   },
@@ -636,7 +642,7 @@ const cases = {
     await page.goto(site.url);
     await underWorker(page);
     for (const offline of [false, true]) {
-      await page.context().setOffline(offline);
+      site.offline(offline);
       for (const [file, title] of [["settings.html", /設定/], ["hexagram-library.html", /卡片庫/]]) {
         await page.goto(site.url);
         if (await openDialogs(page)) await page.click("dialog[open] button");

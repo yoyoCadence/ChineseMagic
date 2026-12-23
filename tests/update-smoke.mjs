@@ -24,7 +24,8 @@ assert.deepEqual(pendingReleases("1999.01.01", true), [releases[0]]);
 if (releases.length > 1) assert.deepEqual(pendingReleases(releases[1].version, true), [releases[0]]);
 
 // sw.js：版本與預存清單必須跟目前的網站檔案一致，否則手機偵測不到更新。
-const { version, precache, current, next } = await stamp();
+const { version, precache: digests, current, next } = await stamp();
+const precache = Object.keys(digests);
 assert.equal(current, next, "sw.js is stale: run node scripts/stamp-release.mjs");
 assert.ok(version.startsWith(APP_VERSION + "+"));
 assert.ok(precache.includes("./") && precache.includes("index.html") && precache.includes("update.js"));

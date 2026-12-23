@@ -105,7 +105,7 @@ export function civilClock(payload, value) {
   return clock;
 }
 export function gender(value) {
-  if (value !== "男" && value !== "女") throw new Error("請選擇排運性別，它決定大運與大限的順逆。");
+  if (value !== "男" && value !== "女") throw new Error("請選擇性別，它決定大運與大限的順逆。");
   return value;
 }
 

@@ -377,8 +377,8 @@
 .ask-iching .actions { margin-top:8px; }
 .ask-iching button { min-height:44px; }
 
-.qimen-answer { margin:12px 0 18px; padding:14px 16px; border:1px solid var(--line); border-left:4px solid var(--green); border-radius:8px; background:var(--panel); }
-.qimen-answer p { margin:0; }
+.answer-card { margin:12px 0 18px; padding:14px 16px; border:1px solid var(--line); border-left:4px solid var(--green); border-radius:8px; background:var(--panel); }
+.answer-card p { margin:0; }
 .answer-question { font-weight:700; margin-bottom:12px !important; }
 .answer-question small { display:block; color:var(--muted); font-size:.875rem; font-weight:400; }
 .answer-line { display:grid; grid-template-columns:5em 1fr; gap:4px 12px; padding:10px 0; border-top:1px solid var(--line); }
@@ -391,10 +391,10 @@
 #next-hours .hint { margin-top:4px; }
 .answer-first { padding-top:10px; border-top:1px solid var(--line); }
 .answer-first b { display:block; color:var(--green); font-size:.875rem; }
-.qimen-answer > .hint { margin-top:8px; }
-.qimen-answer blockquote { margin:10px 0; padding-left:10px; border-left:2px solid var(--line); }
-.qimen-answer blockquote a { font-size:.875rem; }
-.qimen-answer .more { margin-top:10px; }
+.answer-card > .hint { margin-top:8px; }
+.answer-card blockquote { margin:10px 0; padding-left:10px; border-left:2px solid var(--line); }
+.answer-card blockquote a { font-size:.875rem; }
+.answer-card .more { margin-top:10px; }
 @media (max-width:690px) { .answer-line { grid-template-columns:1fr; } }
 .detailrow > span { min-width:0; }
 .termnote { display:block; margin-top:2px; color:var(--muted); font-size:.875rem; line-height:1.6; }

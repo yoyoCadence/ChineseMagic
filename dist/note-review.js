@@ -1,6 +1,7 @@
 // 手記列表的辨識資訊，以及「什麼時候回來對照」。
 import { dataFor } from "./charts.js";
 import { systems } from "./forms.js";
+import { birthAnswer, birthAnswerLines } from "./birth-answers.js";
 import { readingVerdict } from "./iching-interpretations.js";
 import { referenceLabel, selectIChingReading } from "./iching-reading.js";
 import { seasonText, topicFocus, topicLabel } from "./iching-topics.js";
@@ -47,13 +48,16 @@ export const noteFacts = safely(note => {
   } else if (note.kind === "qimen") {
     const answer = qimenAnswer(note.result, note.theme);
     if (answer) return [`${note.theme} ${answer.matter.label}`, answer.hour.label];
+  } else if (birthAnswer(note.kind, note.result, note.theme)) {
+    const [name, { label }] = birthAnswer(note.kind, note.result, note.theme).lines[0];
+    return [`${name} ${label}`, birthTime(note) + " 生"];
   } else if (note.question && birthTime(note)) facts.unshift(birthTime(note) + " 生");
   return facts.map(trad);
 }, () => []);
 
 // 回來對照時先看得到當時得到什麼，不必翻完整盤面。
 export const noteReading = safely(note => {
-  if (note.kind !== "iching") return (note.kind === "qimen" && qimenAnswerLines(note.result, note.theme)) || [trad(dataFor(note.kind, note.result).reading)];
+  if (note.kind !== "iching") return (note.kind === "qimen" ? qimenAnswerLines(note.result, note.theme) : birthAnswerLines(note.kind, note.result, note.theme)) || [trad(dataFor(note.kind, note.result).reading)];
   const reading = selectIChingReading(note.result), ref = reading.references[0], focus = topicFocus(reading, note.topic);
   const answer = reading.tiyong
     ? `所問之事${reading.tiyong.stages[0].relation}（${reading.tiyong.stages[0].note}），結果${reading.tiyong.stages.at(-1).relation}（${reading.tiyong.stages.at(-1).note}）。${seasonText(reading, note.topic)}`

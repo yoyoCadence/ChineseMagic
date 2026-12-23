@@ -61,7 +61,7 @@ function chartHTML(kind,d,demo,answer=""){
  return `<div class="sectionhead"><span class="redline"></span><h2>${demo?"示範盤局":"本次盤局"}</h2><span class="tag">${esc(systems[kind].title)}</span></div>${answer}
  <p class="chartintro">${demo?"範例資料 · ":""}${esc(when)} · ${tx(v.summary)}　／　點一格看白話說明</p><div class="${v.grid}" id="chartgrid">${v.tiles.map((p,i)=>`<button class="tile ${p.center?"center":""}" data-tile="${i}"><span class="tiletop">${tx(p.top)}${p.el?`<span class="element">${tx(p.el)}</span>`:""}</span><strong>${tx(p.main)}</strong><small>${tx(p.sub)}</small></button>`).join("")}${kind==="ziwei"?'<div class="zwcenter"><small>紫微斗數</small><b>本命十二宮</b></div>':""}</div>
  <div class="metrics">${v.metrics.map(m=>`<span class="metric">${tx(m)}</span>`).join("")}</div>
- ${d.notes?noteList(d.warnings):""}<div class="reading"><h3>盤面怎麼讀</h3><p>${tx(v.reading)}</p></div>
+ ${d.notes?noteList(d.warnings):""}${answer&&kind!=="qimen"?`<details class="more"><summary>盤面摘要</summary><div class="reading"><p>${tx(v.reading)}</p></div></details>`:`<div class="reading"><h3>盤面怎麼讀</h3><p>${tx(v.reading)}</p></div>`}
  ${kind==="qimen"?patternsHTML(d.chart):""}<details class="more"><summary>${kind==="qimen"?"旬首、旬空與時馬":kind==="ziwei"?"大限、流年與四化":"各步大運"}</summary>${extra(kind,d)}</details>
  ${rulesHTML(kind,d)}
  <div class="actions" id="chartactions"><button class="secondarybtn" id="ai">複製 AI 解讀稿</button><button class="linebtn" id="raw">完整排盤 JSON</button></div>`;

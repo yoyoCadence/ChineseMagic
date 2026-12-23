@@ -1,15 +1,15 @@
 import {esc} from "./text.js";
+import {birthTopics} from "./birth-answers.js";
 import {qimenTopics} from "./qimen-answers.js";
 
 const systems={
  iching:{title:"易經卜卦",form:"起一卦",tag:"先寫下想問的事，再一鍵起卦。",topic:"自訂題目",desc:"用三錢、梅花易數或實物揲蓍起卦，對照本卦、動爻、變卦與《周易》原文。",rule:"三錢、梅花易數與揲蓍",source:"https://zh.wikisource.org/wiki/周易"},
  qimen:{title:"奇門遁甲",form:"問事起局",tag:"一事一問，從此刻起一張局。",topic:"其他事情",desc:"適合有明確時間、目標與進度的單一事件。九宮呈現八門、九星、八神及天地盤。",rule:"時家轉盤 · 拆補法 · 中五寄坤"},
- ziwei:{title:"紫微斗數",form:"生辰排盤",tag:"從十二宮位，看見本命與流年的交會。",topic:"職涯選擇",desc:"用出生年月日時排十二宮、主輔星與四化，再觀察大限與流年落在哪個宮位。",rule:"三合派 · 生年四化 · 農曆流年"},
- bazi:{title:"四柱八字",form:"生辰排盤",tag:"以四柱為序，對照十神、大運與流年。",topic:"年度回顧",desc:"用節氣定年月，列出四柱、日主、藏干與十神，將個人事件放回大運流年對照。",rule:"子平法 · 立春換年 · 節氣換月"}
+ ziwei:{title:"紫微斗數",form:"生辰排盤",tag:"從出生時間，看今年和這十年的重點。",topic:"今年整體",desc:"用出生年月日時排十二宮、主輔星與四化，再觀察大限與流年落在哪個宮位。",rule:"三合派 · 生年四化 · 農曆流年"},
+ bazi:{title:"四柱八字",form:"生辰排盤",tag:"從出生時間，看今年和這十年輪到什麼。",topic:"今年整體",desc:"用節氣定年月，列出四柱、日主、藏干與十神，將個人事件放回大運流年對照。",rule:"子平法 · 立春換年 · 節氣換月"}
 };
 const zones={"Asia/Taipei":"臺北","Asia/Hong_Kong":"香港","Asia/Shanghai":"上海","Asia/Tokyo":"東京","Asia/Singapore":"新加坡","America/Los_Angeles":"洛杉磯","America/New_York":"紐約","Europe/London":"倫敦","UTC":"世界協調時間"};
-const birthThemes={"專案推進":"下次提案前，我最需要先確認哪個條件？","職涯選擇":"接受新任務以前，我該如何釐清自己的角色？","投資紀律":"這次我有什麼理由想偏離原本的配置規則？","人際溝通":"這場對話中，我最需要釐清哪個期待？","年度回顧":"今年哪件事最能檢驗我原先的判斷？","自訂題目":""};
-const themesOf=kind=>kind==="qimen"?qimenTopics:birthThemes;
+const themesOf=kind=>kind==="qimen"?qimenTopics:birthTopics;
 const $=s=>document.querySelector(s);
 const field=(id,label,body)=>`<div class="field"><label for="${id}">${label}</label>${body}</div>`;
 const opts=(items,selected)=>Object.entries(items).map(([val,label])=>`<option value="${esc(val)}" ${selected===val?"selected":""}>${esc(label)}</option>`).join("");
@@ -20,14 +20,14 @@ const followsNow=()=>$("#time").dataset.now==="1";
 function fillNow(){const n=nowParts($("#zone").value);$("#calendar").value="solar";$("#calendar").onchange();$("#date").value=n.date;$("#time").value=n.time;$("#time").dataset.now="1"}
 function buildForm(kind){
  const q=kind==="qimen",z=kind==="ziwei",now=nowParts("Asia/Taipei"),themes=themesOf(kind);
- const theme=field("theme",q?"問哪一類的事":"提問主題",`<select id="theme">${opts(Object.fromEntries(Object.keys(themes).map(v=>[v,v])),systems[kind].topic)}</select>`);
+ const theme=field("theme",q?"問哪一類的事":"想看哪一塊",`<select id="theme">${opts(Object.fromEntries(Object.keys(themes).map(v=>[v,v])),systems[kind].topic)}</select>`);
  const zone=field("zone","所在地時區",`<select id="zone">${opts(zones,"Asia/Taipei")}</select>`);
- const question=`<div class="field"><div class="labelrow"><label for="question">${q?"你想問什麼？":"想從命盤瞭解什麼？"}</label><button type="button" class="linebtn" id="fillquestion">帶入範例提問</button></div><textarea id="question" rows="2" maxlength="500" placeholder="可留空，例如：${themes[systems[kind].topic]}"></textarea></div>`;
+ const question=`<div class="field"><div class="labelrow"><label for="question">你想問什麼？</label><button type="button" class="linebtn" id="fillquestion">帶入範例提問</button></div><textarea id="question" rows="2" maxlength="500" placeholder="可留空，例如：${themes[systems[kind].topic]}"></textarea></div>`;
  const when=`<div class="labelrow"><label for="date">${q?"起局":"出生"}日期與時間</label>${q?'<button class="linebtn" id="now" type="button">使用現在時間</button>':""}</div>
  <div class="row field"><input id="date" aria-label="日期" type="date" ${q?`value="${now.date}"`:""} required min="1900-01-01" max="2099-12-31"><input id="time" aria-label="時間" type="time" required ${q?`value="${now.time}"`:""}></div>`;
  // 奇門先問事；紫微與八字先填生辰。送出鈕放在進階設定前，手機不用捲動就按得到。
  return `${q?`${question}<div class="row">${theme}${zone}</div>${when}`
-  :`${when}<div class="row">${field("gender","排運性別",`<select id="gender" required><option value="">請選擇</option><option>女</option><option>男</option></select>`)}${zone}</div><div class="row">${field("year",z?"流年（農曆年）":"流年（西元年）",`<input type="number" id="year" min="1900" max="2199" value="${now.year}" required>`)}${theme}</div>${question}`}
+  :`${when}<div class="row">${field("gender","性別",`<select id="gender" required><option value="">請選擇</option><option>女</option><option>男</option></select>`)}${zone}</div><div class="row">${field("year",z?"看哪一年（農曆）":"看哪一年（西元）",`<input type="number" id="year" min="1900" max="2199" value="${now.year}" required>`)}${theme}</div>${question}`}
  <p id="error" role="alert" class="err"></p><button class="primary full" id="submit" type="submit">${q?"起局排盤":"建立命盤"}　→</button>
  <details class="advanced"><summary>曆法與進階設定</summary>
  ${field("calendar","輸入曆法",`<select id="calendar"><option value="solar">國曆</option><option value="lunar">農曆（以數字輸入年月日）</option></select>`)}

@@ -80,3 +80,25 @@ jobs:
           npx playwright install --only-shell chromium
       - name: 更新、離線、設定與手記流程
         run: node tests/browser-smoke.cjs
+
+  # 使用者多半用 iPhone。這裡跑同一套流程，瀏覽器換成 WebKit，也就是 Safari 的核心。
+  # 用 macOS 是因為 WebKit 在 Linux 上要另外安裝大量系統套件。
+  webkit:
+    name: iPhone 瀏覽器核心
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: 安裝瀏覽器
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+          npx playwright install webkit
+      - name: 更新、離線、設定與手記流程
+        run: node tests/browser-smoke.cjs
+        env:
+          BROWSER: webkit

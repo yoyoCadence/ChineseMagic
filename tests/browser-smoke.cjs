@@ -1,5 +1,5 @@
 // 在真的瀏覽器裡走一遍單元測試碰不到的流程：更新提示、更新公告、離線排盤、設定頁與舊手記。
-// 先安裝 playwright 與 chromium。
+// 先安裝 playwright 與 chromium。設 BROWSER=webkit 會改用 WebKit（iPhone Safari 的核心）。
 const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
-const { chromium } = require("playwright");
+const playwright = require("playwright");
 
 const root = path.resolve(__dirname, "..");
 const types = { html: "text/html", js: "text/javascript", css: "text/css", json: "application/json",
@@ -653,7 +653,7 @@ const siteOptions = { "設定頁可換主題、檢查更新": { plainHost: true 
 
 async function main() {
   // 沒設語系的機器會把中文下載檔名變成 download。
-  const browser = await chromium.launch({ env: { ...process.env, LC_ALL: "C.UTF-8" } });
+  const browser = await playwright[process.env.BROWSER || "chromium"].launch({ env: { ...process.env, LC_ALL: "C.UTF-8" } });
   const results = await Promise.all(Object.entries(cases).map(async ([name, run]) => {
     const site = await openSite(siteOptions[name]);
     const context = await browser.newContext(phone);

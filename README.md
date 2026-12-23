@@ -40,7 +40,7 @@ for test in tests/*.mjs; do node "$test" || echo "失敗：$test"; done
 node tests/browser-smoke.cjs
 ```
 
-`tests/*.mjs` 只需要 Node.js 22。`browser-smoke.cjs` 另外需要 Playwright：`npm install --no-save playwright@1.63.0`，再執行 `npx playwright install chromium`。
+`tests/*.mjs` 只需要 Node.js 22。`browser-smoke.cjs` 設 `BROWSER=webkit` 會改用 iPhone Safari 的核心，CI 兩種都跑。它另外需要 Playwright：`npm install --no-save playwright@1.63.0`，再執行 `npx playwright install chromium`。
 
 每次推送時，GitHub Actions（`.github/workflows/test.yml`）會檢查 `sw.js` 版本、執行以上全部測試，並用獨立來源重新比對排盤核心（見 [docs/engine-verification.md](docs/engine-verification.md)）。放在 `tests/` 的新 `.mjs` 測試會自動納入。
 

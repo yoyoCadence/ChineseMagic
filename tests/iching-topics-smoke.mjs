@@ -14,8 +14,8 @@ const health = topicFocus(reading, "health");
 const wealth = topicFocus(reading, "wealth");
 const promotion = topicFocus(reading, "promotion");
 assert.match(health.interpretation, /用藥清單/);
-assert.match(wealth.interpretation, /款項/);
-assert.match(promotion.check, /提名人/);
+assert.match(wealth.interpretation, /會收到的錢/);
+assert.match(promotion.check, /替我說話/);
 assert.equal(promotion.basis, "本卦 · 觀 · 六四");
 assert.match(topicFocusText(reading, "promotion"), /問點 升遷/);
 assert.equal(topicFocus(reading, "general"), null);
@@ -51,7 +51,7 @@ assert.equal(readingVerdict(selectIChingReading(castHexagram(values)).references
 values[5]=9;
 const finalLine=selectIChingReading(castHexagram(values));
 assert.equal(readingVerdict(finalLine.references[0]).label,"凶");
-assert.match(topicFocus(finalLine,"wealth").outcome,/交付/);
+assert.match(topicFocus(finalLine,"wealth").outcome,/說得比做得多/);
 assert.match(ichingChart(castHexagram(values),false,{topic:"wealth"}), /財運結果[\s\S]*各家怎麼解這句[\s\S]*6212/);
 // 標題要是這一爻自己的話。只用通用建議當標題時，問幾次就會看到同一句。
 for (const topic of ["wealth", "promotion", "project", "relationship", "people"]) {
@@ -59,6 +59,7 @@ for (const topic of ["wealth", "promotion", "project", "relationship", "people"]
     const cast = castHexagram([...hexagram.pattern].map((bit, i) => bit === "1" ? (i === moving ? 9 : 7) : (i === moving ? 6 : 8)));
     const focus = topicFocus(selectIChingReading(cast), topic);
     assert.ok(focus.outcome, "放到問點來看的那句也要在");
+    assert.doesNotMatch([focus.outcome, focus.interpretation, focus.check].join(), /驗收|驗證|里程碑|前置條件|交付|依賴|指標|可逆|協作|職等/, "寫給一般人看，不用專案管理的說法");
     return focus.lead;
   }));
   assert.equal(new Set(leads).size, 384, topic);
@@ -90,7 +91,7 @@ for (const hexagram of hexagrams) for (let position = 0; position <= 6; position
   if (readingVerdict(ref).label === "待時" && !["20/0", "32/4"].includes(key)) assert.equal(readingTheme(ref), "pause", key);
 }
 assert.match(topicFocusText(reading, "promotion"), /原文 六四：觀國之光/);
-assert.match(chart, /不是原典斷語/);
+assert.match(chart, /不是古書原話/);
 // 有異讀的五條要列出朱熹與今解兩個出處；判向不因白話改寫而變。
 for (const [key, label] of [["27/3", "凶"], ["28/6", "凶"], ["32/5", "吉凶有條件"], ["47/3", "凶"], ["48/0", "吉凶有條件"]]) {
   const [number, position] = key.split("/").map(Number);

@@ -1,11 +1,12 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+8663175d22";
+const VERSION = "2026.12.22.15+dd4a43a194";
 const PRECACHE = {
   "./": "449b387ef2206fa2",
   "answer-card.js": "ad7dc92ea9c2139c",
-  "app.js": "da319bee4d3de3e4",
+  "app.js": "4c53ab2843e8ccb8",
   "birth-answers.js": "f5a91c5da801da8d",
+  "calendar-file.js": "a0d4dd9e882a99e7",
   "chart-terms.js": "f991e1d75e685b3e",
   "charts.js": "ae1bbe2fea181f20",
   "choose.js": "15b27f493de6245f",
@@ -48,10 +49,10 @@ const PRECACHE = {
   "note-backup.js": "6e427981a27fd9dc",
   "note-review.js": "679d012aa58f0810",
   "note-store.js": "c7f6582aee321d6c",
-  "personal.js": "24964b12f45d3ec7",
+  "personal.js": "0738a2ce62b72be7",
   "qimen-answers.js": "de10c096de857fc9",
   "qimen-hours.js": "0b22824cd0e416b2",
-  "release.js": "91c53c9801880d98",
+  "release.js": "37f26491d21dba28",
   "repeat-cast.js": "c1f0fa5d268ae2b3",
   "session.js": "26578787fa832dfd",
   "settings.html": "d4865ef09e28c5c6",

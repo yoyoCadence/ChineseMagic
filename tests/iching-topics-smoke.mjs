@@ -53,6 +53,20 @@ const finalLine=selectIChingReading(castHexagram(values));
 assert.equal(readingVerdict(finalLine.references[0]).label,"凶");
 assert.match(topicFocus(finalLine,"wealth").outcome,/交付/);
 assert.match(ichingChart(castHexagram(values),false,{topic:"wealth"}), /財運結果[\s\S]*各家怎麼解這句[\s\S]*6212/);
+// 標題要是這一爻自己的話。只用通用建議當標題時，問幾次就會看到同一句。
+for (const topic of ["wealth", "promotion", "project", "relationship", "people"]) {
+  const leads = hexagrams.flatMap(hexagram => hexagram.lines.map((_, moving) => {
+    const cast = castHexagram([...hexagram.pattern].map((bit, i) => bit === "1" ? (i === moving ? 9 : 7) : (i === moving ? 6 : 8)));
+    const focus = topicFocus(selectIChingReading(cast), topic);
+    assert.ok(focus.outcome, "放到問點來看的那句也要在");
+    return focus.lead;
+  }));
+  assert.equal(new Set(leads).size, 384, topic);
+}
+// 健康以問點結果為先，爻辭裡傷亡的比喻不能當標題。
+const wounded = selectIChingReading(castHexagram([7, 7, 7, 6, 7, 8]));
+assert.equal(topicFocus(wounded, "health").lead, topicFocus(wounded, "health").outcome);
+assert.match(topicFocusHTML(finalLine, "promotion"), /cast-action">[^<]+<[\s\S]*放到升遷來看[\s\S]*原文/);
 // 主題表：64 卦 × 7 碼完整覆蓋，人工覆核的條目不再被關鍵字規則帶偏。
 assert.equal(themeCodes.length, 64);
 assert.ok(themeCodes.every(code => /^[psclt]{7}$/.test(code)));

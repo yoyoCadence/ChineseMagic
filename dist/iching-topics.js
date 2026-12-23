@@ -101,13 +101,17 @@ export function topicFocus(reading, value) {
   if (!readings) return null;
   const verdict = readingVerdict(ref);
   const [interpretation, check] = readings[readingTheme(ref)];
+  const own = topicCase(topic, readingKey(ref));
   const outcome = reading.tiyong ? null : topicOutcome(topic, verdict.tone, readingKey(ref));
+  // 通用建議每個主題只有四句，問幾次就會重複，所以讓這一爻自己的白話當標題。
+  // 已為這一爻寫過問點結果的，以及健康，仍以問點結果為先：爻辭常用傷亡作比喻，不能直接當成身體狀況。
+  const lead = reading.tiyong ? null : own || topic === "health" ? outcome : verdict.meaning;
   // 梅花以體用為主，不列爻辭結果；爻辭提到疾病、生死或生育時仍要提醒。
-  const caution = reading.tiyong && topic === "health" ? topicCase(topic, readingKey(ref)) : null;
+  const caution = reading.tiyong && topic === "health" ? own : null;
   const rule = meihuaTopics[topic];
   const use = reading.tiyong?.stages[0];
   const classic = use && rule ? { name: rule.name, relation: use.relation, text: rule[use.kind], source: meihuaVolume + rule.section } : null;
-  return { label, scope, basis: referenceLabel(ref), source: ref.text, verdict, outcome, caution, classic, interpretation, check };
+  return { label, scope, basis: referenceLabel(ref), source: ref.text, verdict, lead, outcome, caution, classic, interpretation, check };
 }
 
 // 「體卦正衰」在健康問點容易被當成身體狀況，只留在完整解析。
@@ -127,10 +131,11 @@ export function topicFocusHTML(reading, value) {
   return `<div class="topic-analysis" data-topic="${readingTopic(value)}">
     <span class="topic-illustration" aria-hidden="true"></span>
     <div class="cast-verdict-line"><span>${profile ? "動爻參讀" : "卦爻取象"}</span>${verdictBadge(verdict)}</div>
-    <p class="cast-action">${esc(tiyong || focus?.outcome || verdict.meaning)}</p>
+    <p class="cast-action">${esc(tiyong || focus?.lead || verdict.meaning)}</p>
     ${seasonText(reading, value) ? `<p class="cast-check"><strong>這個月</strong>　${esc(seasonText(reading, value))}</p>` : ""}
-    ${focus && !profile ? `<p class="cast-basis"><strong>原文</strong>　${esc(focus.source)}</p>
-    <p class="cast-basis"><strong>判讀依據</strong>　${esc(verdict.meaning)}</p>
+    ${focus && !profile ? `${focus.lead === focus.outcome ? "" : `<p class="cast-check"><strong>放到${esc(focus.label)}來看</strong>　${esc(focus.outcome)}</p>`}
+    <p class="cast-basis"><strong>原文</strong>　${esc(focus.source)}</p>
+    ${focus.lead === focus.outcome ? `<p class="cast-basis"><strong>白話</strong>　${esc(verdict.meaning)}</p>` : ""}
     <p class="hint">判向與問點建議是站內依原文整理的現代應用，不是原典斷語。</p>` : ""}
     ${focus?.caution ? `<p class="cast-basis"><strong>動爻爻辭</strong>　${esc(focus.source)}</p>
     <p class="hint">${esc(focus.caution)}</p>` : ""}

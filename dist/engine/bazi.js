@@ -136,7 +136,7 @@ export function bazi(payload) {
 
   if (payload.query_year != null && payload.query_year !== "") {
     const year = Number(payload.query_year), period = periods.find(p => p.start_year <= year && year <= p.end_year);
-    if (!period) throw new Error(`流年 ${year} 不在大運範圍 ${periods[0].start_year}–${periods.at(-1).end_year} 內。`);
+    if (!period) throw new Error(`大運排得到 ${periods[0].start_year} 到 ${periods.at(-1).end_year} 年，查不到 ${year} 年。請修改要看的年份。`);
     output.liunian = {
       year,
       ganzhi: STEMS[mod(year - 4, 10)] + BRANCHES[mod(year - 4, 12)],

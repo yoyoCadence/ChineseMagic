@@ -1,23 +1,23 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+770d4af0d7";
+const VERSION = "2026.12.22.15+124bdab57e";
 const PRECACHE = {
   "./": "63a1ba3cb8ab9fd6",
   "answer-card.js": "ad7dc92ea9c2139c",
   "app.js": "4c53ab2843e8ccb8",
-  "birth-answers.js": "f5a91c5da801da8d",
+  "birth-answers.js": "7e96d4093913a936",
   "calendar-file.js": "a0d4dd9e882a99e7",
   "chart-terms.js": "f991e1d75e685b3e",
   "charts.js": "ae1bbe2fea181f20",
   "choose.js": "15b27f493de6245f",
-  "engine/bazi.js": "606cd01b8405297d",
+  "engine/bazi.js": "985c6bfa7f895d1e",
   "engine/clock.js": "8e360653d973f397",
   "engine/index.js": "2a7e4cd4e6f34e06",
   "engine/lunar.js": "4719e0adc5a31a17",
   "engine/meihua-calendar.js": "e61598957f63e1d4",
   "engine/qimen.js": "7489e575d49c58eb",
   "engine/timezones.js": "765ca1679740d1c4",
-  "engine/ziwei.js": "0342b2e58ec440c9",
+  "engine/ziwei.js": "a380ffb063138429",
   "examples.js": "3c427ea77755b89e",
   "forms.js": "d1a40bf3e8d44849",
   "fortune-hero.webp": "ed661921c8ce4b07",

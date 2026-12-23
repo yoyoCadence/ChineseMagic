@@ -317,6 +317,27 @@ const cases = {
     assert.match(await page.textContent("#result"), /占問[\s\S]*要不要換工作？/);
   },
 
+  async "不知道選哪套時，點一題就帶著問題過去"(page, site) {
+    await quiet(page);
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.click('[data-page="index"]');
+    const total = await page.locator("[data-ask]").count();
+    assert.ok(total >= 8);
+    for (let i = 0; i < total; i++) {
+      await page.click('[data-page="index"]');
+      const button = page.locator("[data-ask]").nth(i);
+      const [kind, topic, question] = await button.evaluate(node => [node.dataset.ask, node.dataset.topic, node.textContent]);
+      await button.click();
+      assert.equal(await page.getAttribute(`[data-kind="${kind}"]`, "aria-pressed"), "true", question);
+      assert.equal(await page.inputValue("#question"), question);
+      assert.equal(await page.inputValue(kind === "iching" ? "#cast-topic" : "#theme"), topic, question);
+    }
+    await page.click('[data-page="index"]');
+    await page.click('[data-use="qimen"]');
+    assert.equal(await page.getAttribute('[data-kind="qimen"]', "aria-pressed"), "true");
+  },
+
   async "同一件事再起卦會先提醒"(page, site) {
     await quiet(page);
     await page.goto(site.url);

@@ -79,6 +79,11 @@ const ziwei = chart("ziwei", "1985-11-02 03:10", "男", 2026);
 assert.equal(ziwei.horoscope.yearly.sihua.find(item => item.type === "化禄").palace, "夫妻");
 assert.equal(birthAnswer("ziwei", ziwei, "感情婚姻").lines[1][1].label, "資源較多");
 assert.equal(birthAnswer("ziwei", ziwei, "工作事業").lines[1][1].label, "重心在別的地方");
+// 流年命宮正好走到所問的那一宮時，標籤和內文要一致。
+for (let year = 2024; year < 2036; year++) {
+  const { label, text } = birthAnswer("ziwei", chart("ziwei", "1985-11-02 03:10", "男", year), "工作事業").lines[1][1];
+  assert.equal(label === "重心在別的地方" && /重心在工作。/.test(text), false, String(year));
+}
 
 // 畫面：回答在最前面，附出處，提問當成文字處理，不留簡體字。
 for (const kind of ["bazi", "ziwei"]) {

@@ -162,7 +162,8 @@ function ziweiAnswer(result, topic) {
   const overall = topic === "今年整體";
   const gains = overall ? [] : ["化禄", "化权", "化科"].filter(type => where(type) === asked), stuck = !overall && where("化忌") === asked;
   const judged = judgePalace(palaces, yearPalace);
-  const flow = gains.length && stuck ? ["有資源也有阻礙", "mixed"] : stuck ? ["容易卡住", "warn"] : gains.length ? ["資源較多", "good"] : ["重心在別的地方", "mixed"];
+  const flow = gains.length && stuck ? ["有資源也有阻礙", "mixed"] : stuck ? ["容易卡住", "warn"] : gains.length ? ["資源較多", "good"]
+    : yearPalace === asked ? ["重心就在這裡", "good"] : ["重心在別的地方", "mixed"];
   const moved = gains.length || stuck
     ? [gains.length && `這一年的${gains.join("、")}落在你問的這一宮，做事比較有資源`, stuck && "這一年的化忌落在你問的這一宮，容易卡住，要多留時間"].filter(Boolean).join("；") + "。"
     : `這一年的化祿在${palaceName(where("化禄"))}（${FOCUS[where("化禄")].split("。")[0]}），比較順；化忌在${palaceName(where("化忌"))}（${FOCUS[where("化忌")].split("。")[0]}），要多留意。`;

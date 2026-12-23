@@ -24,8 +24,9 @@ for (const old of legacy) {
   assert.ok(noteFacts(old).length >= 2, old.question);
   assert.doesNotMatch(noteTitle({ ...old, question: "" }) + noteFacts(old).join(), /undefined|NaN/);
 }
-assert.match(noteReading(note)[1], /^可以先做：/);
-assert.equal(noteReading(note).length, 3);
+assert.match(noteReading(note)[1], /^放到工作／專案來看：/);
+assert.match(noteReading(note)[2], /^可以先做：/);
+assert.equal(noteReading(note).length, 4);
 assert.equal(noteReading({ ...note, topic: undefined }).length, 2);
 for (const old of legacy) assert.doesNotMatch(noteReading(old).join() || "undefined", /undefined|NaN/, old.question);
 assert.deepEqual([noteTitle({ kind: "iching" }), noteFacts({ kind: "iching" })], ["易經卜卦", []], "壞掉的手記不會讓列表打不開");

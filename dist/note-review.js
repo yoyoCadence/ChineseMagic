@@ -61,6 +61,6 @@ export const noteReading = safely(note => {
   const reading = selectIChingReading(note.result), ref = reading.references[0], focus = topicFocus(reading, note.topic);
   const answer = reading.tiyong
     ? `所問之事${reading.tiyong.stages[0].relation}（${reading.tiyong.stages[0].note}），結果${reading.tiyong.stages.at(-1).relation}（${reading.tiyong.stages.at(-1).note}）。${seasonText(reading, note.topic)}`
-    : focus?.outcome ?? readingVerdict(ref).meaning;
-  return [answer, focus && "可以先做：" + focus.interpretation, trad(referenceLabel(ref)) + "：" + ref.text.replace(/^(?:[初上六九二三四五]{2}|用[六九])：/, "")].filter(Boolean);
+    : focus?.lead ?? readingVerdict(ref).meaning;
+  return [answer, focus?.outcome && focus.outcome !== answer && `放到${focus.label}來看：${focus.outcome}`, focus && "可以先做：" + focus.interpretation, trad(referenceLabel(ref)) + "：" + ref.text.replace(/^(?:[初上六九二三四五]{2}|用[六九])：/, "")].filter(Boolean);
 }, () => []);

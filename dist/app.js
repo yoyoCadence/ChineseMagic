@@ -8,6 +8,7 @@ import {setupArtStyle} from "./hexagram-art.js";
 import {castHexagram, exampleValues, ichingChart, ichingForm, linePositions, lineTypes, tossCoins} from "./iching.js";
 import {systems,$,buildForm,bindForm,collect,zones,nowParts,birthFields,fillNow,followsNow} from "./forms.js";
 import {examples} from "./examples.js";
+import {chooseHTML} from "./choose.js";
 import {birthAnswerHTML,birthTopics} from "./birth-answers.js";
 import {qimenAnswerHTML} from "./qimen-answers.js";
 import {usableHours,usableHoursHTML} from "./qimen-hours.js";
@@ -38,7 +39,7 @@ function saveDraft(){const fields=[...$("#form").elements].filter(el=>el.id&&["I
 const isBirth=k=>k==="ziwei"||k==="bazi";
 function fillForm(values){for(const [id,v] of Object.entries(values)){const el=document.getElementById(id);if(el){if(el.type==="checkbox")el.checked=v;else el.value=v}}}
 function setKind(k){if(working)return;saveDraft();kind=k;$("#systems").innerHTML=Object.entries(systems).map(([id,s])=>`<button class="system ${id===kind?"selected":""}" aria-pressed="${id===kind}" data-kind="${id}">${s.title}</button>`).join("");$("#formtitle").textContent=systems[k].form;$("#form").innerHTML=k==="iching"?ichingForm(meihuaForm()+yarrowForm()):buildForm(k);if(k!=="iching"){bindForm(k);prepareEngine()}if(k==="iching")populateMeihuaZones();if(drafts[k])fillForm(drafts[k]);if(isBirth(k))fillForm(birth);if(k!=="iching"){$("#solar").onchange();$("#calendar").onchange()}if(k==="qimen"&&drafts[k]?.followsNow!==false)fillNow();if(k==="iching")bindIching();setPage("desk");draw();persist()}
-function setPage(next){page=next;document.body.classList.toggle("iching-desk",next==="desk"&&kind==="iching");for(const id of ["desk","index","journal"])$("#"+id).hidden=next!==id;document.querySelectorAll(".nav").forEach(b=>{b.classList.toggle("active",b.dataset.page===next);if(b.dataset.page===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("h1").textContent=next==="desk"?systems[kind].title:next==="index"?"術數索引":"我的手記";$("#tagline").textContent=next==="desk"?systems[kind].tag:next==="index"?"先選問題，再選排盤方法。":"留住當時的判斷，回來對照事情的發展。";document.dispatchEvent(new CustomEvent("pagechange",{detail:next}))}
+function setPage(next){page=next;document.body.classList.toggle("iching-desk",next==="desk"&&kind==="iching");for(const id of ["desk","index","journal"])$("#"+id).hidden=next!==id;document.querySelectorAll(".nav").forEach(b=>{b.classList.toggle("active",b.dataset.page===next);if(b.dataset.page===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("h1").textContent=next==="desk"?systems[kind].title:next==="index"?"怎麼選":"我的手記";$("#tagline").textContent=next==="desk"?systems[kind].tag:next==="index"?"從想問的事，找到適合的那一套。":"留住當時的判斷，回來對照事情的發展。";document.dispatchEvent(new CustomEvent("pagechange",{detail:next}))}
 function draw(){
  const r=active();
  const reading=kind==="iching"?selectIChingReading(r.result):null;
@@ -104,8 +105,15 @@ $("nav").onclick = event => {
  setPage(button.dataset.page);
  if (matchMedia("(max-width:690px)").matches) window.scrollTo(0, 0);
 };
-$("#index").innerHTML=`<h2>哪一套適合這個問題？</h2><div class="indexgrid">${Object.entries(systems).map(([k,s])=>`<article><h3>${s.title}</h3><p>${s.desc}</p><p class="hint">${s.rule}</p><div class="actions"><button class="secondarybtn" data-use="${k}">開始排盤</button>${s.source?`<a href="${esc(s.source)}" rel="noopener" target="_blank">查閱《周易》 ↗</a>`:""}</div></article>`).join("")}</div><p><a href="hexagram-library.html">瀏覽六十四卦卡片庫 →</a></p><p class="note">奇門、紫微與八字在裝置上排盤。易經可用三錢、梅花易數或實物揲蓍起卦，並附原文。站內閱讀提示依固定規則產生；需要開放式解讀時，可將解讀稿貼到自己的 AI 對話。盤面適合做文化探索與反思，涉及金錢或職涯的決策，請另外核對現實證據。</p>`;
-$("#index").onclick=e=>{const b=e.target.closest("[data-use]");if(b)setKind(b.dataset.use)};
+$("#index").innerHTML=chooseHTML(systems);
+$("#index").onclick=e=>{
+ const b=e.target.closest("[data-use],[data-ask]");if(!b)return;
+ if(b.dataset.use)setKind(b.dataset.use);
+ else if(b.dataset.ask==="iching")askIChing(b.textContent,b.dataset.topic);
+ else if(b.dataset.ask==="qimen")askQimen(b.textContent,b.dataset.topic);
+ else askBirth(b.dataset.ask,b.textContent,b.dataset.topic);
+ window.scrollTo(0,0);
+};
 function populateMeihuaZones() {
  const select = $("#meihua-zone");
  for (const [zone, name] of Object.entries(zones)) select.add(new Option(name, zone));
@@ -182,6 +190,12 @@ function askQimen(question, topic) {
  fillNow();
  persist();
  $("#cast-input").scrollIntoView({block:"start"});
+}
+function askBirth(kind, question, topic) {
+ setKind(kind);
+ $("#question").value = question;
+ $("#theme").value = topic;
+ persist();
 }
 // 重複問同一件事時先提醒。已經開始擲錢或分策就不打斷。
 function warnRepeat(instant) {

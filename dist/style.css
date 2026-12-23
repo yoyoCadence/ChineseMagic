@@ -400,3 +400,6 @@
 .termnote { display:block; margin-top:2px; color:var(--muted); font-size:.875rem; line-height:1.6; }
 .release-notes h2:focus { outline:none; }
 .journalfields select { margin-bottom:10px; }
+.choose-label { margin:10px 0 6px; font-size:.9375rem; color:var(--muted); }
+.choose-examples { display:grid; gap:8px; }
+.choose-examples button { text-align:left; min-height:44px; }

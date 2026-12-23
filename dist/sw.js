@@ -1,10 +1,10 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+124bdab57e";
+const VERSION = "2026.12.22.15+c423224a8d";
 const PRECACHE = {
   "./": "63a1ba3cb8ab9fd6",
   "answer-card.js": "ad7dc92ea9c2139c",
-  "app.js": "4c53ab2843e8ccb8",
+  "app.js": "c4aca4b9eca53480",
   "birth-answers.js": "7e96d4093913a936",
   "calendar-file.js": "a0d4dd9e882a99e7",
   "chart-terms.js": "f991e1d75e685b3e",
@@ -38,7 +38,7 @@ const PRECACHE = {
   "iching-themes.js": "c418892d598d9e04",
   "iching-topic-results.js": "8cb739824a8a3623",
   "iching-topics.js": "aba70011b28ca6c6",
-  "iching.js": "a8fc6819833be3d9",
+  "iching.js": "d614981abae050fa",
   "icons/brand-icon.png": "e1ae62a4cb3a2abe",
   "icons/topic-neon.webp": "8a828b0cb71295f7",
   "index.html": "63a1ba3cb8ab9fd6",
@@ -52,7 +52,8 @@ const PRECACHE = {
   "personal.js": "5c2964e5ba4cd5cf",
   "qimen-answers.js": "de10c096de857fc9",
   "qimen-hours.js": "0b22824cd0e416b2",
-  "release.js": "93387f417888f70f",
+  "question-help.js": "01323d3d446d7e16",
+  "release.js": "6f032051077b84a1",
   "repeat-cast.js": "c1f0fa5d268ae2b3",
   "session.js": "26578787fa832dfd",
   "settings.html": "616e1b56fecb6601",

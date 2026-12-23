@@ -1,5 +1,6 @@
 import { readingTopic, topicFocusHTML, topicLabel, topicOptions } from "./iching-topics.js";
 import { artControls, artFigure } from "./hexagram-art.js";
+import { defaultHint } from "./question-help.js";
 import { lineNote, readingFocusHTML, referenceLabel, selectIChingReading } from "./iching-reading.js";
 import { readingNotes } from "./hexagram-reading.js";
 import { hexagrams } from "./hexagrams.js";
@@ -114,7 +115,7 @@ export function ichingChart(result, demo, extras = {}) {
 export function ichingForm(extraFields = "") {
   return `<div class="field cast-ask" id="cast-question">
     <label for="question">你想問什麼？</label><textarea id="question" maxlength="500" rows="2" placeholder="例如：這週要不要答應接下新專案？" aria-describedby="question-purpose"></textarea>
-    <p class="hint" id="question-purpose">一次問一件事，可留空。內容只留在這台裝置。</p>
+    <p class="hint" id="question-purpose" aria-live="polite">${defaultHint}</p>
   </div>
   <div class="field cast-topic"><label for="cast-topic">哪方面的事？</label><select id="cast-topic">${topicOptions()}</select></div>
   <button class="primary cast-start" type="button" id="instant-cast" aria-describedby="instant-hint">一鍵起卦 <span aria-hidden="true">→</span></button>

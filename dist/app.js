@@ -9,6 +9,7 @@ import {castHexagram, exampleValues, ichingChart, ichingForm, linePositions, lin
 import {systems,$,buildForm,bindForm,collect,zones,nowParts,birthFields,fillNow,followsNow} from "./forms.js";
 import {examples} from "./examples.js";
 import {chooseHTML} from "./choose.js";
+import {questionHint} from "./question-help.js";
 import {birthAnswerHTML,birthTopics} from "./birth-answers.js";
 import {qimenAnswerHTML} from "./qimen-answers.js";
 import {usableHours,usableHoursHTML} from "./qimen-hours.js";
@@ -40,7 +41,11 @@ const isBirth=k=>k==="ziwei"||k==="bazi";
 function fillForm(values){for(const [id,v] of Object.entries(values)){const el=document.getElementById(id);if(el){if(el.type==="checkbox")el.checked=v;else el.value=v}}}
 function setKind(k){if(working)return;saveDraft();kind=k;$("#systems").innerHTML=Object.entries(systems).map(([id,s])=>`<button class="system ${id===kind?"selected":""}" aria-pressed="${id===kind}" data-kind="${id}">${s.title}</button>`).join("");$("#formtitle").textContent=systems[k].form;$("#form").innerHTML=k==="iching"?ichingForm(meihuaForm()+yarrowForm()):buildForm(k);if(k!=="iching"){bindForm(k);prepareEngine()}if(k==="iching")populateMeihuaZones();if(drafts[k])fillForm(drafts[k]);if(isBirth(k))fillForm(birth);if(k!=="iching"){$("#solar").onchange();$("#calendar").onchange()}if(k==="qimen"&&drafts[k]?.followsNow!==false)fillNow();if(k==="iching")bindIching();setPage("desk");draw();persist()}
 function setPage(next){page=next;document.body.classList.toggle("iching-desk",next==="desk"&&kind==="iching");for(const id of ["desk","index","journal"])$("#"+id).hidden=next!==id;document.querySelectorAll(".nav").forEach(b=>{b.classList.toggle("active",b.dataset.page===next);if(b.dataset.page===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});$("h1").textContent=next==="desk"?systems[kind].title:next==="index"?"怎麼選":"我的手記";$("#tagline").textContent=next==="desk"?systems[kind].tag:next==="index"?"從想問的事，找到適合的那一套。":"留住當時的判斷，回來對照事情的發展。";document.dispatchEvent(new CustomEvent("pagechange",{detail:next}))}
+// 只有易經的提問欄有這一行。文字沒變就不動，讀螢幕的人才不會每打一個字都聽一次。
+function refreshQuestionHint(){const hint=$("#question-purpose");if(!hint)return;const text=questionHint($("#question").value);if(hint.textContent!==text)hint.textContent=text}
+$("#form").addEventListener("input",e=>{if(e.target.id==="question")refreshQuestionHint()});
 function draw(){
+ refreshQuestionHint();
  const r=active();
  const reading=kind==="iching"?selectIChingReading(r.result):null;
  $("#result").hidden=Boolean(reading&&r.demo);
@@ -170,6 +175,7 @@ function askIChing(question, topic) {
  setKind("iching");
  resetIching(true);
  $("#question").value = question;
+ refreshQuestionHint();
  $("#cast-topic").value = readingTopic(topic);
  persist();
 }

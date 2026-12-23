@@ -1,6 +1,7 @@
 // 奇門的白話結論。規則、出處與沒有收的部分見 docs/qimen-answers.md。
 // 事情和時辰分開講：先說這件事本身，再說這個時辰適不適合動手。
-import { esc, trad } from "./text.js";
+import { answerCard, moneyHint } from "./answer-card.js";
+import { trad } from "./text.js";
 
 const BOOK = {
   volume: ["《古今圖書集成．藝術典》第 707 卷", "https://zh.wikisource.org/zh-hant/欽定古今圖書集成/博物彙編/藝術典/第707卷"],
@@ -178,23 +179,15 @@ export function qimenAnswer(result, topic) {
   return { topic, matter: MATTERS[topic](result.chart), hour: qimenHour(result, topic) };
 }
 
-const badge = ({ label, tone }) => `<span class="reading-verdict" data-tone="${tone}">${esc(label)}</span>`;
-const line = (name, answer) => `<div class="answer-line"><h3>${esc(name)}</h3><div><p>${badge(answer)}</p><p>${esc(answer.text)}</p></div></div>`;
-
 export function qimenAnswerHTML({ result, theme: topic, question, demo }) {
   const answer = qimenAnswer(result, topic);
   if (!answer) return "";
   const { matter, hour } = answer;
-  const quotes = [...matter.quotes, ...hour.quotes].map(q => `<blockquote><p>${esc(q.text)}</p><a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.title)} ↗</a></blockquote>`).join("");
-  return `<section class="qimen-answer" aria-label="結論">
- ${question ? `<p class="answer-question"><small>${demo ? "範例提問" : "你問的是"}</small> ${esc(question)}</p>` : ""}
- ${line(topic === "其他事情" ? "這件事" : topic, matter)}${line("這個時辰", hour)}
- ${demo || hour.open ? "" : `<div id="next-hours" data-open-only="${hour.usable}"></div>`}
- <p class="answer-first"><b>可以先做</b> ${esc(matter.first)}</p>
- <p class="hint">這是古籍的看法，不保證結果。</p>
- ${topic === "求財收款" ? '<p class="hint">只用來想收款、談價和收支，不用來判斷買賣什麼或什麼價位。</p>' : ""}
- <details class="more"><summary>怎麼看出來的</summary><p>${esc(matter.basis)}</p>${quotes}<p class="hint">「可以先做」是現代的建議，不是原典的話。</p></details>
-</section>`;
+  return answerCard({
+    question, demo, lines: [[topic === "其他事情" ? "這件事" : topic, matter], ["這個時辰", hour]],
+    middle: demo || hour.open ? "" : `<div id="next-hours" data-open-only="${hour.usable}"></div>`,
+    first: matter.first, hints: topic === "求財收款" ? [moneyHint] : [], basis: matter.basis, quotes: [...matter.quotes, ...hour.quotes]
+  });
 }
 
 export function qimenAnswerLines(result, topic) {

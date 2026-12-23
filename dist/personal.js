@@ -5,6 +5,7 @@ import {dataFor} from "./charts.js";
 import {esc,trad} from "./text.js";
 import {installGuide} from "./tour.js";
 import {dateAfter,defaultReviewDays,noteFacts,noteReading,noteTitle,reviewChoices,reviewStatus} from "./note-review.js";
+import {birthTopics} from "./birth-answers.js";
 import {qimenTopics} from "./qimen-answers.js";
 import {listNotes,notePrefix,readNotes} from "./note-store.js";
 import {maxBackupBytes,parseBackup,planImport} from "./note-backup.js";
@@ -71,7 +72,7 @@ function currentDecade(h){
 }
 function focusText(c){
  const r=c.result,t=c.theme;
- if(c.kind==="iching")return "";
+ if(c.kind==="iching"||t in birthTopics)return "";
  if(c.kind==="qimen"){
  if(t in qimenTopics)return "";
  const door={"專案推進":"开门","職涯選擇":"开门","投資紀律":"生门"}[t];if(!door)return `日干${r.chart.day_stem.stem}落第${r.chart.day_stem.palace}宮。傳統上以日干觀察提問者，以時干${r.chart.time_stem_visible}觀察所問之事。`;
@@ -85,12 +86,14 @@ function focusText(c){
 }
 // 「要不要」「會不會」「是否」「……嗎」這類問法，問的多半是眼前的一件事。
 const decision=/(.)不\1|是否|嗎[\s？?！!。]*$/u;
-const askTopics={"專案推進":"project","職涯選擇":"promotion","投資紀律":"wealth","人際溝通":"people"};
+// 後四項是 2026.12.22.14 以前的主題，還沒存的結果可能仍在用。
+const askTopics={"工作事業":"project","錢財收支":"wealth","感情婚姻":"relationship","人際朋友":"people","專案推進":"project","職涯選擇":"promotion","投資紀律":"wealth","人際溝通":"people"};
 // 投資不對應到「求財收款」，那一類只看收款與談價。
-const qimenTopicOf={"職涯選擇":"升遷職位","人際溝通":"見人談事"};
+const qimenTopicOf={"工作事業":"升遷職位","錢財收支":"求財收款","感情婚姻":"感情婚事","人際朋友":"見人談事","職涯選擇":"升遷職位","人際溝通":"見人談事"};
 function suggestIChing(c){
  if(c.demo||!["ziwei","bazi"].includes(c.kind)||!decision.test(c.question))return;
- $("#result .reading").insertAdjacentHTML("beforebegin",`<div class="note ask-iching"><p>你問的是「${esc(c.question)}」。如果這是眼前的一個決定，命盤看的是長期傾向，不會直接給答案。想知道該怎麼做，用易經；想知道現在適不適合動手，用奇門。</p><div class="actions"><button class="secondarybtn" type="button" id="ask-iching">改用易經</button><button class="secondarybtn" type="button" id="ask-qimen">改用奇門</button></div></div>`);
+ const card=$("#result .answer-card");
+ (card??$("#result .reading")).insertAdjacentHTML(card?"afterend":"beforebegin",`<div class="note ask-iching"><p>你問的是「${esc(c.question)}」。如果這是眼前的一個決定，命盤看的是長期傾向，不會直接給答案。想知道該怎麼做，用易經；想知道現在適不適合動手，用奇門。</p><div class="actions"><button class="secondarybtn" type="button" id="ask-iching">改用易經</button><button class="secondarybtn" type="button" id="ask-qimen">改用奇門</button></div></div>`);
  $("#ask-iching").onclick=()=>askIChing(c.question,askTopics[c.theme]);
  $("#ask-qimen").onclick=()=>askQimen(c.question,qimenTopicOf[c.theme]??"其他事情");
 }

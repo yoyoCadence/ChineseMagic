@@ -117,8 +117,9 @@ const cases = {
       assert.equal(await page.locator("#chartgrid .tile").count(), tiles, kind);
       assert.equal(await page.textContent("#error"), "");
       assert.doesNotMatch(await page.textContent("#result"), /undefined|NaN/);
+      if (kind !== "qimen") assert.match(await page.textContent("#result .answer-card"), /2026 年[\s\S]*這十年[\s\S]*可以先做/, "先回答再列盤");
       if (kind === "ziwei") {
-        const decade = (await page.textContent("#result .reading")).match(/2026 年虛歲 37，走的是虛歲 (\d+) 至 (\d+) 的大限/);
+        const decade = (await page.textContent("#result .answer-card")).match(/虛歲 (\d+) 到 (\d+) 的大限/);
         assert.ok(decade && decade[1] <= 37 && decade[2] >= 37, "要對照的是查詢那一年走到的大限");
       }
     }
@@ -272,12 +273,12 @@ const cases = {
     await page.fill("#date", "2023-10-24");
     await page.fill("#time", "21:22");
     await page.click("#submit");
-    const answer = page.locator("#result .qimen-answer", { hasText: "你問的是" });
+    const answer = page.locator("#result .answer-card", { hasText: "你問的是" });
     await answer.waitFor();
     assert.match(await answer.textContent(), /這筆尾款，現在去談收得回來嗎？[\s\S]*會打折[\s\S]*這個時辰[\s\S]*可以公開推進[\s\S]*可以先做/);
     await page.reload();
     await dismiss(page);
-    assert.match(await page.textContent("#result .qimen-answer"), /會打折/, "重新整理後還在");
+    assert.match(await page.textContent("#result .answer-card"), /會打折/, "重新整理後還在");
     await page.click("#writenote");
     await page.fill("#hyp", "對方會先付一半");
     await page.click("#noteform button");
@@ -302,7 +303,7 @@ const cases = {
     await page.click("#submit");
     await page.getByText("本次盤局").waitFor();
     assert.equal(await page.locator("#ask-iching").count(), 0, "回顧類的問題不打擾");
-    await page.selectOption("#theme", "職涯選擇");
+    await page.selectOption("#theme", "工作事業");
     await page.fill("#question", "要不要換工作？");
     await page.click("#submit");
     await page.click("#ask-qimen");
@@ -310,7 +311,7 @@ const cases = {
     await page.click('[data-kind="bazi"]');
     await page.click("#ask-iching");
     assert.equal(await page.inputValue("#question"), "要不要換工作？");
-    assert.equal(await page.inputValue("#cast-topic"), "promotion");
+    assert.equal(await page.inputValue("#cast-topic"), "project");
     await page.click("#instant-cast");
     await finishReveal(page);
     assert.match(await page.textContent("#result"), /占問[\s\S]*要不要換工作？/);
@@ -409,7 +410,7 @@ const cases = {
     await page.clock.setSystemTime(new Date("2026-12-22T07:30:00Z"));
     await castQimen(page, "放了一陣子才問");
     // 甲申時伏吟，要告訴使用者換到什麼時候。
-    assert.match(await page.textContent("#result .qimen-answer"), /先準備，換個時間再動手/);
+    assert.match(await page.textContent("#result .answer-card"), /先準備，換個時間再動手/);
     await page.locator("#next-hours li").first().waitFor();
     assert.match(await page.textContent("#next-hours"), /今天 21:00 到 23:00[\s\S]*明天 15:00 到 17:00[\s\S]*以臺北時間/);
     assert.match(await page.textContent("#result .chartintro"), /2026-12-22 15:30/);

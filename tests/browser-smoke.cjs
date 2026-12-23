@@ -562,6 +562,13 @@ const cases = {
     await page.selectOption("#site-theme", "traditional");
     await underWorker(page);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), "traditional");
+    await page.selectOption("#site-theme", "night");
+    for (const name of ["hexagram-library.html", "settings.html"]) {
+      await page.goto(site.url + name);
+      const [theme, background] = await page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor]);
+      assert.equal(theme, "night", "換頁後還是夜間");
+      assert.ok(background.match(/\d+/g).slice(0, 3).every(value => value < 60), background);
+    }
     assert.ok(await page.textContent("[data-app-version]"));
     await page.click("[data-check-update]");
     await page.getByText("目前已是最新版本").waitFor();

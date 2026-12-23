@@ -18,8 +18,30 @@ export function dateAfter(days, from = new Date()) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, "0")).join("-");
 }
 
+// 事後和當時的判斷比。舊手記沒有這一欄，讀不懂的值當作還沒比對。
+export const matchChoices = { same: "大致一樣", partly: "一部分對", opposite: "相反" };
+export const isReviewed = note => Boolean(note.outcome || note.match);
+const enough = 5;
+
+// 只統計使用者自己的判斷，不統計卦或盤準不準。回傳要顯示的句子，沒有資料就回傳空陣列。
+export function judgementSummary(notes, today = dateAfter(0)) {
+  const real = notes.filter(note => !note.demo), compared = real.filter(note => note.match && note.hypothesis);
+  if (!compared.length) return [];
+  const count = value => compared.filter(note => note.match === value).length;
+  const overdue = real.filter(note => reviewStatus(note, today).due).length;
+  if (compared.length < enough) return [`你比對過 ${compared.length} 則自己的判斷。滿 ${enough} 則之後，這裡會幫你整理。`];
+  const [same, partly, opposite] = ["same", "partly", "opposite"].map(count);
+  return [
+    `你比對過 ${compared.length} 則自己的判斷：${same} 則大致一樣，${partly} 則一部分對，${opposite} 則相反。`,
+    overdue ? `還有 ${overdue} 則到期沒有回來對照。只挑順利的來看，會高估自己。`
+      : opposite >= compared.length * .4 ? "相反的不少。把那幾則放在一起看，當時漏掉的是不是同一類的事？"
+      : same >= compared.length * .8 ? "幾乎都一樣。想想看，是不是只記了本來就有把握的事？" : "",
+    "這裡算的是你的判斷，不是卦或盤準不準。"
+  ].filter(Boolean);
+}
+
 export function reviewStatus(note, today = dateAfter(0)) {
-  if (note.outcome) return { due: false, label: "已回顧" };
+  if (isReviewed(note)) return { due: false, label: "已回顧" };
   if (!isReviewDate(note.reviewOn)) return { due: false, label: "待回顧" };
   return note.reviewOn <= today ? { due: true, label: "該回來對照了" } : { due: false, label: note.reviewOn + " 回來對照" };
 }

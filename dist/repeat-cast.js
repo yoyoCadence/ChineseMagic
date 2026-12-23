@@ -1,6 +1,6 @@
 // 同一件事重複起卦前的提醒，依據是蒙卦卦辭「初筮告，再三瀆，瀆則不告」。
 // 只提醒，不禁止：情況真的改變時，仍然可以再問。
-import { noteTitle } from "./note-review.js";
+import { isReviewed, noteTitle } from "./note-review.js";
 import { esc } from "./text.js";
 
 const noteDays = 30;
@@ -26,10 +26,10 @@ export function findRepeat(question, previous, notes, now = Date.now()) {
     return last && !plain(last.question) && age(last.castAt) < blankMinutes * 60e3 ? last : null;
   }
   const match = item => sameQuestion(question, item.question ?? "");
-  const saved = notes.find(note => note.kind === "iching" && !note.demo && !note.outcome && age(note.created) < noteDays * 86400e3 && match(note));
+  const saved = notes.find(note => note.kind === "iching" && !note.demo && !isReviewed(note) && age(note.created) < noteDays * 86400e3 && match(note));
   if (previous.find(match)) return previous.find(match);
   if (!saved) return null;
-  const { id, created, hypothesis, evidence, outcome, reviewOn, ...record } = saved;
+  const { id, created, hypothesis, evidence, outcome, match: compared, reviewOn, ...record } = saved;
   return { ...record, castAt: record.castAt ?? created, noteId: id };
 }
 

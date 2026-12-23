@@ -19,7 +19,7 @@ export function planImport(current, incoming) {
   for (const note of incoming) {
     const existing = known.get(note.id);
     if (!existing) { plan.add.push(note); known.set(note.id, note); }
-    else if (textFields.every(name => (existing[name] ?? "") === note[name])) plan.same += 1;
+    else if ([...textFields, "match"].every(name => (existing[name] ?? "") === (note[name] ?? ""))) plan.same += 1;
     else plan.different += 1;
   }
   return plan;

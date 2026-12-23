@@ -394,7 +394,9 @@ const cases = {
     await page.click("#review-open");
     assert.equal(await page.inputValue("#note-hypothesis"), "先接一半的工作量");
     await page.fill("#outcome", "接了一半，準時交付");
+    await page.selectOption("#note-match", "same");
     await page.click("#savenote");
+    assert.match(await page.textContent("#judgement"), /比對過 1 則/);
     assert.match(await item.textContent(), /已回顧/);
     assert.equal(await page.locator(".nav-count").count(), 0);
   },

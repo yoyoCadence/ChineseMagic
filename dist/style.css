@@ -399,3 +399,4 @@
 .detailrow > span { min-width:0; }
 .termnote { display:block; margin-top:2px; color:var(--muted); font-size:.875rem; line-height:1.6; }
 .release-notes h2:focus { outline:none; }
+.journalfields select { margin-bottom:10px; }

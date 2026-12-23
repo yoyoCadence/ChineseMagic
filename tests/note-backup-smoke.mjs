@@ -28,6 +28,9 @@ assert.deepEqual(parse([...broken, base]), { notes: [base], unreadable: broken.l
 
 // 只新增。內容不同時保留目前這份，備份檔裡重複的只算一次。
 const [first, second, third] = legacy;
+// 比對結果跟著備份走；認不出的值當作還沒比對，不影響其他內容。
+assert.equal(parse([{ ...legacy[1], match: "opposite" }]).notes[0].match, "opposite");
+for (const match of ["toString", 3, "<b>", null]) assert.ok(!("match" in parse([{ ...legacy[1], match }]).notes[0]), String(match));
 const reviewed = { ...second, outcome: "目前這份已補結果" };
 const plan = planImport([first, reviewed], [first, second, third, third]);
 assert.deepEqual(plan.add, [third]);

@@ -403,3 +403,4 @@
 .choose-label { margin:10px 0 6px; font-size:.9375rem; color:var(--muted); }
 .choose-examples { display:grid; gap:8px; }
 .choose-examples button { text-align:left; min-height:44px; }
+.note-find { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:0 12px; margin-top:14px; }

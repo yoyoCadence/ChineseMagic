@@ -655,6 +655,33 @@ const cases = {
     }
   },
 
+  async "手記多了可以查找，也能只看判斷相反的"(page, site) {
+    await quiet(page);
+    const [first] = JSON.parse(fs.readFileSync(path.join(__dirname, "legacy-notes.json"), "utf8"));
+    const names = ["搬家", "換工作", "出國", "進修", "買車", "合作"];
+    await page.addInitScript(notes => notes.forEach(note => localStorage.getItem("xuanguan.note.v1." + note.id) ?? localStorage.setItem("xuanguan.note.v1." + note.id, JSON.stringify(note))),
+      names.map((name, i) => ({ ...first, id: "find" + i, question: `要不要${name}？`, hypothesis: "先試試", outcome: "", ...(i === 1 ? { match: "opposite" } : {}) })));
+    await page.goto(site.url);
+    await dismiss(page);
+    await page.click('[data-page="journal"]');
+    const shown = () => page.locator(".journalitem:visible h3").allTextContents();
+    assert.equal((await shown()).length, 6);
+    await page.fill("#note-search", "搬家");
+    assert.deepEqual(await shown(), ["要不要搬家？"]);
+    assert.match(await page.textContent("#note-count"), /找到 1 則，共 6 則/);
+    await page.fill("#note-search", "沒有這件事");
+    assert.match(await page.textContent("#note-count"), /沒有符合/);
+    await page.fill("#note-search", "");
+    await page.selectOption("#note-filter", "opposite");
+    assert.deepEqual(await shown(), ["要不要換工作？"]);
+    await page.locator(".journalitem:visible").getByRole("button", { name: "開啟手記" }).click();
+    assert.match(await page.textContent("#dialog h2"), /換工作/, "篩選後打開的是同一則");
+    await page.selectOption("#note-match", "same");
+    await page.click("#savenote");
+    assert.equal(await page.inputValue("#note-filter"), "opposite", "存檔後條件還在");
+    assert.deepEqual(await shown(), []);
+  },
+
   async "一則手記壞掉不影響其他手記，也還能匯出"(page, site) {
     const notes = JSON.parse(fs.readFileSync(path.join(__dirname, "legacy-notes.json"), "utf8"));
     const broken = '{"id":"broken","kin';

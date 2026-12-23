@@ -1,6 +1,6 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+dd4a43a194";
+const VERSION = "2026.12.22.15+c934a92f4a";
 const PRECACHE = {
   "./": "449b387ef2206fa2",
   "answer-card.js": "ad7dc92ea9c2139c",
@@ -47,9 +47,9 @@ const PRECACHE = {
   "manifest.webmanifest": "c6f6ab45430c7457",
   "meihua.js": "493536080dae8477",
   "note-backup.js": "6e427981a27fd9dc",
-  "note-review.js": "679d012aa58f0810",
+  "note-review.js": "252999a124959aca",
   "note-store.js": "c7f6582aee321d6c",
-  "personal.js": "0738a2ce62b72be7",
+  "personal.js": "5c2964e5ba4cd5cf",
   "qimen-answers.js": "de10c096de857fc9",
   "qimen-hours.js": "0b22824cd0e416b2",
   "release.js": "37f26491d21dba28",
@@ -58,7 +58,7 @@ const PRECACHE = {
   "settings.html": "d4865ef09e28c5c6",
   "share-image.js": "8fbf749a6ca9e479",
   "site-theme.js": "710a95a02d45e135",
-  "style.css": "96cd391725962522",
+  "style.css": "cd9ee99db17ed34c",
   "text.js": "e0905b2ecadba33c",
   "tour.js": "04fca8272bbe85ff",
   "update.js": "3e0ea62bb42e609a",

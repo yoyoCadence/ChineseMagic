@@ -4,7 +4,7 @@ import {systems,$} from "./forms.js";
 import {dataFor} from "./charts.js";
 import {esc,trad} from "./text.js";
 import {installGuide} from "./tour.js";
-import {dateAfter,defaultReviewDays,noteFacts,noteReading,noteTitle,isReviewed,judgementSummary,matchChoices,reviewChoices,reviewStatus} from "./note-review.js";
+import {dateAfter,defaultReviewDays,noteFacts,noteReading,noteTitle,isReviewed,judgementSummary,matchChoices,matchesNote,noteFilters,reviewChoices,reviewStatus} from "./note-review.js";
 import {birthTopics} from "./birth-answers.js";
 import {qimenTopics} from "./qimen-answers.js";
 import {listNotes,notePrefix,readNotes} from "./note-store.js";
@@ -58,9 +58,23 @@ async function importNotes(file){
 }
 // 只有 Apple 的瀏覽器有 navigator.standalone；false 表示不是從主畫面開啟。
 const safariNotice=()=>navigator.standalone===false?'<p class="note">Safari 可能清除 7 天沒有互動的網站資料，手記也包含在內。請定期匯出備份，或加入主畫面使用。主畫面版的手記與 Safari 分開存放，搬過去時要先在這裡匯出，再到主畫面版匯入。</p>':"";
+// 六則以上才需要找。條件留在記憶體，存檔重畫後還在。
+const findFrom=6;let noteQuery="",noteFilter="all";
+const findHTML=notes=>notes.length<findFrom?"":`<div class="note-find"><div class="field"><label for="note-search">找手記</label><input type="search" id="note-search" value="${esc(noteQuery)}" placeholder="問題、判斷、結果或卦名"></div><div class="field"><label for="note-filter">只看</label><select id="note-filter">${Object.entries(noteFilters).map(([value,label])=>`<option value="${value}"${value===noteFilter?" selected":""}>${label}</option>`).join("")}</select></div></div><p class="hint" id="note-count" role="status"></p>`;
+function filterNotes(notes){
+ if(notes.length<findFrom){noteQuery="";noteFilter="all";return}
+ const items=document.querySelectorAll("#journal .journalitem");let shown=0;
+ notes.forEach((note,i)=>{const match=matchesNote(note,noteQuery.trim(),noteFilter);items[i].hidden=!match;shown+=match});
+ $("#note-count").textContent=shown===notes.length?`共 ${notes.length} 則`:shown?`找到 ${shown} 則，共 ${notes.length} 則`:"沒有符合的手記。換個字，或改看全部。";
+}
 function showJournal(){
  let notes,unreadable;try{({notes,unreadable}=readNotes());const due=n=>reviewStatus(n).due?0:1;notes.sort((a,b)=>due(a)-due(b))}catch{$("#journal").innerHTML="<h2>無法讀取手記</h2><p>請確認瀏覽器允許本機儲存。</p>";return}
- $("#journal").innerHTML=`<div class="sectionhead"><h2>我的手記</h2><div class="journaltools"><button class="smallbtn" id="importall">匯入備份</button>${notes.length?'<button class="smallbtn" id="exportall">匯出全部</button>':""}</div><input type="file" id="importfile" accept=".json,application/json" hidden></div><p class="hint">保存在目前瀏覽器。換裝置或清除瀏覽資料前，可先匯出備份，之後再匯入。</p>${safariNotice()}${judgementSummary(notes).length?`<div class="note" id="judgement">${judgementSummary(notes).map(line=>`<p>${line}</p>`).join("")}</div>`:""}${unreadable?`<p class="note">有 ${unreadable} 則手記的資料不完整，無法顯示，也不在匯出的檔案裡。其他手記不受影響。如果有匯出過備份，可以匯入來補回。</p>`:""}${notes.length?notes.map((n,i)=>`<article class="journalitem"><div><p class="meta">${esc(systems[n.kind].title)} · ${localDate(n.created)} · <span class="${reviewStatus(n).due?"review-now":""}">${esc(reviewStatus(n).label)}</span>${n.demo?" · 示範":""}</p><h3>${esc(noteTitle(n))}</h3><div class="metrics">${noteFacts(n).map(x=>`<span class="metric">${esc(x)}</span>`).join("")}</div><p class="mutable">${esc(n.hypothesis.slice(0,140))}</p></div><div class="actions"><button class="secondarybtn" data-note="${i}">開啟手記</button><button class="linebtn" data-remove="${i}">刪除</button></div></article>`).join(""):`<div class="blank"><h3>還沒有手記</h3><p>排好一張盤後，按「寫入手記」，留下你當時的問題與判斷。</p><button class="secondarybtn" id="backdesk">回到排盤工作台</button></div>`}`;
+ $("#journal").innerHTML=`<div class="sectionhead"><h2>我的手記</h2><div class="journaltools"><button class="smallbtn" id="importall">匯入備份</button>${notes.length?'<button class="smallbtn" id="exportall">匯出全部</button>':""}</div><input type="file" id="importfile" accept=".json,application/json" hidden></div><p class="hint">保存在目前瀏覽器。換裝置或清除瀏覽資料前，可先匯出備份，之後再匯入。</p>${safariNotice()}${judgementSummary(notes).length?`<div class="note" id="judgement">${judgementSummary(notes).map(line=>`<p>${line}</p>`).join("")}</div>`:""}${unreadable?`<p class="note">有 ${unreadable} 則手記的資料不完整，無法顯示，也不在匯出的檔案裡。其他手記不受影響。如果有匯出過備份，可以匯入來補回。</p>`:""}${findHTML(notes)}${notes.length?notes.map((n,i)=>`<article class="journalitem"><div><p class="meta">${esc(systems[n.kind].title)} · ${localDate(n.created)} · <span class="${reviewStatus(n).due?"review-now":""}">${esc(reviewStatus(n).label)}</span>${n.demo?" · 示範":""}</p><h3>${esc(noteTitle(n))}</h3><div class="metrics">${noteFacts(n).map(x=>`<span class="metric">${esc(x)}</span>`).join("")}</div><p class="mutable">${esc(n.hypothesis.slice(0,140))}</p></div><div class="actions"><button class="secondarybtn" data-note="${i}">開啟手記</button><button class="linebtn" data-remove="${i}">刪除</button></div></article>`).join(""):`<div class="blank"><h3>還沒有手記</h3><p>排好一張盤後，按「寫入手記」，留下你當時的問題與判斷。</p><button class="secondarybtn" id="backdesk">回到排盤工作台</button></div>`}`;
+ filterNotes(notes);
+ if($("#note-search")){
+  $("#note-search").oninput=e=>{noteQuery=e.target.value;filterNotes(notes)};
+  $("#note-filter").onchange=e=>{noteFilter=e.target.value;filterNotes(notes)};
+ }
  $("#journal").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id==="backdesk")setPage("desk");
  if(b.id==="importall")$("#importfile").click();

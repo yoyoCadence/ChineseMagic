@@ -1,8 +1,8 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+c934a92f4a";
+const VERSION = "2026.12.22.15+770d4af0d7";
 const PRECACHE = {
-  "./": "449b387ef2206fa2",
+  "./": "63a1ba3cb8ab9fd6",
   "answer-card.js": "ad7dc92ea9c2139c",
   "app.js": "4c53ab2843e8ccb8",
   "birth-answers.js": "f5a91c5da801da8d",
@@ -23,7 +23,7 @@ const PRECACHE = {
   "fortune-hero.webp": "ed661921c8ce4b07",
   "hexagram-art.css": "1b54eab86599dbe3",
   "hexagram-art.js": "7d79f55470dd97ca",
-  "hexagram-library.html": "edef026aa6ff3e3c",
+  "hexagram-library.html": "a592893f3eb3840f",
   "hexagram-library.js": "9fa6fed27bb71bea",
   "hexagram-reading.js": "74fc5123cd2e96cb",
   "hexagram-research.js": "2ef535cc9928cac0",
@@ -41,7 +41,7 @@ const PRECACHE = {
   "iching.js": "a8fc6819833be3d9",
   "icons/brand-icon.png": "e1ae62a4cb3a2abe",
   "icons/topic-neon.webp": "8a828b0cb71295f7",
-  "index.html": "449b387ef2206fa2",
+  "index.html": "63a1ba3cb8ab9fd6",
   "instant-cast.js": "33a341136f64444c",
   "luopan.webp": "fc3be395e8ea8eb1",
   "manifest.webmanifest": "c6f6ab45430c7457",
@@ -52,13 +52,13 @@ const PRECACHE = {
   "personal.js": "5c2964e5ba4cd5cf",
   "qimen-answers.js": "de10c096de857fc9",
   "qimen-hours.js": "0b22824cd0e416b2",
-  "release.js": "37f26491d21dba28",
+  "release.js": "93387f417888f70f",
   "repeat-cast.js": "c1f0fa5d268ae2b3",
   "session.js": "26578787fa832dfd",
-  "settings.html": "d4865ef09e28c5c6",
+  "settings.html": "616e1b56fecb6601",
   "share-image.js": "8fbf749a6ca9e479",
-  "site-theme.js": "710a95a02d45e135",
-  "style.css": "cd9ee99db17ed34c",
+  "site-theme.js": "fd861ee6b41ae329",
+  "style.css": "efd6f456e92cc4de",
   "text.js": "e0905b2ecadba33c",
   "tour.js": "04fca8272bbe85ff",
   "update.js": "3e0ea62bb42e609a",

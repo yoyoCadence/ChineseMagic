@@ -1,6 +1,6 @@
 (() => {
   const key = "xuanguan.siteTheme";
-  const themes = { playful: "#eaf9f1", traditional: "#163b36" };
+  const themes = { playful: "#eaf9f1", traditional: "#163b36", night: "#17221f" };
   let theme = "playful";
 
   try {

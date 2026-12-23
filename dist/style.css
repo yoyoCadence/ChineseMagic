@@ -404,3 +404,44 @@
 .choose-examples { display:grid; gap:8px; }
 .choose-examples button { text-align:left; min-height:44px; }
 .note-find { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:0 12px; margin-top:14px; }
+
+/* 夜間外觀。--green、--red 在深色底上要夠亮才讀得到，所以拿它們當底色的地方另外配字色。 */
+:root[data-theme="night"] {
+  color-scheme:dark;
+  --paper:#121a18;
+  --panel:#1b2623;
+  --line:#3a4a45;
+  --ink:#e9ece5;
+  --muted:#afbcb5;
+  --green:#8fd3b8;
+  --red:#f0a391;
+  --gold:#e0be86;
+}
+[data-theme="night"] :is(header,.desk-page .bar nav) { background:#17221f; }
+[data-theme="night"] :is(.system,.secondarybtn,.smallbtn,.metric,.art-picker select) { background:#273530; color:var(--ink); }
+[data-theme="night"] :is(input:not([type=checkbox]),select,textarea) { background:#101715; color:var(--ink); border-color:#5c6f68; }
+[data-theme="night"] :is(.system.selected,.primary,.tile.center,.zwcenter,.nav-count,.guide .guideprogress i.on) { background:#1f6a56; color:#f4fbf6; }
+[data-theme="night"] .primary:hover { background:#27806a; }
+[data-theme="night"] .nav-count { background:#b03e2f; }
+[data-theme="night"] #toast:not(:empty) { background:#1f6a56; }
+[data-theme="night"] :is(.err) { color:#ffb3a1; }
+[data-theme="night"] :is(.qgrid,.zgrid,.bgrid) { background:#4c5d57; border-color:#4c5d57; }
+[data-theme="night"] .tile:not(.center) { background:#202c29; color:var(--ink); }
+[data-theme="night"] .tile:not(.center):hover { background:#2b3a35; }
+[data-theme="night"] :is(.tile:not(.center) .tiletop,.tile:not(.center) small) { color:#b7c4bd; }
+[data-theme="night"] :is(.tile.center .tiletop,.tile.center small,.center .element) { color:#e8f3ea; }
+[data-theme="night"] .tile:not(.center) .element { color:#e0be86; border-color:#8d7a55; }
+[data-theme="night"] :is(.note,.topic-analysis,.hex-figure,.hex-empty,.hex-reading,.yao-focus,.yao-reference) { background:#22302b; color:var(--ink); border-color:#465a53; }
+[data-theme="night"] .guidechoice:has(input:checked) { background:#22302b; }
+[data-theme="night"] :is(.hex-line:hover,.hex-line:focus-visible) { background:#2b3a35; }
+[data-theme="night"] .hex-line.moving { background:#40302a; }
+[data-theme="night"] .desk-page .nav.active, [data-theme="night"].desk-page .nav.active { background:#273d36; color:var(--green); }
+[data-theme="night"] .reading-verdict { background:#33413c; color:#e3ebe4; }
+[data-theme="night"] .reading-verdict[data-tone="good"] { background:#1d4a37; color:#c4f0d6; }
+[data-theme="night"] .reading-verdict[data-tone="warn"] { background:#5a2a20; color:#ffd5ca; }
+[data-theme="night"] .reading-verdict[data-tone="mixed"] { background:#4d3b17; color:#fbe3ae; }
+[data-theme="night"] .cast-answer .topic-analysis { background:none; }
+[data-theme="night"] .cast-answer select { background:#101715; color:#f2ece6; border-color:#8a7f92; }
+[data-theme="night"] .cast-answer .hint { color:#d3dcd6; }
+/* 剪紙與手繪的卦卡是淺色紙，字要維持深色。 */
+[data-theme="night"]:is([data-art-style="playful"],[data-art-style="handpainted"]) .hex-art { --muted:#64695f; --ink:#252c26; }

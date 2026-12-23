@@ -103,6 +103,13 @@ const cases = {
     const loaded = () => page.evaluate(name => performance.getEntriesByType("resource").some(entry => entry.name.endsWith(name)), core);
     assert.equal(await loaded(), false, "易經三錢用不到排盤核心");
     for (const id of ["#question", "#cast-topic", "#instant-cast"]) assert.ok(await page.locator(id).isVisible(), id + " 不用展開就看得到");
+    await page.fill("#question", "我什麼時候會升官？");
+    assert.match(await page.textContent("#question-purpose"), /不會給日期/, "打字時就提醒怎麼改問");
+    await page.click('[data-kind="qimen"]');
+    await page.click('[data-kind="iching"]');
+    assert.match(await page.textContent("#question-purpose"), /不會給日期/, "換過去再回來，提示和問題一致");
+    await page.fill("#question", "");
+    assert.match(await page.textContent("#question-purpose"), /一次問一件事/);
     for (const [kind, tiles] of [["qimen", 9], ["ziwei", 12], ["bazi", 4]]) {
       await page.click(`[data-kind="${kind}"]`);
       assert.equal(await page.inputValue("#question"), "", "提問可以留空");

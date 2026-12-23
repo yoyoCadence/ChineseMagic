@@ -281,12 +281,19 @@ const cases = {
     assert.match(await page.textContent("#result .answer-card"), /會打折/, "重新整理後還在");
     await page.click("#writenote");
     await page.fill("#hyp", "對方會先付一半");
-    await page.click("#noteform button");
+    await page.check("#add-calendar");
+    const [reminder] = await Promise.all([page.waitForEvent("download"), page.click("#noteform button")]);
+    assert.doesNotMatch(fs.readFileSync(await reminder.path(), "utf8"), /款|付/, "行事曆不寫提問與判斷");
     await page.click('[data-page="journal"]');
     const item = page.locator(".journalitem");
     assert.match(await item.textContent(), /求財收款 會打折/);
     await item.getByRole("button", { name: "開啟手記" }).click();
     assert.match(await page.textContent("#dialog[open]"), /可以先做：先想好最低能接受的數字/);
+    await page.fill("#note-review", "2027-03-05");
+    const [moved] = await Promise.all([page.waitForEvent("download"), page.click("#note-calendar")]);
+    assert.match(fs.readFileSync(await moved.path(), "utf8"), /DATE:20270305/);
+    await page.click("#dialog .close, #dialog [data-close], #dialog button:has-text('關閉')");
+    assert.match(await item.textContent(), /2027-03-05 回來對照/, "首頁的提醒跟著改成同一天");
   },
 
   async "用命盤問眼前的決定時，可以帶著問題去易經或奇門"(page, site) {
@@ -394,6 +401,11 @@ const cases = {
     assert.equal(await page.inputValue("#cast-review"), "30");
     await page.selectOption("#cast-review", "7");
     assert.match(await page.textContent("#after-save"), /預計 2026-12-29/);
+    const calendarOf = async button => {
+      const [download] = await Promise.all([page.waitForEvent("download"), page.click(button)]);
+      return fs.readFileSync(await download.path(), "utf8");
+    };
+    assert.match(await calendarOf("#cast-calendar"), /DTSTART;VALUE=DATE:20261229\r\n/);
     await page.click("#write-judgement");
     await page.fill("#note-hypothesis", "先接一半的工作量");
     await page.click("#savenote");

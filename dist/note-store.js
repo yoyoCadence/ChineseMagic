@@ -1,7 +1,7 @@
 // 手記在 localStorage 的讀取。其他模組要看手記時從這裡拿，不要各自解析。
 import { dataFor } from "./charts.js";
 import { systems } from "./forms.js";
-import { isReviewDate } from "./note-review.js";
+import { isReviewDate, matchChoices } from "./note-review.js";
 
 export const notePrefix = "xuanguan.note.v1.";
 export const textFields = ["hypothesis", "evidence", "outcome"];
@@ -19,8 +19,8 @@ export function readNote(value) {
     if (!Array.isArray(dataFor(kind, result).metrics)) return null;
   } catch { return null; }
   // 舊手記可能缺欄位，畫面需要的文字欄補成空白，其餘照原樣保留。
-  const { reviewOn, ...rest } = value;
-  return { ...rest, question, ...Object.fromEntries(textFields.map(name => [name, value[name] ?? ""])), ...(isReviewDate(reviewOn) ? { reviewOn } : {}) };
+  const { reviewOn, match, ...rest } = value;
+  return { ...rest, question, ...Object.fromEntries(textFields.map(name => [name, value[name] ?? ""])), ...(isReviewDate(reviewOn) ? { reviewOn } : {}), ...(typeof match === "string" && Object.hasOwn(matchChoices, match) ? { match } : {}) };
 }
 
 // 一則壞掉不能讓其他手記跟著看不到，所以逐則讀，壞的只計數，資料留在原處。

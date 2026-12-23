@@ -1,6 +1,6 @@
 /* 搖個籤 service worker：每個版本一個快取，使用者按「更新」才切換到新版。 */
 // release:start（由 scripts/stamp-release.mjs 產生，請勿手改）
-const VERSION = "2026.12.22.15+c894a855f5";
+const VERSION = "2026.12.22.15+cd33739d47";
 const PRECACHE = {
   "./": "38b5ecfa01fd7fc0",
   "answer-card.js": "ad7dc92ea9c2139c",
@@ -44,19 +44,19 @@ const PRECACHE = {
   "luopan.webp": "fc3be395e8ea8eb1",
   "manifest.webmanifest": "c6f6ab45430c7457",
   "meihua.js": "493536080dae8477",
-  "note-backup.js": "a41f82a65a00880e",
-  "note-review.js": "198946762f0c1708",
-  "note-store.js": "f36dc7edeac98904",
-  "personal.js": "1b7868e93b360cbb",
+  "note-backup.js": "6e427981a27fd9dc",
+  "note-review.js": "679d012aa58f0810",
+  "note-store.js": "c7f6582aee321d6c",
+  "personal.js": "24964b12f45d3ec7",
   "qimen-answers.js": "de10c096de857fc9",
   "qimen-hours.js": "0b22824cd0e416b2",
-  "release.js": "1ce2d4d3a7698db2",
-  "repeat-cast.js": "6402d8025e630aa1",
+  "release.js": "6295282ae5499b43",
+  "repeat-cast.js": "c1f0fa5d268ae2b3",
   "session.js": "26578787fa832dfd",
   "settings.html": "d4865ef09e28c5c6",
   "share-image.js": "8fbf749a6ca9e479",
   "site-theme.js": "710a95a02d45e135",
-  "style.css": "dad51c57d6c849a1",
+  "style.css": "df51b26a468695cf",
   "text.js": "e0905b2ecadba33c",
   "tour.js": "04fca8272bbe85ff",
   "update.js": "3e0ea62bb42e609a",

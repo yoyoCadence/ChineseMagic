@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { castHexagram } from "../dist/iching.js";
 import { parseBackup } from "../dist/note-backup.js";
-import { dateAfter, noteFacts, noteReading, noteTitle, reviewStatus } from "../dist/note-review.js";
+import { dateAfter, judgementSummary, noteFacts, noteReading, noteTitle, reviewStatus } from "../dist/note-review.js";
 
 assert.equal(dateAfter(0, new Date(2026, 11, 22, 23, 59)), "2026-12-22");
 assert.equal(dateAfter(30, new Date(2026, 11, 22)), "2027-01-21");
@@ -35,3 +35,15 @@ const backup = reviewOn => parseBackup(JSON.stringify([{ ...note, reviewOn }])).
 assert.equal(backup("2026-12-29").reviewOn, "2026-12-29");
 assert.equal(backup('"><img src=x>').reviewOn, undefined);
 console.log(`Review dates, titles for ${legacy.length} old notes, and backup dates passed.`);
+
+// 比對自己的判斷：選了就算回顧過，統計只算自己寫過判斷的，不含示範。
+const today = "2027-01-01", judged = match => ({ ...note, hypothesis: "會成", match });
+assert.equal(reviewStatus({ ...note, reviewOn: "2026-12-29", match: "partly" }, today).label, "已回顧");
+assert.deepEqual(judgementSummary([note, { ...note, match: "same" }, { ...judged("same"), demo: true }], today), []);
+assert.match(judgementSummary([judged("same")], today).join(), /比對過 1 則.*滿 5 則/);
+const many = ["same", "same", "same", "partly", "opposite"].map(judged);
+assert.match(judgementSummary(many, today)[0], /5 則.*3 則大致一樣，1 則一部分對，1 則相反/);
+assert.match(judgementSummary(many, today).at(-1), /不是卦或盤準不準/);
+assert.match(judgementSummary([...many, { ...note, reviewOn: "2026-12-29" }], today)[1], /還有 1 則到期.*高估自己/);
+assert.match(judgementSummary(Array(5).fill(judged("same")), today)[1], /本來就有把握/);
+assert.match(judgementSummary(["opposite", "opposite", "same", "same", "partly"].map(judged), today)[1], /同一類/);
